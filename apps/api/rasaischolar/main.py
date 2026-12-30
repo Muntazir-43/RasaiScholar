@@ -2,11 +2,13 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Literal
 
+import httpx
 import psycopg
 from fastapi import FastAPI, Request, Response
 from pydantic import BaseModel
 
 from .config import Settings
+from .routes import install
 
 
 class Health(BaseModel):
@@ -21,13 +23,17 @@ class Readiness(BaseModel):
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.settings = Settings()
-    try:
-        yield
-    finally:
-        del app.state.settings
+    with httpx.Client(timeout=5, trust_env=False) as client:
+        app.state.auth = client
+        try:
+            yield
+        finally:
+            del app.state.settings
+            del app.state.auth
 
 
 app = FastAPI(title="RasaiScholar", version="0.1.0", lifespan=lifespan)
+install(app)
 
 
 @app.get("/health", response_model=Health)
@@ -56,12 +62,13 @@ def ready(request: Request, response: Response) -> Readiness:
             # Validate schema and grants without reading a private row.
             conn.execute(
                 """
-                SELECT account.owner_id, profile_revision.id
+                SELECT account.owner_id, account.deleting_at, profile_revision.request_key
                 FROM rs_private.account CROSS JOIN rs_private.profile_revision
                 LIMIT 0
                 """
             )
-    except (psycopg.errors.UndefinedTable, psycopg.errors.InsufficientPrivilege):
+    except (psycopg.errors.UndefinedTable, psycopg.errors.UndefinedColumn,
+            psycopg.errors.InsufficientPrivilege):
         response.status_code = 503
         return Readiness(status="unavailable", code="SCHEMA_UNAVAILABLE")
     except psycopg.Error:

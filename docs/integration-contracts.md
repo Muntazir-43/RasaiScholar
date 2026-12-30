@@ -2,6 +2,12 @@
 
 Planned interfaces, subject to executable schema tests. Paths below are FastAPI paths. Next.js exposes a same-origin `/api` prefix. Supabase Auth handles registration, verification if enabled, sign-in, refresh and sign-out through server routes. Forward verified-session bearer to FastAPI server-side. Only probes and explicitly validated redirects bypass the standard bearer dependency. Apply origin and CSRF checks at cookie boundaries. Never accept an owner field from a client.
 
+## Implemented Phase 2 boundary
+
+The Next.js server handles POST /api/signup, /api/signin, /api/renew and /api/signout. Browser mutations require the exact loopback Origin and X-RS-Request header. Private operations bind X-RS-Context to the login-specific context cookie. Access and refresh cookies are HttpOnly. The API verifies the bearer and current user. Only the server supplies the owner. Private proxy errors may return only the stable error code.
+
+Consent requires literal adult and consent booleans set to true and version `privacy-v1`. DELETE /account takes the current password and confirmation `DELETE`. HTTP 202 with status deleted follows successful local Auth deletion. A pending fence blocks access until deletion is retried. GET /profile/revisions accepts an optional exclusive `before` revision number and returns up to 20 newest summaries. Confirmation includes origins keyed by field path (local, corrected or manual), the complete facts, review flag, base revision and UUID Idempotency-Key. The editor treats origins as user-reported context. They cannot authorize an action or verify a claim. Generated response types live in `apps/web/lib/profile-types.ts`.
+
 ## HTTP surface
 
 JSON except upload and redirects. Pydantic is authoritative, export OpenAPI and derive TS types with a drift check. Reject unknown keys, invalid enums, wrong types, excessive nesting, unsafe links, control characters and oversized payloads. Proposed limits below can tighten on measurement. UUID IDs, ISO 8601 UTC instants, explicit null for unknown, cursor pages default 20 and max 50. Private responses use no-store.

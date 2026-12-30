@@ -2,6 +2,8 @@
 
 ## Schedule under an already active trial
 
+The [Phase 2 check](phases/phase-2.md) consumed zero workflow executions. The read-only n8n tools exposed no expiry or remaining execution count. [Phase status](phase-status.md) records the active approval gate.
+
 The PRD estimates 4–6 weeks for one developer. Its first two weeks assumed an unused trial. The owner confirmed the trial is active during Phase 0. The original schedule cannot be presumed to fit. No date, remaining execution count or fresh 14-day allowance is assumed.
 
 **First scheduling action after approval** — record the Cloud console expiry including timezone, remaining executions E, actual concurrency, timeout and any other usage. At every phase record remaining hours and execution delta. Use [budget rules](n8n-runbook.md). Spend zero workflow executions on Phases 0–3. Keep local work independent of access expiry.

@@ -54,7 +54,7 @@ for (const width of [375, 768, 1280, 1440]) {
         const audit = await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
         expect(audit.violations.map(v => [v.id, v.nodes.map(n => n.target)])).toEqual([]);
         await page.getByRole("link", { name: "Preview the workspace" }).click();
-        await expect(page).toHaveURL(/\/overview$/);
+        await expect(page).toHaveURL(/\/preview$/);
         expect(errors).toEqual([]);
       });
     });

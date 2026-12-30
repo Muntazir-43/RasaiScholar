@@ -1,5 +1,9 @@
 # Data model and transaction boundaries
 
+## Implemented through Phase 2
+
+[Migration 20261230065401](../supabase/migrations/20261230065401_profile_confirmation.sql) adds an owner-scoped unique request key and same-owner base revision reference. Existing records may have null keys. New API confirmations require a UUID key. Lock the account, resolve an exact replay or reject a changed request, compare the current pointer, insert a new revision and update that pointer in one transaction. The API role cannot edit saved revisions. Forced RLS applies the verified owner from transaction-local rs.owner_id. Restrictive policies hide profile rows, deny inserts and prevent clearing deleting_at during erasure. Hard deletion of the Auth subject cascades to the account and revisions.
+
 Logical schema for review. No database objects created. All application IDs are UUIDs unless a natural key is shown. Dates and deadlines retain source precision and timezone. Audit instants use UTC timestamptz. Every private child carries owner_id with a composite foreign key to its parent's unique (owner_id, id). IDs alone confer no access.
 
 ~~~mermaid

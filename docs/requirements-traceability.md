@@ -2,7 +2,14 @@
 
 The owner’s local PRD v3.0 and master prompt govern implementation. P0 and P1 denote priority. Phase numbers denote delivery sequence. Phase 7 rechecks every P0 row. Phase 8 verifies reproducibility. See phase reports for evidence and limits of delivered subsets.
 
-[Phase 1.2 evidence](phases/phase-1-2.md) covers the F01 landing entry, shared appearance, accessibility and illustrative walkthrough of F02–F10. Real authentication, research, selection, email generation and delivery remain gated.
+[Phase 1.2 evidence](phases/phase-1-2.md) covers the approved landing and illustrative walkthrough. [Phase 2 evidence](phases/phase-2.md) covers real local Auth and profile operations. Research, selection and Gmail still use previews.
+
+| Phase 2 check | Evidence and scope |
+|---|---|
+| AUTH-01 · F01 | [Browser accounts and renewal](../apps/web/tests/e2e/profile.spec.ts), [session and deletion tests](../apps/api/tests/test_profile.py). Age and privacy attestations, private routes, local Supabase signup, sign-in and sign-out, active-session verification and hard deletion. Linked Gmail revocation belongs to Phase 6. |
+| CV-02 · F02 | [Extraction and validation](../apps/api/rasaischolar/extraction.py) and the same two suites. Synthetic text PDF, all supported field groups, missing GPA, original scale, uncertainty, correction, replacement, manual fallback, explicit confirmation, persistence and immutable history. No inferred preferences. |
+| SAFE-17 · F01–F02 | [RLS tests](../apps/api/tests/test_rls.py), two controlled Auth subjects, deletion fence, rejected foreign revision reads and writes, upload limits, synthetic injection and no raw document storage. [Admission guard](../apps/api/rasaischolar/store.py) rejects absent or stale revisions. Wiring it into research requests is a Phase 3 acceptance check. |
+| UX-16 · F01–F02 | [Browser matrix](../apps/web/tests/e2e/foundation.spec.ts), keyboard, axe, 375/768/1280/1440 px, safe screenshots linked from the report. |
 
 | ID / priority | Delivery phase | Screen / journey | Contract or tool | Module and records | Named acceptance check and required outcome |
 |---|---|---|---|---|---|
@@ -27,7 +34,7 @@ Other P1 possibilities include richer scholarship filters, larger university cov
 
 | Requirement | Foundation coverage | Evidence |
 |---|---|---|
-| F01 | Public landing, entry routes that explain account availability, responsive workspace preview, account and revision storage foundation | BASE-00 and UX-16 foundation checks in the [Phase 1 report](phases/phase-1.md). AUTH-01 is scheduled for Phase 2 |
+| F01 | Public landing, entry routes that explain account availability, responsive workspace preview, account and revision storage foundation | BASE-00 and UX-16 foundation checks in the [Phase 1 report](phases/phase-1.md). See AUTH-01 above for Phase 2 |
 | F07 | Blank review template for country and route curation | [Seed review template](../supabase/seed/review-template.json). ROUTE-07 is scheduled for Phase 5 |
 | F12 | Typed probe contracts, reproducible local dependencies and startup, migration and browser test harness | [Phase 1 report](phases/phase-1.md). REL-12 also requires later worker, integration and release evidence |
 

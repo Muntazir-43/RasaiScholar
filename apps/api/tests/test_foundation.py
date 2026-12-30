@@ -44,6 +44,7 @@ def test_health_and_readiness_use_lifespan(monkeypatch):
     [
         (psycopg.OperationalError, "DATABASE_UNAVAILABLE"),
         (psycopg.errors.UndefinedTable, "SCHEMA_UNAVAILABLE"),
+        (psycopg.errors.UndefinedColumn, "SCHEMA_UNAVAILABLE"),
         (psycopg.errors.InsufficientPrivilege, "SCHEMA_UNAVAILABLE"),
     ],
 )

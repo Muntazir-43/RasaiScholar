@@ -2,3 +2,8 @@ fastapi
 pydantic-settings
 psycopg[binary]
 uvicorn
+httpx
+pymupdf
+python-multipart
+pyjwt
+pywin32; sys_platform == "win32"

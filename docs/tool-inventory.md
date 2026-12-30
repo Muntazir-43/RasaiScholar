@@ -1,6 +1,13 @@
 # Tool inventory
 
-Observed in the shared Windows workspace on 2026-12-29 local time. Rediscover at each phase. Personal identifiers, project IDs, browser data and credential values intentionally omitted.
+Observed in the shared Windows workspace through 2026-12-30 local time. Rediscover at each phase. Personal identifiers, project IDs, browser data and credential values intentionally omitted.
+
+## Phase 2
+
+- Applied Supabase and Postgres best practices, database-engineer, fastapi-engineer, python-backend-engineer, production-security, frontend-engineer, ui-ux-designer, PDF and software-testing skills to session verification, SQL, PDF isolation, forms and tests.
+- Supabase MCP supplied project discovery and documentation. No suitable hosted target was selected. Context7 supplied Supabase Auth and PyMuPDF references. Checked [Auth source](https://github.com/supabase/auth/tree/v2.201.0), [sessions](https://supabase.com/docs/guides/auth/sessions), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) and [PyMuPDF Document](https://pymupdf.readthedocs.io/en/latest/document.html).
+- The Windows stack uses PostgreSQL 18.7, CLI 3.8.0 and Supabase Auth v2.201.0 built with Go 1.27.5. Docker and WSL were unavailable. The local command runs migrations, repeat apply, list, optional advisors, real Auth and API. PyMuPDF 2.3, pywin32 312, PyJWT 2.15.1, python-multipart 0.0.37 and httpx 0.29.0 are pinned in the Python lock. Local Playwright 1.66.1, Chrome and axe cover the production build.
+- n8n MCP read-only instance context returned empty with nothingExposed false. No billing, trial expiry or execution balance was exposed. No workflow operations or executions. [Phase 2 evidence](phases/phase-2.md).
 
 ## Phase 1.2 additions
 

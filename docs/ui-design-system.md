@@ -1,5 +1,9 @@
 # RasaiScholar design system
 
+## Phase 2 account and profile patterns
+
+Registration separates age and privacy consent with two unchecked controls. Protected screens show Private workspace. Research previews keep their sample label. Profile groups collapse to one column on narrow screens, with revision history below the editor. Missing and uncertain values have text labels. Editing invalidates review. Confirmation stays disabled until explicitly checked. Failed uploads retain manual entry. Settings separates sign-out from destructive actions and requires password plus typed confirmation. [Review captures](phases/phase-2.md).
+
 Phase 1.1 establishes the public experience, account previews, and an interactive preview of the academic workflow. The English-first product preserves the supplied bilingual wordmarks and favicon. The next screen or decision should be visible from the current view.
 
 ## Visual system

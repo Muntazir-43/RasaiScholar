@@ -1,5 +1,11 @@
 # RasaiScholar system architecture
 
+## Phase 2 runtime
+
+The public landing and synthetic /preview remain available without login. Next.js on loopback checks the account before rendering workspace pages. Same-origin handlers exchange credentials with local Supabase Auth on port 9999 and forward bearer tokens to FastAPI on 8000. The browser receives HttpOnly access and refresh cookies plus a random login context. Only FastAPI talks to the private Postgres schema as rs_api. Confirmed details are read under that owner. No research or Gmail operations run from the preview.
+
+The parser reads a single PDF through a bounded child process. Pydantic validates deterministic proposals. The browser keeps unsaved edits in memory. A separate confirmation transaction appends a revision. Future job admission must call `store.require_current_profile` in the job-creation transaction and retain its exact revision ID. [Phase 2 evidence and limits](phases/phase-2.md).
+
 Phase 0 design for approval · PRD v3.0, pp. 1–9 · controlled non-commercial portfolio MVP
 
 A Pakistani applicant aged 18+ should be able to explain why a supervisor fits, which claims are still uncertain, and exactly whose mailbox receives a draft. A final-year BS applicant can use projects in place of publications. An MS graduate can trace thesis overlap to recent papers. Neither needs to supply sensitive identifiers. The first subjects are CS, software engineering, AI, ML, NLP and related computing fields in China, South Korea and Japan.

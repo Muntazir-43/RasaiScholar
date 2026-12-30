@@ -8,7 +8,7 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:3180",
     browserName: "chromium",
     channel: process.env.PLAYWRIGHT_CHANNEL ?? "chrome",
-    trace: "retain-on-failure",
+    trace: "off",
   },
   webServer: {
     command: "npm run start -- --port 3180",

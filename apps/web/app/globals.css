@@ -71,7 +71,8 @@
 
 @layer components {
   .container-page { @apply mx-auto w-full max-w-[1256px] px-5 sm:px-8 lg:px-10; }
-  .skip-link { @apply fixed top-3 left-3 z-[100] -translate-y-24 rounded-control bg-surface px-4 py-2 font-semibold text-ink focus:translate-y-0; }
+  .skip-link { @apply fixed top-3 left-3 z-[100] rounded-control bg-surface px-4 py-2 font-semibold text-ink; }
+  .skip-link:not(:focus) { clip-path: inset(50%); pointer-events: none; }
   .text-link { @apply font-semibold text-accent underline decoration-current/40 underline-offset-4 hover:decoration-current; }
   .panel { @apply rounded-panel border border-line bg-surface; }
   .field { @apply min-h-11 w-full rounded-control border border-control bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted disabled:cursor-not-allowed disabled:bg-canvas; }

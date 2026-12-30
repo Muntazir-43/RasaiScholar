@@ -1,3 +1,5 @@
+import { requireAccount } from "@/lib/server-session";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Bookmark, ClipboardCheck, Compass, FileUp, History, Mail } from "lucide-react";
 import { WorkspacePage } from "@/components/workspace-page";
@@ -12,16 +14,18 @@ const actions = [
   { label: "Review a shortlist", detail: "Check research fit and the evidence behind it.", href: "/shortlist", icon: Bookmark },
 ];
 
-export default function Page() {
+export default async function Page() {
+  const session = await requireAccount();
+  if (session.deleting) redirect("/settings");
   return (
     <WorkspacePage current="Overview" description="Prepare your profile, review your shortlist and keep track of outreach.">
       <div className="grid gap-5 xl:grid-cols-[1.18fr_.82fr]">
         <div className="dark-surface relative isolate overflow-hidden rounded-panel bg-evergreen p-5 text-[#fafafa] sm:p-7">
           <div className="hero-grid pointer-events-none absolute inset-0 -z-10" aria-hidden />
           <span className="grid size-11 place-items-center rounded-control border border-white/25 bg-white/10 text-mint"><FileUp size={21} aria-hidden /></span>
-          <h2 className="mt-5 max-w-[23ch] text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">Start with an academic profile</h2>
-          <p className="mt-2 max-w-md text-sm leading-relaxed text-mint-muted">Review a sample CV and see which details you’ll confirm before searching for supervisors.</p>
-          <Button asChild variant="mint" className="mt-5"><Link href="/profile">Try a sample profile <ArrowRight aria-hidden /></Link></Button>
+          <h2 className="mt-5 max-w-[23ch] text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">{session.confirmed ? "Your profile is confirmed" : "Start with an academic profile"}</h2>
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-mint-muted">{session.confirmed ? "Review your saved details or confirm an updated version." : "Upload your CV or enter details manually. Research requires a confirmed profile."}</p>
+          <Button asChild variant="mint" className="mt-5"><Link href="/profile">{session.confirmed ? "Review profile" : "Set up your profile"} <ArrowRight aria-hidden /></Link></Button>
         </div>
         <section className="panel p-5 sm:p-6" aria-labelledby="onboarding-steps">
           <h2 id="onboarding-steps" className="text-lg font-semibold tracking-tight">Your first research run</h2>

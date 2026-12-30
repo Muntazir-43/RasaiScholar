@@ -1,5 +1,6 @@
 "use client";
 
+import { request } from "@/lib/private-api";
 import Link from "next/link";
 import { ArrowRight, BookOpen, FileCheck2, LockKeyhole, Mail } from "lucide-react";
 import { useState } from "react";
@@ -11,9 +12,11 @@ const stages = [
   { label: "Prepare a draft for Gmail", icon: Mail },
 ];
 
-export function AccountAvailability({ title }: { title: "Get started" | "Sign in" }) {
+export function AccountAvailability({ title, expired }: { title: "Get started" | "Sign in"; expired?: boolean }) {
   const registration = title === "Get started";
-  const [showValidation, setShowValidation] = useState(false);
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  const [consent, setConsent] = useState(registration);
 
   return (
     <main id="main-content" tabIndex={-1} className="container-page flex flex-1 items-center py-8 sm:py-12">
@@ -32,34 +35,47 @@ export function AccountAvailability({ title }: { title: "Get started" | "Sign in
         </aside>
         <div className="p-5 sm:p-9 lg:p-10">
           <h1 className="text-3xl font-semibold tracking-[-.045em] sm:text-4xl">{title}</h1>
+          {expired && <p role="status" className="mt-3 text-sm text-caution">We couldn’t verify your session. Please sign in again.</p>}
           <div className="mt-4 flex items-start gap-2 rounded-control bg-wash px-3 py-2.5 text-sm text-ink">
             <LockKeyhole className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
-            <p>Account preview. These fields are disabled while authentication is unavailable.</p>
+            <p>Controlled development access. Use a test email and unique password. CV processing stays local.</p>
           </div>
-          <fieldset disabled className="mt-5 space-y-4">
-            <legend className="sr-only">{registration ? "Example registration fields" : "Example sign-in fields"}</legend>
-            {registration && (
-              <div><label htmlFor="preview-name" className="label">Full name</label>
-                <input id="preview-name" className="field mt-1.5" placeholder="Sample Student" autoComplete="off" /></div>
-            )}
-            <div><label htmlFor="preview-email" className="label">Email address</label>
-              <input id="preview-email" type="email" className="field mt-1.5" placeholder="student@example.invalid"
-                autoComplete="off" aria-invalid={showValidation || undefined}
-                aria-describedby={showValidation ? "validation-email" : undefined} />
-              {showValidation && <p id="validation-email" role="status" className="mt-1.5 text-sm text-danger">Example validation: Enter a valid email address.</p>}
-            </div>
-            <div><label htmlFor="preview-password" className="label">Password</label>
-              <input id="preview-password" type="password" className="field mt-1.5" placeholder="••••••••" autoComplete="off" /></div>
-            {registration && <label className="flex items-start gap-2 text-sm text-muted"><input type="checkbox" className="mt-1 accent-primary" /> I confirm I am 18 or older.</label>}
-            <Button disabled className="w-full">{registration ? "Create account" : "Sign in"}</Button>
-          </fieldset>
-          <Button variant="ghost" className="mt-2 px-0 text-accent hover:bg-transparent hover:underline" aria-pressed={showValidation}
-            onClick={() => setShowValidation(!showValidation)}>{showValidation ? "Hide validation example" : "Show validation example"}</Button>
+          <form method="post" className="my-5 space-y-4" onSubmit={async event => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            setPending(true);
+            setError("");
+            try {
+              const result = await request<{deleting:boolean}>(registration ? "signup" : "signin", "", {
+                email:data.get("email"), password:data.get("password"),
+                adult:data.has("adult"), consent:data.has("consent"),
+              });
+              location.replace(result.deleting ? "/settings" : registration ? "/profile" : "/overview");
+            } catch (reason) {
+              const message = (reason as Error).message;
+              setError(message);
+              if (message.includes("age and consent")) setConsent(true);
+              setPending(false);
+            }
+          }}>
+            <label className="label block">Email address
+              <input name="email" required type="email" maxLength={254} className="field mt-1.5" autoComplete="email" /></label>
+            <label className="label block">Password
+              <input name="password" required type="password" minLength={10} maxLength={72}
+                className="field mt-1.5" autoComplete={registration ? "new-password" : "current-password"} /></label>
+            <p className="text-xs text-muted">Use at least 10 characters and at most 72 UTF-8 bytes.</p>
+            {consent && <>
+              <label className="flex gap-3 text-sm"><input required name="adult" type="checkbox" className="mt-1 size-4 shrink-0 accent-primary"/>I confirm I am 18 or older.</label>
+              <label className="flex gap-3 text-sm leading-relaxed"><input required name="consent" type="checkbox" className="mt-1 size-4 shrink-0 accent-primary"/>I agree to local processing and storage of my account and confirmed revisions until deletion. Raw CVs and unconfirmed edits are discarded. I can delete my data in Settings.</label>
+            </>}
+            {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+            <Button type="submit" disabled={pending} className="w-full">{pending ? "Please wait…" : registration ? "Create account" : "Sign in"}</Button>
+          </form>
           <div className="mt-2 border-t border-line pt-4">
-            <Button asChild variant="outline" className="w-full"><Link href="/overview">Explore the workspace <ArrowRight aria-hidden /></Link></Button>
+            <Button asChild variant="outline" className="w-full"><Link href="/preview">Try a sample CV <ArrowRight aria-hidden /></Link></Button>
             <p className="mt-4 text-center text-sm text-muted">
               {registration ? "Already have an account?" : "New to RasaiScholar?"}{" "}
-              <Link className="text-link" href={registration ? "/sign-in" : "/get-started"}>{registration ? "Sign-in preview" : "Registration preview"}</Link>
+              <Link className="text-link" href={registration ? "/sign-in" : "/get-started"}>{registration ? "Sign in" : "Create account"}</Link>
             </p>
           </div>
         </div>

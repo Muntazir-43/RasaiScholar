@@ -1,6 +1,6 @@
 # Acceptance and evaluation protocol
 
-All figures are targets. No product tests or measurements exist yet. See [F01–F14](requirements-traceability.md) for the feature test names. Every report must separate local deterministic, isolated fixture, live controlled and skipped cases.
+Figures below are targets. See [F01–F14](requirements-traceability.md) for feature test names and [Phase 2](phases/phase-2.md) for controlled Auth, profile, isolation and UI results. Synthetic document scenarios verify supported inputs and recovery. They do not measure population-wide extraction accuracy. Every report must separate local deterministic, isolated fixture, live controlled and skipped cases.
 
 ## Test layers
 

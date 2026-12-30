@@ -14,7 +14,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             <Link className="inline-flex min-h-11 items-center hover:text-accent" href="/#how-it-works">How it works</Link>
             <Link className="inline-flex min-h-11 items-center hover:text-accent" href="/#features">Features</Link>
             <Link className="inline-flex min-h-11 items-center hover:text-accent" href="/#destinations">Destinations</Link>
-            <Link className="inline-flex min-h-11 items-center hover:text-accent" href="/overview">Workspace preview</Link>
+            <Link className="inline-flex min-h-11 items-center hover:text-accent" href="/preview">Workspace preview</Link>
           </nav>
         </div>
       </footer>

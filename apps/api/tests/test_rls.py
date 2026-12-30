@@ -107,6 +107,20 @@ def test_revision_pointer_cannot_reference_another_owner(seeded_database):
         )
 
 
+def test_deleting_owner_cannot_read_insert_or_unfence(seeded_database):
+    conn, owners, _ = seeded_database
+    conn.execute("SET LOCAL ROLE rs_api")
+    conn.execute("SELECT set_config('rs.owner_id', %s, true)", (str(owners[0]),))
+    assert conn.execute("UPDATE rs_private.account SET deleting_at=now()").rowcount == 1
+    assert conn.execute("SELECT id FROM rs_private.profile_revision").fetchall() == []
+    assert conn.execute("UPDATE rs_private.account SET deleting_at=NULL").rowcount == 0
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        conn.execute(
+            "INSERT INTO rs_private.profile_revision (owner_id,revision_number,facts) VALUES (%s,2,'{}')",
+            (owners[0],),
+        )
+
+
 def test_readiness_with_disposable_schema():
     if not os.environ.get("RASAISCHOLAR_DISPOSABLE_TEST_DATABASE_URL"):
         pytest.skip("Requires the isolated PostgreSQL fixture and rs_api runtime connection")

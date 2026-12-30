@@ -2,6 +2,13 @@
 
 Review baseline 29 December 2026 local time. These are documented design choices. Package metadata and public offers cannot prove compatibility on this machine, user eligibility or account balances. Recheck official documentation and account settings at each integration gate.
 
+## Phase 2 decisions · 30 December 2026
+
+1. Use an ephemeral native Windows stack for local authentication tests. The upstream [Auth v2.201.0](https://github.com/supabase/auth/tree/v2.201.0) build uses the default Go TCP listener in place of the Unix socket-sharing option. Auth's migrations, password verification, JWT issuance, refresh, logout and admin API remain upstream. Hosted email delivery and public deployment stay outside this gate.
+2. Keep interactive credentials behind the Next.js server boundary. Pair short-lived signed access with a live Auth user check. Accept the local request overhead to catch revoked sessions. Restrict the separate deletion credential to FastAPI's Auth admin call.
+3. Parse supported PDFs locally with PyMuPDF and conservative section rules. Reserve optional model use for a separately evaluated mode. Unsupported text goes to manual review. The current implementation never infers research goals. The license review before distribution still applies.
+4. Authorize only owner-scoped confirmed revisions. Replays compare submitted fields, provenance and base pointer. No jobs or provider grants exist at this gate. See [tests and limits](phases/phase-2.md).
+
 ## Technology evidence
 
 | Decision | Evidence and implication | What must be proven later |

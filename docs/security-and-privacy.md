@@ -35,6 +35,14 @@ Classify before dispatch on the server. All uploads and arbitrary user text are 
 | Unwanted send or duplicate | Expose only drafts.create through a restricted adapter and egress policy. No message send, drafts.send, inbox read, generic Google proxy, model write, shared credentials or n8n Gmail node. Assert exact path, method, subject binding, one address, approval digest, current evidence and cap. Guard in-flight and uncertain writes across restarts and new request keys |
 | Credential exposure | Typed server-only settings, ignored local files, separate keys per integration and environment, no secrets in NEXT_PUBLIC, commits, exports, screenshots, command lines or error payloads. Secret-scan fixtures, built client, Git index and JSON. Use synthetic canaries to inspect redaction |
 
+## Phase 2 local safeguards and limits
+
+The development stack binds to 127.0.0.1. Its email confirmation shortcut and HTTP cookies are limited to a trusted workstation and synthetic users. FastAPI pins the local HS256 issuer, authenticated audience and role, checks expiry, subject and session, then verifies the live user with Auth. Credentials for hard deletion stay server-side. No hosted key or remote Auth is configured. A hosted release would need HTTPS, secure cookies, trusted origins, a provider-specific signing-key policy and renewed verification.
+
+The API buffers at most 5,008,192 bytes per multipart request, with one file up to 5,000,000 bytes. The parser has two slots per API process. A worker receives only PDF bytes via stdin and a minimal environment. It extracts text without following links, executing document actions or calling models. It rejects repaired, password-protected and embedded-file PDFs. The process memory limit and timeout constrain resource use. This is process isolation, with no OS-level network sandbox. Line filters are conservative and cannot guarantee detection of every sensitive string. Use synthetic documents, review every proposed field and leave unnecessary data out.
+
+Validation errors omit offending values. Raw documents, rejected text and unconfirmed edits have no application storage path. Browser test traces stay off. Operational rate limits are per API process. The disposable cluster is removed on normal exit. Interrupted development sessions can leave ignored local data, so restrict access to the workspace. Recheck OS protections, diagnostic retention and egress controls before wider use.
+
 ## Revocation and erasure
 
 Disconnect immediately fences new actions, cancels pending items and revokes provider grant. Handle provider invalid_grant by invalidating connection and requiring explicit reconnect. Refresh once under a per-connection lock before a write when safe. Never retry an uncertain provider action on refresh. Never migrate pending actions to a new account silently.

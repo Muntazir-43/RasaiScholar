@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, ClipboardCheck, FileText, FileUp, LockKeyhole, Mail, Search } from "lucide-react";
+import { ArrowRight, Check, ClipboardCheck, FileText, FileUp, Mail, Search } from "lucide-react";
 import { Tabs } from "radix-ui";
 import { Button } from "./ui/button";
 import { DraftSample, EmptyState, EvidenceSummary, StatusTag } from "./preview-patterns";
+import { AccountSettings } from "./account-settings";
 import { ThemeSwitch } from "./theme-switch";
 
 export function ProfilePreview() {
@@ -55,7 +56,7 @@ export function ProfilePreview() {
           <h2 ref={heading} tabIndex={-1} className="flex items-center gap-2 font-semibold"><Check className="size-5 text-accent" aria-hidden /> Sample review complete</h2>
           <p className="mt-1 text-sm text-muted">Confirmation is demonstrated locally. No profile was saved.</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Button asChild><Link href="/discover">Preview discovery <ArrowRight aria-hidden /></Link></Button>
+            <Button asChild><Link href="/get-started">Create an account <ArrowRight aria-hidden /></Link></Button>
             <Button variant="outline" onClick={() => goToStep("upload")}>Restart example</Button>
           </div>
         </div>
@@ -129,7 +130,7 @@ export function RunsPreview() {
               ))}
             </ul>
           </Tabs.Content>
-          <Tabs.Content value="Empty"><EmptyState title="No runs yet" detail="New research runs would appear here." action={<Button asChild variant="outline"><Link href="/discover">Preview discovery</Link></Button>} /></Tabs.Content>
+          <Tabs.Content value="Empty"><EmptyState title="No runs yet" detail="New research runs would appear here." action={<Button asChild variant="outline"><Link href="/get-started">Create an account</Link></Button>} /></Tabs.Content>
           <Tabs.Content value="Loading"><div className="space-y-3 rounded-control border border-line p-4" role="status"><p className="text-sm font-semibold">Loading example</p>
             <div className="h-3 w-3/4 rounded bg-wash motion-safe:animate-pulse" aria-hidden />
             <div className="h-3 w-1/2 rounded bg-wash motion-safe:animate-pulse" aria-hidden />
@@ -187,11 +188,7 @@ export function SettingsPreview() {
         <p className="mt-1 text-sm text-muted">Your theme preference is saved in this browser.</p>
         <div className="mt-4"><ThemeSwitch labeled /></div>
       </section>
-      <section className="panel p-5" aria-labelledby="account-settings">
-        <h2 id="account-settings" className="text-lg font-semibold">Account</h2>
-        <p className="mt-2 flex gap-2 text-sm text-muted"><LockKeyhole className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden /> Account settings are unavailable in this preview.</p>
-        <Button asChild variant="outline" className="mt-4"><Link href="/sign-in">View sign-in preview</Link></Button>
-      </section>
+      <AccountSettings />
     </div>
   );
 }

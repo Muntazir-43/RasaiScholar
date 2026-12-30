@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { FlaskConical } from "lucide-react";
+import { FlaskConical, ShieldCheck } from "lucide-react";
 import { AppShell } from "./app-shell";
 import type { WorkspacePage as WorkspaceRoute } from "@/lib/navigation";
 
@@ -15,7 +15,9 @@ export function WorkspacePage({ current, description, children }: {
             <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">{description}</p>
           </div>
           <p className="inline-flex items-center gap-2 rounded-control border border-line bg-surface px-3 py-2 text-xs font-medium text-muted">
-            <FlaskConical className="size-4 shrink-0 text-accent" aria-hidden /> Preview · sample data only
+            {["Profile","Settings","Overview"].includes(current)
+              ? <><ShieldCheck className="size-4 text-accent" aria-hidden />Private workspace</>
+              : <><FlaskConical className="size-4 shrink-0 text-accent" aria-hidden /> Preview · sample data only</>}
           </p>
         </div>
         {children}

@@ -1,3 +1,4 @@
+import { register } from "./users";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
@@ -73,18 +74,18 @@ for (const width of [375, 768, 1280, 1440]) {
         await expect(page).toHaveURL(/#how-it-works$/);
         await page.getByRole("main").getByRole("link", { name: "Get started" }).click();
         await expect(page).toHaveURL(/\/get-started$/);
-        await expect(page.getByLabel("Full name")).toBeDisabled();
-        await expect(page.getByRole("button", { name: "Create account" })).toBeDisabled();
+        await expect(page.getByLabel("Email address")).toBeEditable();
+        await expect(page.getByRole("button", { name: "Create account" })).toBeEnabled();
         await checkLayout(page);
         await capture(page, filename("get-started"));
 
-        await page.getByRole("link", { name: "Sign-in preview" }).click();
+        await page.getByRole("main").getByRole("link", { name: "Sign in" }).click();
         await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
-        await expect(page.getByLabel("Password")).toBeDisabled();
+        await expect(page.getByLabel("Password")).toBeEditable();
         await checkLayout(page);
         await capture(page, filename("sign-in"));
-        await page.getByRole("button", { name: "Show validation example" }).click();
-        await expect(page.getByText("Example validation:", { exact: false })).toBeVisible();
+        await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
+        await expect(page.getByLabel("Email address")).toBeFocused();
         expect(pageErrors).toEqual([]);
       });
 
@@ -94,6 +95,7 @@ for (const width of [375, 768, 1280, 1440]) {
         page.on("pageerror", error => errors.push(error.message));
         page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
 
+        await register(page);
         await page.goto("/overview");
         await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
         const menu = page.getByRole("button", { name: "Open workspace menu" });
@@ -122,7 +124,8 @@ for (const width of [375, 768, 1280, 1440]) {
         for (const { label, href } of workspaceNavigation) {
           await page.goto(href);
           await expect(page.getByRole("heading", { name: label, exact: true, level: 1 })).toBeVisible();
-          await expect(page.getByText("Preview · sample data only")).toBeVisible();
+          await expect(page.getByText(["Profile","Overview","Settings"].includes(label)?"Private workspace":"Preview · sample data only")).toBeVisible();
+          if (label==="Profile") await expect(page.getByText("Enter manually")).toBeVisible();
           await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
           await checkLayout(page);
           await capture(page, filename(href.slice(1)));
@@ -134,15 +137,15 @@ for (const width of [375, 768, 1280, 1440]) {
 }
 
 test("sample onboarding, selection and draft workflow leaves accounts disconnected", async ({ page }) => {
-  await page.goto("/overview");
-  await page.getByRole("link", { name: "Try a sample profile" }).click();
+  await page.goto("/preview");
   await page.getByRole("button", { name: "Load sample CV" }).click();
   await expect(page.getByRole("heading", { name: "Review sample details" })).toBeFocused();
   await capture(page, "profile-review-1280-light.png");
   await page.getByLabel("Research interest", { exact: true }).fill("Example research topic");
   await page.getByRole("button", { name: "Confirm sample profile" }).click();
   await expect(page.getByRole("heading", { name: "Sample review complete" })).toBeFocused();
-  await page.getByRole("link", { name: "Preview discovery" }).click();
+  await register(page);
+  await page.goto("/discover");
   await page.getByLabel("Country").selectOption("Japan");
   await page.getByLabel("Degree").selectOption("PhD");
   await page.getByRole("button", { name: "Review preferences" }).click();
@@ -167,6 +170,7 @@ test("theme control persists across navigation and reload", async ({ page }) => 
   await page.goto("/");
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await register(page);
   await page.goto("/settings");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.reload();

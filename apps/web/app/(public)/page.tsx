@@ -76,7 +76,7 @@ export default function Home() {
             <Feather className="mx-auto mb-5 text-accent" size={30} aria-hidden />
             <h2 id="final-cta">Your hard work, <em>to the right professor.</em></h2>
             <p className="mx-auto mt-4 max-w-md text-muted">Try a sample CV and build your first shortlist. No account or upload needed for the preview.</p>
-            <Button asChild className="mt-7"><Link href="/overview">Preview the workspace <ArrowRight aria-hidden /></Link></Button>
+            <Button asChild className="mt-7"><Link href="/preview">Preview the workspace <ArrowRight aria-hidden /></Link></Button>
           </Reveal>
         </section>
       </JourneyMotion>
