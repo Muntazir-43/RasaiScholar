@@ -1,0 +1,55 @@
+# Integration contracts v1
+
+Planned interfaces, subject to executable schema tests. Paths below are FastAPI paths. Next.js exposes a same-origin `/api` prefix. Supabase Auth handles registration, verification if enabled, sign-in, refresh and sign-out through server routes. Forward verified-session bearer to FastAPI server-side. Only probes and explicitly validated redirects bypass the standard bearer dependency. Apply origin and CSRF checks at cookie boundaries. Never accept an owner field from a client.
+
+## HTTP surface
+
+JSON except upload and redirects. Pydantic is authoritative, export OpenAPI and derive TS types with a drift check. Reject unknown keys, invalid enums, wrong types, excessive nesting, unsafe links, control characters and oversized payloads. Proposed limits below can tighten on measurement. UUID IDs, ISO 8601 UTC instants, explicit null for unknown, cursor pages default 20 and max 50. Private responses use no-store.
+
+| Operation | Request | Response and invariant |
+|---|---|---|
+| GET /health, GET /ready | None | 200 process alive, 200/503 DB and schema readiness with safe codes. No vendor calls |
+| POST /account/consent, GET /account | adult=true and current policy version, or read | 201 or 200 for repeat, account state without DOB. Require explicit consent before processing |
+| DELETE /account | Recent reauthentication and explicit confirmation | 202 erasure receipt. Start deny-access lifecycle immediately |
+| POST /profile/extract | One PDF multipart file, ≤5,000,000 bytes | 200 editable typed proposals, uncertainty flags, suggestions and warnings. 413/415/422 or safe parser failure with manual option. No raw text echo |
+| GET /profile, GET /profile/revisions/{id} | Current or owned revision | 200 confirmed fields, origins, revision ID and time, or null current. No stored unconfirmed data |
+| POST /profile/confirm | Full facts, reviewed=true, base_revision_id nullable | 201 immutable revision. Explicit clear versus omitted. Stale base 409. Idempotent submission |
+| GET /preferences, PUT /preferences | Complete objective on write | 200 saved explicit choices. No inferred defaults beyond one-country selection mode |
+| POST /runs | revision_id plus objective | 202 run_id, state, mode and status URL. Require active, consented owner and current confirmed revision |
+| GET /runs, GET /runs/{id} | Cursor list or one | 200 owner history, real summary counts, stage, timestamps, deadline, budget used/limit, errors, progress, available actions |
+| GET /runs/{id}/events | after_seq, limit | 200 ordered events, next_seq, stable dedup by sequence. Reconnect using last seen sequence |
+| GET /runs/{id}/matches, GET /runs/{id}/matches/{match_id} | Optional fit order, contact, funding, recruitment and eligibility filters | 200 total, filtered count, immutable scoring, current stale warnings, reasons, papers, official evidence and routes, selection eligibility and block reasons. Validate both path IDs |
+| POST /runs/{id}/cancel, POST /runs/{id}/retry | Intent and request key | 202 cancellation requested or safe linked retry, 409 terminal/unsafe/budget exhausted. Resume only authorized steps |
+| POST /oauth/gmail/start | Authenticated intent and local return-path enum | 200 consent URL bound to server-side attempt. No client-controlled redirect host |
+| GET /oauth/gmail/callback | Browser code, state or denial | Validate session-bound attempt then 303 to clean local status page, strip query and referrer. Never include tokens |
+| GET /oauth/gmail, DELETE /oauth/gmail | Read or explicitly disconnect | 200 masked label, state, expiry/reconnect. Disconnect disables immediately and reports pending or completed revocation |
+| POST /outreach | run_id, revision_id, distinct match_ids[1..5], connection_version, approved=true | 202 job_id, item IDs and status URL. Validate whole set atomically. Resolve recipients on server. Duplicate request returns same job |
+| GET /outreach, GET /outreach/{id} | Cursor history or job | 200 per-item status, professor, reason, observed creation time, masked account, allowed actions and safe Gmail entry. No draft body or token |
+| POST /outreach/{id}/cancel, POST /outreach/{id}/retry | Explicit subset and intent | 202 only pre-write eligible items. Recheck selection, connection, status and cap. Never replay an uncertain write |
+
+Bound JSON body to 64 KiB, individual free text ≤2,000 characters, list sizes ≤30 unless stricter. Objective contains country CN/KR/JP, degree MS/PhD, 1–8 topics of ≤80 characters, structured intake year/term and funding preference (required, preferred or open). Route-level requirements and student choices remain distinct. Require degree context and at least one confirmed skill/project for useful grounding, surface missing inputs for outreach without inventing a CV requirement for search.
+
+Require `Idempotency-Key` on queued commands and profile confirmation. Reuse on lost responses and double-clicks. Return Location on accepted jobs. Errors use `{error:{code,message,field_errors,retryable,request_id,retry_after_s}}`. 400 malformed, 401 invalid session, 403 missing consent, 404 absent or foreign object, 409 state/key conflict, 413 oversize, 415 media, 422 validation, 429 cap with Retry-After, 503 unavailable. Never reflect secrets, traces or raw invalid values.
+
+Event fields are seq, stage, tool nullable, purpose_code, outcome, counts, elapsed_ms, started_at, finished_at, error_code, attempts and remaining budget. Poll every 2 s while active, back off to 10 s with jitter, pause hidden tabs, cancel obsolete requests, resume from durable sequence, stop at terminal. Show last observed time when disconnected. No artificial progress.
+
+## Runtime tools
+
+FastAPI worker sends HTTPS POST to configured **production** webhook URLs only. Development MCP is separate. One authenticated endpoint per workflow, TLS verification and independent Header Auth credentials. Reject wrong version or action, unknown fields, invalid correlation, expired nonce and excessive batches. Use high-entropy request IDs. A transport timeout cannot certify the remote workflow stopped.
+
+| Envelope | Required content |
+|---|---|
+| Request | v=1, tool, request_id, opaque run/job reference, operation_id, attempt 1–3, issued_at, expires_at, registry_version, bounded payload. W04 uses only opaque item and challenge data |
+| Reply | v, tool, matching IDs and attempt, outcome ok/partial/error, typed items, item-level safe errors, observed request counts, elapsed_ms, checked_at, usage where available |
+| Error | code, retryable, optional retry_after_s, affected opaque key. Allowlist codes including BAD_INPUT, UNAUTHORIZED, EXPIRED, RATE_LIMIT, TIMEOUT, SOURCE_BLOCKED, IDENTITY_CONFLICT, SCHEMA_INVALID, BUDGET_STOP |
+| Bounds | Proposed ≤16 KiB input and ≤256 KiB normalized response. Validate content type and bytes before decode. Unknown IDs, extra fields, HTML error pages and malformed 200s fail closed. 200 for typed partial batches, 4xx permanent except 429, 5xx transient only within caps |
+
+Backend persists operation IDs and consumes responses once. Suppress duplicate dispatch via DB reservations. Within n8n validate short TTL, scope, batch and unique keys. For write coordination the backend is the sole atomic replay guard. Public reads may repeat on transport ambiguity and consume quota. Count every attempt. [Runbook](n8n-runbook.md) defines nodes, payloads and proof.
+
+## Draft action
+
+1. Selection creates an immutable approval tuple of principal, run, revision, match, exact professional address evidence, paper IDs, OAuth subject/version, requested action and request key. Revalidate before generation and write. A changed binding, source withdrawal or expired authorization requires fresh user action.
+2. LangChain returns subject, body and claim references. Require one or two verified papers, official research context, a specific link to confirmed student work, introduction, supervision/funding question and professional close. Aim 120–200 words. Compare normalized subject/body and substantive sentences across selections. Reject template substitution, generic praise, copied claims, unsupported dates, grant-as-vacancy, invented achievements, private identifiers, attachments and unsafe headers. Verify exact recipient outside model output. Check entailment against cited fields and snippets. If uncertain, block. One regeneration total, then needs_review. Correction requires reviewed facts and renewed approval where changed.
+3. W04 success permits the scoped worker action only. Consume authorization and mark writing before the provider call. Construct a single plain-text RFC email, one To, no CC/BCC, address or header control characters, encoded as Gmail message.raw base64url. Submit only `POST /gmail/v1/users/me/drafts` with bound token. Disable automatic POST retries at every layer.
+4. Item transitions queued → generating → checking → coordinating → writing → created. Alternatives include needs_review, reconnect_required, blocked, failed, cancelled, reconciliation_required. Persist actual nonempty provider draft ID and connection atomically before displaying success. A lost response, malformed success, uncertain 5xx or crash at writing locks out further creation. Student inspects Gmail manually. Never infer success without a provider ID or scan the inbox. Preserve uncertainty until verified resolution. A confirmed pre-write rejection may be retried safely within caps.
+5. Open Gmail links to the verified Gmail HTTPS origin and Drafts view where tested. Display the intended masked account and prompt an account switch if necessary. Avoid guessed per-draft deep links, mailbox index assumptions and automatic sending. Student may edit and attach manually. External deletion or sending does not update the historical creation event.

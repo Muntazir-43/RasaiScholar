@@ -1,0 +1,82 @@
+# Tool inventory
+
+Observed in the shared Windows workspace on 2026-12-29 local time. Rediscover at each phase. Personal identifiers, project IDs, browser data and credential values intentionally omitted.
+
+## Phase 1.2 additions
+
+- The exact frontend-ui-engineer and mcp-orchestration skill names were absent. Applied frontend-engineer, ui-ux-designer, software-testing, PDF, imagegen and plugin-management. Read all twelve PRD pages with local pypdf.
+- Playwright MCP and Chrome DevTools MCP inspected the live reference and local pages. Local Playwright, axe, Chrome performance observers and CDP covered interaction, mobile scrolling and recording. The recording utility is confined to the ignored cache.
+- Context7 supplied Motion LazyMotion guidance. shadcn MCP confirmed the project's Radix Button and Sheet conventions. GitHub integration verified repository identity, visibility and permissions. Git CLI handles the requested initial publication.
+- No n8n executions, paid services or live integrations. [Phase report](phases/phase-1-2.md).
+
+## Phase 1.1 additions
+
+- Applied the UI/UX, frontend and testing skills to the responsive design, component reuse, keyboard interaction and browser matrix.
+- Used Playwright MCP for desktop and mobile reference inspection and controlled public entry screens. Used local Playwright and axe for before-and-after captures and app verification. [Reference study](phases/phase-1-1-references.md) · [Phase 1.1 report](phases/phase-1-1.md).
+- Used Context7 for the Next.js head theme script and responsive local images. Used shadcn MCP to verify Radix Tabs, Sheet and Input conventions before adapting the existing primitives.
+- Used the built-in image-generation skill for the three original fictional campus scenes. Saved optimized WebP assets locally. [Prompts and provenance](phases/phase-1-1-references.md#exact-image-prompts).
+- Rediscovered 77 n8n tool operations. No workflow operations or executions were initiated.
+
+## Phase 1 additions
+
+- Rediscovered the n8n MCP read-only. `get_instance_context` returned `empty=true` and `nothingExposed=false`. `search_projects` returned one personal project and `search_workflows` returned zero workflows. No billing read is exposed. The active trial's expiry and remaining balance were unavailable.
+- Applied the engineering, UI, and PDF skills carried over from Phase 0. Read `supabase:supabase` and `supabase:supabase-postgres-best-practices`. Reviewed the Supabase changelog and RLS docs. No Supabase MCP operation was available in this session.
+- Used Context7 for the Next.js App Router, local fonts and ESLint CLI guidance. Used the shadcn registry MCP to inspect the Button and Sheet dependencies. Styled those Radix-based components for the approved UI.
+- Used Playwright MCP to verify the rendered landing page on loopback. The pinned local Playwright test runner verified the four required viewports. See the [Phase 1 report](phases/phase-1.md) for browser evidence.
+- Initialized a local Git repository. Detected installed Chrome and Windows PostgreSQL 18.7 via a workspace-only tool download. Used Supabase CLI 3.8.0 to generate the migration filename. Docker and WSL remained unavailable.
+
+## Phase 0 baseline
+
+## n8n MCP · read-only proof
+
+The tool catalog exposed **77 operations** under `mcp__n8n__`. Five were invoked, all read-only. Account owner separately confirmed an active trial. No billing or trial-status operation was found. No existing signed-in n8n dashboard was visible in the inspected browser inventory. Expiry, usage, balance, actual limits, version of the server and publication permissions remain unverified. Zero workflows in the search does not establish zero prior usage.
+
+| Actual operation and arguments | Observed result |
+|---|---|
+| `get_instance_context({})` | Responded with empty=true, nothingExposed=false |
+| `search_projects({})` | One personal project visible |
+| `search_workflows({limit:5})` | Count 0 |
+| `search_nodes({queries:[…]})` | Webhook, Respond to Webhook, HTTP Request, If, Code, HTML, Loop Over Items and Edit Fields found |
+| `get_node_types({nodeIds:[…]})` | Eight type definitions returned. Confirmed headerAuth, responseNode, HTTP authentication options, timeout and followRedirects fields |
+
+Observed `n8n-nodes-base.` types and versions are webhook 2.3, respondToWebhook 1.5, httpRequest 4.5, if 2.4, splitInBatches 3, set 3.5 (manual), html 1.3 (extractHtmlContent), code 2 (runOnceForAllItems). Node schema availability does not prove execution.
+
+### Discovered for future use, not invoked
+
+| Capability | Actual names and relevant signature details |
+|---|---|
+| Preferences and SDK | `get_user_preferences` before modification, `get_workflow_sdk_reference` before writing workflow code, `get_workflow_best_practices` by technique, `explore_node_resources`, `list_credentials` |
+| Validation | `validate_node_config` accepts nodes with type, typeVersion and parameters. `validate_workflow` accepts full SDK code |
+| Organization and writing | `search_folders`, `create_folder`, `move_workflows_to_folder`, `create_workflow_from_code` with code and optional project/folder, `update_workflow` with workflowId and operations. Supply versionName and versionDescription |
+| Controlled testing | `prepare_workflow_pin_data` takes workflowId, `test_workflow` requires workflowId and pinData, `execute_workflow` takes workflowId, explicit manual/production mode and trigger inputs including webhookData |
+| Publication and inspection | `publish_workflow` with workflowId and optional versionId, `unpublish_workflow`, `search_workflow_executions`, `get_workflow_execution` with workflowId and executionId. Avoid raw private payloads |
+| Versioning and export | `get_workflow_details` with full/execution detail level, `get_workflow_history`, `get_workflow_version`, `get_workflow_versions_diff`, `restore_workflow_version`. No dedicated export action observed. Use authorized full payload review or UI download and verify sanitized import |
+
+No folder, workflow, credential, agent, data table, publication, trial activation, validation run or execution occurred. No workflow IDs exist for this work. First-class n8n Agent operations are outside the one-orchestrator design. [Later protocol](n8n-runbook.md).
+
+## Skills read and applied
+
+| Installed skill | Application |
+|---|---|
+| pdf:pdf | Poppler metadata and full-page rendering for all 12 pages |
+| python-backend-engineer, fastapi-engineer | Process isolation, worker, typed HTTP boundary, dependency lifetimes |
+| database-engineer | Keys, tenant isolation, lease and migration plan |
+| langgraph-engineer, llm-evaluation | Branches, replay safety, held-out checks and budgets |
+| production-security, deployment-engineer | Threat model, secrets, local topology, exit and migration strategy |
+| frontend-engineer, ui-ux-designer | Tokens, responsive sketches, SSR/client split, navigation and accessibility |
+| software-testing | Negative cases, database, API, browser and release gates |
+| computer-use:computer-use | Existing account-tab availability check only via CUA |
+
+No standalone n8n skill was listed. Use the server's workflow instructions. RAG, generic document creation, deployment to a hosted site and unrelated integrations do not serve this planning scope.
+
+## Other tools
+
+- Invoked Context7 `mcp__codex_apps__context7_resolve_library_id` and `mcp__codex_apps__context7_query_docs` for Python LangGraph replay and durable work. Resolved `/websites/langchain_oss_python_langgraph`.
+- Invoked `mcp__geminiDocs__gemini_search_docs` for structured output. Version-specific response format changes reinforce the need to test the chosen adapter. Invoked `mcp__shadcn__search_items_in_registries` against @shadcn for sheet, seven matches including the UI primitive. No component installed.
+- Used web.run for official terms, framework requirements, database, Gmail, n8n and OpenAlex documentation. [Source links and implications](decisions.md). CUA getState and getApp inspected browser availability only. No sign-in or account changes.
+- Discovered `mcp__playwright__browser_resize`, `browser_snapshot` and `browser_take_screenshot` plus Chrome DevTools `resize_page` and `take_screenshot` for later rendered app QA. No app exists yet. GitHub connector discovered, no linked repository established. Gmail connector is not the product's per-user OAuth path. Neither connector invoked.
+- No dedicated Supabase/PostgreSQL MCP exposed. No database connection or schema inspected. Local commands used PowerShell, Git, Python, pdfinfo, pdftoppm and image inspection. No package installs or repository initialization.
+
+## Environment
+
+Initial root contained only the PRD, master prompt and six PNGs in logo/. No workspace AGENTS.md, drive-root AGENTS.md, app, package manifests, lockfiles, existing tests or migrations found. `git status --short --branch` reported no Git repository. Git 2.56.0.windows.3, Node executable 24.15.0, npm 11.12.1 and Python 3.12.7 found. The default Anaconda environment reports Pydantic 2.8.2, httpx 0.27.0 and pytest 7.4.4. FastAPI, LangChain, LangGraph, psycopg and PyMuPDF were absent from that package probe. Do not reuse the global environment as a lockfile. Docker, supabase, psql, gh and uv did not resolve on PATH. A bundled pnpm fallback path exists. Prefer npm for this new workspace. Recheck before installation.

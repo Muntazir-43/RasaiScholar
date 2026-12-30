@@ -1,0 +1,16 @@
+[
+  {
+    "fixture_id": "synthetic-ms-nlp",
+    "education": {"degree": "BS Software Engineering", "graduation_year": 2026, "cgpa": 3.5, "scale": 4},
+    "projects": ["Evaluated Urdu text classification using a synthetic dataset"],
+    "skills": ["Python", "Text classification"],
+    "target": {"country": "KR", "degree": "MS"}
+  },
+  {
+    "fixture_id": "synthetic-phd-systems",
+    "education": {"degree": "MS Computer Science", "graduation_year": 2026, "cgpa": null, "scale": null},
+    "projects": ["Measured public benchmark workloads for a research prototype"],
+    "skills": ["Distributed systems", "Performance analysis"],
+    "target": {"country": "JP", "degree": "PhD"}
+  }
+]

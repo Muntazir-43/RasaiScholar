@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "verification_status": "unverified",
+  "institution": {
+    "country": null,
+    "name": null,
+    "openalex_institution_id": null,
+    "official_url": null,
+    "reviewed_at": null
+  },
+  "route": {
+    "country": null,
+    "name": null,
+    "sponsor": null,
+    "official_url": null,
+    "degree": null,
+    "intake": null,
+    "funding_type": null,
+    "eligibility": null,
+    "application_method": null,
+    "letter_requirement": null,
+    "deadline": null,
+    "reviewed_at": null
+  }
+}

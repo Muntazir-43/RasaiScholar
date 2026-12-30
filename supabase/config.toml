@@ -1,0 +1,7 @@
+project_id = "rasaischolar"
+
+[api]
+schemas = ["public", "graphql_public"]
+
+[db.seed]
+enabled = false

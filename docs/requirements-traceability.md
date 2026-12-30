@@ -1,0 +1,53 @@
+# Requirements traceability
+
+The owner’s local PRD v3.0 and master prompt govern implementation. P0 and P1 denote priority. Phase numbers denote delivery sequence. Phase 7 rechecks every P0 row. Phase 8 verifies reproducibility. See phase reports for evidence and limits of delivered subsets.
+
+[Phase 1.2 evidence](phases/phase-1-2.md) covers the F01 landing entry, shared appearance, accessibility and illustrative walkthrough of F02–F10. Real authentication, research, selection, email generation and delivery remain gated.
+
+| ID / priority | Delivery phase | Screen / journey | Contract or tool | Module and records | Named acceptance check and required outcome |
+|---|---|---|---|---|---|
+| F01 / P0 | 1–2, 6 | Landing, Auth, Settings · 01–02 | Supabase Auth, /account, /account/consent | web auth, API identity, account | AUTH-01 · Navigate, register with 18+ and consent, sign in/out, protect routes and delete. Two owners isolated. Revoke linked grant |
+| F02 / P0 | 2 | Onboarding, Profile · 03–04 | /profile/extract, /profile/confirm, /profile/revisions/{id} | parser, facts, profile_revision | CV-02 · Text PDF auto-fills all supported groups, correct and confirm. Reject invalid inputs recoverably, no invention or retention. Old snapshot unchanged |
+| F03 / P0 | 3–4 | Discover, Overview, Run · 05–06 | /preferences, POST /runs, GET /runs/{id} | objectives, preferences, job, search_run | RUN-03 · Each country selectable, explicit degree/intake/topics/funding, reject unconfirmed owner, 202 plus ID and persisted terminal state |
+| F04 / P0 | 3–5 | Activity, Shortlist, Detail · 06–07 | W01, W03, /runs/{id}/matches | graph, resolver, candidate, professor, affiliation, evidence | ID-04 · Screen ≤20, merge aliases safely, quarantine namesakes and conflicting affiliations, verify official contact or leave unavailable |
+| F05 / P0 | 4–5 | Professor detail · 07 | W02, match detail | publications, paper, authorship | PAPER-05 · ≤3 recent works within three years. Exact author, real title, DOI or link, label abstract-only, reject mismatches |
+| F06 / P0 | 3, 5 | Shortlist, Detail · 06–07 | match list and detail, W03 | scorer, match, match_evidence | FIT-06 · ≤10 deterministic ranked results with reasons, source links/dates and separate funding, hiring, eligibility and contact states. Fewer justified |
+| F07 / P0 | 1, 5 | Route checklist in detail · 07 | W03, match detail routes | curator, route, match_route | ROUTE-07 · Audit 2–3 routes per country, eligibility, letter and intake terms, explicit unknown deadline, stale/unavailable labels |
+| F08 / P0 | 5–6 | Shortlist, selection review · 07–08 | POST /outreach | policy, match, outreach, draft_item | SELECT-08 · Single/multiple explicit selections only. Unverified, incompatible, stale contact, wrong run or non-accepting cannot be drafted |
+| F09 / P0 | 6 | Draft progress, correction · 08 | /outreach/{id}, generation/check tools | outreach graph, profile_revision, paper, evidence, draft_item | CLAIM-09 · Unique subject/body, verified work and experience, accurate recipient. Reject unsupported claims, regenerate once then block |
+| F10 / P0 | 6 | Settings, Drafts, Open Gmail · 08–09 | /oauth/gmail/*, W04, users.drafts.create | connection vault, oauth_connection, operation, draft_item | MAIL-10 · Live controlled mailbox gets one draft and stored ID, repeat/uncertain request safe, second account isolated, no send or inbox access |
+| F11 / P0 | 3–6 | Overview, History, activity, Drafts · 06–09 | /runs, /events under run, /outreach/{id} | status projection, job, step | ACT-11 · Reload and resume polling real stages, tool outcomes, duration, errors and budgets without sensitive traces |
+| F12 / P0 | 1–8 | All flows and release materials | health/readiness, cancel/retry, W01–W04 exports | worker, operation, checkpoint, allowance, QA | REL-12 · Recover durable stages, cap retries, audit actual results, export downloadable sanitized JSON and reproduce demo from README |
+| F13 / P1 | Deferred after P0 | Possible tracker | None in MVP | Future manual activity record | TRACK-13 · Future user-entered sent/replied state and follow-up reminder only. No automatic inference |
+| F14 / P1 | Deferred after P0 | Help, admin, providers, discovery | None in MVP | Future localization, route admin, Outlook, scheduler | EXPAND-14 · Require separate approval and tests for Urdu help, full admin, Outlook and scheduled discovery |
+
+Other P1 possibilities include richer scholarship filters, larger university coverage, more countries and disciplines. The 20–30 student pilot and response-rate tracking are deferred. Non-goals include mass or automated sending, scholarship submission automation, visa advice, admission predictions, native apps, payments, commercial rollout, unrestricted crawling and decorative RAG/vector infrastructure. A reviewed seed register replaces the prior full admin concept. No US-first or coaching-only v2 behavior.
+
+## Phase 1 evidence
+
+| Requirement | Foundation coverage | Evidence |
+|---|---|---|
+| F01 | Public landing, entry routes that explain account availability, responsive workspace preview, account and revision storage foundation | BASE-00 and UX-16 foundation checks in the [Phase 1 report](phases/phase-1.md). AUTH-01 is scheduled for Phase 2 |
+| F07 | Blank review template for country and route curation | [Seed review template](../supabase/seed/review-template.json). ROUTE-07 is scheduled for Phase 5 |
+| F12 | Typed probe contracts, reproducible local dependencies and startup, migration and browser test harness | [Phase 1 report](phases/phase-1.md). REL-12 also requires later worker, integration and release evidence |
+
+## Page-by-page coverage and cross-cutting gates
+
+Phase 1.1 adds the themed, accessible UI previews for F01–F11. They demonstrate the future journey with synthetic data. The underlying acceptance checks and implementation phases remain as mapped above. [Phase 1.1 report and visual evidence](phases/phase-1-1.md).
+
+| PRD page | Requirements and linked design | Gate |
+|---|---|---|
+| 1 | Two applicant personas, evidence-led discovery, manual send and portfolio mission in [architecture](architecture.md) | FIT-06, MAIL-10, REL-12 |
+| 2 | Geography, route examples, priorities and exclusions above. Initial corpus and workload in [plan](development-plan.md) | ID-04, ROUTE-07, LIMIT-15 |
+| 3 | Nine journey steps and ten screen groups in [UI strategy](ui-design-system.md) | UX-16 and full journey |
+| 4 | Field treatment, replacement, consent, immutable history and manual path in [contracts](integration-contracts.md) | CV-02, SAFE-17 |
+| 5 | Exact F01–F14 priority split above. No optional-source fabrication | All P0 before demo |
+| 6 | Graph decisions, score, evidence classes and staleness in [architecture](architecture.md) | GRAPH-18, FIT-06 |
+| 7 | Select, ground, generate, validate, save, review in [contracts](integration-contracts.md) | SELECT-08, CLAIM-09, MAIL-10 |
+| 8 | Stack, asynchronous contracts and draft fallback in [decisions](decisions.md) | RUN-03, LIVE-19 |
+| 9 | [ER model](data-model.md), RLS, [security and privacy](security-and-privacy.md), recovery, deletion | SAFE-17, REL-12 |
+| 10 | Conditional $0, caps, account evidence and migration in [runbook](n8n-runbook.md) | LIMIT-15, LIVE-19 |
+| 11 | Schedule in [plan](development-plan.md), sample sizes and metric definitions in [evaluation](evaluation.md) | AUDIT-20 |
+| 12 | Six risks, release requirements, vendor references and open decisions in [decisions](decisions.md) | REL-12, AUDIT-20 |
+
+Master sections 1–5 govern objective, architecture, tools and product behavior. Sections 6–7 add visual inspection and safety gates. Sections 8–11 govern phase isolation, verification, reports and explicit continuation. Record actual results against these rows in each phase report and link back here. Do not promote fixture results to live status.

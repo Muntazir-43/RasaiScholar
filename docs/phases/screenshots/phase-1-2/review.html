@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RasaiScholar · Landing review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101013;color:#fafafa;font:16px/1.5 system-ui,sans-serif}
+header{position:sticky;top:0;background:#18181b;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem;padding:.8rem 3vw;border-bottom:1px solid #38383d}
+h1,h2{font-size:1rem;margin:0}
+h2{font-weight:500;padding:1rem 0;color:#72d9cd}
+select{font:inherit;padding:.55rem;border-radius:8px;background:#27272a;color:inherit;border:1px solid #888}
+main{padding:0 3vw 3vw;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2vw}
+img{width:100%;height:auto;display:block;margin:auto;border-radius:6px}
+a{display:block}
+@media(max-width:680px){main{grid-template-columns:1fr}}
+</style>
+<header>
+<h1>RasaiScholar · Landing review</h1>
+<div>
+<select aria-label="Viewport width" id="width"><option>1440</option><option>1280</option><option>768</option><option>375</option></select>
+<select aria-label="Appearance" id="theme"><option>light</option><option>dark</option></select>
+</div>
+</header>
+<main>
+<section><h2>Before · Phase 1.1</h2><a><img alt="Previous landing page, full size"></a></section>
+<section><h2>After · Phase 1.2</h2><a><img alt="New landing page, full size"></a></section>
+</main>
+<script>
+const size=document.querySelector('#width'), theme=document.querySelector('#theme');
+function render(){
+ document.querySelectorAll('img').forEach((image,index)=>{
+  image.style.maxWidth=size.value+'px';
+  image.parentElement.href=image.src=(index?'after':'before')+'-'+size.value+'-'+theme.value+'.webp';
+ });
+}
+size.onchange=theme.onchange=render;
+render();
+</script>
+</html>

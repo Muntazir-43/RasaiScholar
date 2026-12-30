@@ -1,0 +1,59 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+client_secret*.json
+credentials*.json
+*oauth*secret*.json
+*service-account*.json
+*service_role*.json
+*credentials*.json
+token*.json
+.envrc
+.pgpass
+.netrc
+*.pfx
+*.jks
+*.crt
+*.har
+*.sqlite*
+*.dump
+*.tfstate*
+.vercel/
+.supabase/
+.n8n/
+private/
+uploads/
+
+# Local dependencies and build output
+.cache/
+.venv/
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+__pycache__/
+.pytest_cache/
+.coverage
+*.egg-info/
+
+# Disposable data and test output
+supabase/.branches/
+supabase/.temp/
+test-results/
+playwright-report/
+.playwright-mcp/
+*.log
+
+# Original owner-supplied working material. Ship optimized brand assets only.
+/RasaiScholar_Codex_Master_Prompt.md
+/RasaiScholar_PRD_v3.0.pdf
+/logo/
+# Historical screenshot archives stay local. Phase 1.2 includes selected comparisons.
+/docs/phases/screenshots/phase-1/
+/docs/phases/screenshots/phase-1-1/
+/docs/phases/screenshots/phase-1-2/tour.mp4

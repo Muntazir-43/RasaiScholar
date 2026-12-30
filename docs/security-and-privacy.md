@@ -1,0 +1,42 @@
+# Security and privacy plan
+
+Controlled 18+ test users only. This is a threat model and test specification. No controls have been deployed.
+
+## Data flows and retention
+
+| Data | Allowed boundary | Retention and controls |
+|---|---|---|
+| Session and app identity | Browser session cookies, Next.js server, Supabase Auth and API | HttpOnly where server-managed, Secure under HTTPS, SameSite, rotate, expire and invalidate on sign-out. No Gmail grant implied |
+| CV and unconfirmed fields | Student form and local API/parser only by default | Stream, process in memory or restricted ephemeral files, remove on success, error, cancellation and restart cleanup. No raw archive, tracing or browser persistence |
+| Confirmed academic facts | Owner view, API, protected Supabase records and approved local inference | Retain revisions for owned history until deletion. Show disclosure before cloud DB storage. Explicit consent required for real data |
+| Research | Controlled topic vocabulary, country and public academic IDs to n8n/OpenAlex. Approved public professional sources only | No owner identity, private free text, rare personal project titles or CV excerpts in queries. Refresh or mark stale. Honor correction/removal and disable affected facts and selections |
+| Draft text | Backend memory, approved private model and user's Gmail. Synthetic generation may use permitted representations below | Do not expose content through app API, logs or workflow history. Retain checker outcome, digest, references and provider ID. Drafts remain in the user's Gmail after disconnection or deletion |
+| Credentials | Server secret store, restricted token vault, n8n credential manager where needed | Per-user OAuth tokens encrypted at rest with authenticated encryption using vetted libraries, unique nonce, owner/connection binding and rotation version. Store key outside DB and repository. No reusable browser secret |
+| Diagnostics | Allowlisted counts, trace IDs, stage, elapsed time, codes and quota deltas | Proposed 7-day operational logs, no third-party tracing by default. Keep user-visible job summaries until deletion. Suppress request bodies, cookies, prompts, CV fields, draft text, OAuth query strings, URLs with keys and raw validation errors |
+
+### Inference policy
+
+Classify before dispatch on the server. All uploads and arbitrary user text are private by default. Only a controlled server fixture catalog can designate synthetic test inputs. A checkbox cannot downgrade real data.
+
+- Local path uses PyMuPDF text extraction, deterministic typed section parsing and optional approved local structured inference for uncertain academic fields. Remove addresses, CNIC/passport numbers, DOB, unrelated contacts and secrets. Extract name/email locally. Genuine auto-fill must work on supported documents. Keep manual recovery for unsupported PDFs. Never send raw real CVs to unpaid models.
+- Unpaid Gemini is restricted to permitted developer evaluation using synthetic data or nonpersonal, nonconfidential material. Remove real professor names, contact, student details and private prose. If using a synthetic student with public academic material, send only permitted nonidentifying research concepts and citation placeholders. Bind verified references and names locally, recheck complete claims. If terms, anonymity or rights are uncertain, use local processing or stop. No private email enters unpaid evaluation.
+- For real private drafting, use an approved local model with network egress disabled, consent and adequate hardware. If unavailable, disable private AI drafting and explain the limitation. Synthetic proof still requires individual AI generation and a real authorized Gmail draft. No template fallback, silent cloud downgrade, paid failover or invented completion.
+
+## Controls to test
+
+| Risk | Required control and negative case |
+|---|---|
+| Cross-owner read/write | Validate JWT signature, trusted issuer, audience, time, subject, allowed algorithms and active account. For asymmetric signing use trusted JWKS and refresh on rotation. Otherwise use supported Auth server verification. Reject forged, expired, foreign and deleted users. Enforce owner checks for every row, thread, retry, polling cursor, export and connection at API and RLS levels |
+| Session abuse | Same-origin forwarding, strict origin and CSRF checks for mutations, narrow development CORS, no wildcard with credentials, safe redirect allowlist, CSP, no raw HTML, no caching private content. Throttle by account/IP with bounded queues, e.g. 3 uploads/minute, 3 research submissions/hour per user initially. Return retry time |
+| Parser abuse | Validate part count, extension, MIME, magic, byte length even without Content-Length, encrypted/empty/scanned/unparseable input. Initial parser isolation target 10 s, 20 pages, 100k extracted characters and 256 MiB. No scripts, embedded files, external resources or network. Use reviewed patched build, surface retry/manual on limits |
+| Fetch abuse | Fixed HTTPS registry, exact canonical host and path, port 443, reject credentials, arbitrary URLs, non-public IPv4/IPv6, loopback, private, link-local, multicast, metadata and reserved destinations. Validate all DNS answers and actual peer, pin safe connection with TLS hostname check or equivalent enforced egress. Disable redirects by default. Enforce streamed/decompressed sizes (initial 1 MiB HTML, 2 MiB metadata), media type and time. No login, paywall or anti-bot bypass |
+| Prompt injection | CVs, snippets, model results and workflow JSON are data. Enforce schema and size checks, allowlisted references, deterministic policy, separate instructions, constrained terms and tools, no execution of generated text. Reject source instructions to leak data, change destination, invent claims or send |
+| Gmail mix-up | Bind one-time state to logged-in owner and session, exact registered redirect, short expiry (10 min), PKCE S256 with supported web flow, server-side code exchange, verify granted scopes and provider account identity. Use minimal OpenID identity scopes as needed for verified subject and account label with nonce validation. Confirm masked connected account. Prevent swapped state, replay, account changes and revoked grants |
+| Unwanted send or duplicate | Expose only drafts.create through a restricted adapter and egress policy. No message send, drafts.send, inbox read, generic Google proxy, model write, shared credentials or n8n Gmail node. Assert exact path, method, subject binding, one address, approval digest, current evidence and cap. Guard in-flight and uncertain writes across restarts and new request keys |
+| Credential exposure | Typed server-only settings, ignored local files, separate keys per integration and environment, no secrets in NEXT_PUBLIC, commits, exports, screenshots, command lines or error payloads. Secret-scan fixtures, built client, Git index and JSON. Use synthetic canaries to inspect redaction |
+
+## Revocation and erasure
+
+Disconnect immediately fences new actions, cancels pending items and revokes provider grant. Handle provider invalid_grant by invalidating connection and requiring explicit reconnect. Refresh once under a per-connection lock before a write when safe. Never retry an uncertain provider action on refresh. Never migrate pending actions to a new account silently.
+
+Deletion requires recent authentication and clear confirmation. Mark account deleting and deny all new work. Fence leases and dispatches, handle any in-flight result conservatively, invalidate sessions, revoke Google and remove encrypted credentials. Delete private attempts, drafts metadata, checks, graph blobs/writes, cache keys, steps, history, revisions, preferences and auth record in dependency order. Make cleanup resumable. If revocation fails, disable local access immediately, bound retries, report residual provider action and give Google account revocation instructions. Do not falsely confirm completion. Document provider backup/retention limitations. Verify a second account and public facts remain intact and saved Gmail drafts are still under user control.

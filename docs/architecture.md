@@ -1,0 +1,193 @@
+# RasaiScholar system architecture
+
+Phase 0 design for approval · PRD v3.0, pp. 1–9 · controlled non-commercial portfolio MVP
+
+A Pakistani applicant aged 18+ should be able to explain why a supervisor fits, which claims are still uncertain, and exactly whose mailbox receives a draft. A final-year BS applicant can use projects in place of publications. An MS graduate can trace thesis overlap to recent papers. Neither needs to supply sensitive identifiers. The first subjects are CS, software engineering, AI, ML, NLP and related computing fields in China, South Korea and Japan.
+
+## Components and trust boundaries
+
+~~~mermaid
+flowchart LR
+  subgraph Client["Student device"]
+    U["Browser"]
+  end
+  subgraph Local["Local development host"]
+    N["Next.js App Router"]
+    A["FastAPI services"]
+    P["Restricted PDF process"]
+    W["One worker · same API package"]
+    L["LangGraph + LangChain"]
+    M["Local private model"]
+    D["Draft-only Gmail adapter"]
+  end
+  subgraph Data["Supabase"]
+    S["Auth"]
+    B[("Postgres · RLS + private schemas")]
+  end
+  subgraph External["External providers"]
+    G["Gemini · permitted evaluation only"]
+    H["n8n · authenticated W01–W04"]
+    O["OpenAlex + approved sources"]
+    E["Google OAuth + Gmail"]
+  end
+  U --> N
+  N --> A
+  N --> S
+  A --> S
+  A --> P
+  A <--> B
+  W <--> B
+  W --> L
+  L --> M
+  L -.-> G
+  L <--> H
+  H --> O
+  W --> D
+  D --> E
+  A --> E
+  U --> E
+~~~
+
+- `apps/web` owns English-first presentation, same-origin route forwarding, Supabase SSR sessions and typed reads. Server components load private views uncached. Client islands handle file selection, editable forms, progress polling, filters and explicit selection. Only owner-safe fields cross to the browser.
+- `apps/api` separates HTTP/auth dependencies, Pydantic contracts and domain services from I/O adapters. API and worker are two entry points in one codebase. No long work in request background hooks. Share bounded HTTP/DB clients per process, use separate per-operation transactions. Parser runs outside the event loop. Typed settings reject dangerous combinations at startup.
+- PostgreSQL is the queue, authoritative timeline and result store. LangGraph alone chooses research transitions. LangChain encapsulates model adapters, structured assessments, prompt versions and typed tools. n8n has fixed retrieval/coordination workflows. No Redis, Celery, vector index, separate agent service, public backend or management API needed.
+- `supabase/migrations` owns ordered SQL and grants. `supabase/seed` contains reviewed public records. `workflows/n8n` holds sanitized, versioned exports. `tests/{fixtures,integration,e2e}` separates synthetic data, integration evidence and browser checks. These are future paths.
+
+## Onboarding and revision boundary
+
+~~~mermaid
+sequenceDiagram
+  actor S as Student
+  participant UI as Next.js
+  participant A as FastAPI
+  participant P as Local parser
+  participant DB as Supabase
+  S->>UI: Register, attest 18+, consent, sign in
+  UI->>DB: Supabase Auth
+  UI->>A: Session JWT and consent version
+  A->>DB: Verify principal and record consent
+  opt Text CV supplied
+    UI->>A: Upload for extraction
+    A->>P: Check bytes and parse within limits
+    P-->>A: Local facts and redacted academic text
+    A->>A: Structure permitted fields and validate
+    A-->>UI: Editable proposals or recoverable error
+  end
+  S->>UI: Review, correct or enter manually
+  UI->>A: Explicit confirmation with base revision
+  A->>DB: Append revision and advance pointer atomically
+  DB-->>A: Confirmed revision
+  A-->>UI: Revision ID and confirmation time
+~~~
+
+Raw bytes, extracted text and unconfirmed proposals expire with processing or the form. Parse stated name, email and country locally. Education includes degree, field, institution, graduation precision (year or date), grade and original scale. Keep skills, roles, internships with dates, described projects, thesis, declared interests, publications with DOI/URL, awards, certifications, competitions and professional links. Use repeatable typed groups. Missing values stay null, ambiguous fields need a choice or clearing, inferred topics require opt-in. Never infer nationality, grade scale, achievements or preferences. A replaced file requires review again. Save confirmed facts with minimal per-field origin (local, reviewed suggestion, corrected, manual) and timestamp. On concurrent edit return a conflict and preserve input. Historical runs retain their revision. New searches require the current confirmed revision. Show revision on historical outreach and require explicit agreement to that snapshot or a new run.
+
+## Research and durable progress
+
+~~~mermaid
+sequenceDiagram
+  participant UI as Next.js
+  participant A as FastAPI
+  participant DB as Postgres
+  participant W as Worker and LangGraph
+  participant H as n8n
+  participant X as Sources
+  UI->>A: POST /runs with confirmed revision
+  A->>DB: Authorize and reserve job
+  A-->>UI: 202 and run_id
+  W->>DB: Lease job, load revision and checkpoint
+  loop While evidence needed and within caps
+    W->>W: Plan or refine with constrained tools
+    W->>DB: Reserve budget and record attempt
+    W->>H: Authenticated batch W01, W02 or W03
+    H->>X: Fixed allowed requests
+    X-->>H: Public results or failures
+    H-->>W: Typed results with provenance
+    W->>DB: Upsert public facts, persist private progress
+  end
+  W->>DB: Commit ordered matches, final status and event
+  UI->>A: Poll run, events and matches
+  A-->>UI: Authorized snapshots and gaps
+~~~
+
+### Graph contract
+
+| State group | Serializable values and update |
+|---|---|
+| Immutable | UUID run, owner, revision, objective snapshot (country, degree, intake, declared topics, funding preference), schema, source-registry, prompt, rubric and model versions, deadline |
+| Plan | Stage enum, validated terms and tool choice, tried strategy hashes, next action and short reason code. Single writer replaces stage |
+| Working set | Ordered map of candidate key to public ID, screen disposition, paper/evidence IDs. Merge by stable key, union IDs, preserve conflicting evidence separately |
+| Control | Last committed step, checkpoint/thread ID, operation receipts, attempts by operation, refinements, remaining time/calls/tokens/executions, cancellation signal. Reload authoritative counters from DB, never add them again on replay |
+| Output | Structured topic/skills grades, short grounded reasons, evidence gaps, eligibility, ordered match IDs and sanitized errors keyed by step. Runtime secrets, clients, CV text, draft bodies and hidden reasoning excluded |
+
+~~~mermaid
+flowchart TD
+  P[Plan] --> D[W01 discover]
+  D --> K[Normalize and deduplicate]
+  K --> V[W02 recent papers and W03 official checks]
+  V --> A[Assess relevance and gaps]
+  A -->|Too few relevant results| R[Refine within remaining budget]
+  A -->|Material identity or source gap| R
+  R -->|New terms or seed subset| D
+  R -->|Specific missing evidence| V
+  A -->|Sufficient or no useful step| F[Validate and rank]
+  R -->|Repeated strategy or cap| F
+  F --> S[Persist complete or partial]
+~~~
+
+Proposed policy for testing. Plan from sanitized topic vocabulary, degree and seed IDs. A structured model suggests search terms and chooses among permitted actions. Reject unsupported tools, repeats and arguments outside the registry. Prefer targeted verification when it could change eligibility for a strong match. Below five supported matches, allow a new synonym or seed subset if it can help. At five or more, stop when no material gap remains. Reduce results if needed. Cap all refinements at two combined, including targeted checks. Hard guards before each node override model requests. Log reason codes such as `missing_affiliation`, counts and tool durations. Test direct finish, alternate search, targeted verification and exhausted paths. See [budgets](n8n-runbook.md).
+
+### Identity, evidence and ranking
+
+1. Default one destination per run, choose any of CN/KR/JP. Screen a target 15–20 distinct candidates total, hard maximum 20 across attempts. Resolve author and institution IDs on the same authorship. An author is a lead until official faculty or lab role and current affiliation corroborate identity. Compare names including transliterations, field, institution, ORCID when supplied and paper links. Quarantine conflicting namesakes. Collapse aliases only on corroboration. Never merge on name alone.
+2. Require supported academic identity and topic evidence to rank. Normalize DOI then work ID, confirm title, author link, institution context and date within the rolling last three years. Use at most three recent relevant works per candidate. Show title, DOI or stable URL and abstract-only or metadata-only flag. No unsupported full-text claims. Official profile email must be explicitly associated with that person, never derived from a domain pattern.
+3. Store source publisher, canonical HTTPS URL, short supporting excerpt, checked UTC timestamp, category, match basis, publication/validity dates when present. Recheck after 30 days or sooner on expiry. Show stale, unavailable, contradictory or unknown explicitly. Preserve date-stamped history even if a new check changes status, subject to source removal. Recheck current eligibility before drafting.
+4. Proposed auditable rubric for each axis uses 0/25/50/75/100. Topic progresses from unrelated to adjacent field, shared subtopic, directly shared problem, then problem plus method. Experience progresses from no documented overlap through related coursework, relevant skill, demonstrated project, then directly applicable research or project result. Require confirmed field and evidence references for positive grades. Missing evidence is unknown, never impute a positive score. If either assessment cannot be supported, hold for verification. A documented lack of demonstrated experience can score zero with an explicit explanation. No publication requirement. Compute `round_half_up(0.65 × topic + 0.35 × experience)` deterministically, break ties by topic then stable professor ID. Proposed minimum topic 50 for qualification, tune only after recorded evaluation. Persist at most ten, aim 5–10, explain shortfalls. No admissions prediction.
+5. Keep funded student opening, active grant and unknown funding separate from recruitment indicated, not accepting or unknown, international eligibility, scholarship eligibility and contact verification. A grant or paper proves no vacancy. A current official position needs an explicit offer. Known conflicts and non-acceptance block outreach. One route's ineligibility only closes that route unless it also rules out supervision. Unknown funding stays unknown. Display route checklist independently of rank.
+
+## Outreach and failure boundary
+
+~~~mermaid
+sequenceDiagram
+  actor S as Student
+  participant UI as Next.js
+  participant A as FastAPI and worker
+  participant DB as Postgres
+  participant H as n8n W04
+  participant G as Google
+  S->>UI: Select eligible contacts and connect own Gmail
+  UI->>A: Start separate OAuth flow
+  A-->>S: Google consent redirect
+  S->>G: Authorize controlled account
+  G-->>A: Browser redirect with code and state
+  A->>G: Exchange code and verify account binding
+  A->>DB: Encrypt tokens for owner and connection version
+  S->>UI: Confirm recipients and Generate drafts
+  UI->>A: POST /outreach
+  A->>DB: Validate selection and reserve unique jobs and slots
+  A-->>UI: 202 and job_id
+  loop Each explicitly approved item
+    A->>A: Ground, generate, check and reauthorize
+    A->>H: Opaque validated item and one-time challenge
+    H-->>A: Reject or return scoped coordination receipt
+    alt Authorized, checked, still eligible
+      A->>DB: Consume receipt and mark writing
+      A->>G: users.drafts.create for bound user
+      G-->>A: Provider ID or uncertain outcome
+      A->>DB: Created with ID or reconciliation required
+    else Check failed or approval invalid
+      A->>DB: Needs review, blocked or cancelled
+    end
+  end
+  UI->>A: Poll per-item status
+  S->>G: Open Gmail, review, edit and send manually
+~~~
+
+LangGraph outreach branch runs grounding → generation → claim checks → one regeneration at most → coordination → isolated write. Use one or two verified papers, official lab context and confirmed experience. The model cannot set recipients or write to Gmail. Details in [contracts](integration-contracts.md) and [privacy](security-and-privacy.md). No shared credential, attachments, send operation or inferred delivery.
+
+## Job semantics and recovery
+
+- Transactionally authorize and enqueue, allocate idempotency key and append sequence 1. One active research job globally initially. FIFO eligible jobs, short `FOR UPDATE SKIP LOCKED` claim, fencing generation and 60 s lease renewed independently every 15 s. Release locks before I/O. Rate-limit admission and reject saturation with retry advice.
+- `queued → running → completed | partial | failed | cancelled`. Cancel queued immediately. Mark running cancellation requested, check between batches and before writes. After a provider call begins preserve any success or uncertainty, cancel only unstarted work. A completed search may legitimately find zero. Partial requires a persisted useful subset or explicit verified coverage with material gaps. Fatal failure without useful work is failed. Mixed outreach results are partial with item outcomes. Never overwrite approved facts on errors.
+- Persist each stage and attempt with unique operation identity, sanitized event, budget debit and result refs. Use Postgres-backed LangGraph checkpoints with synchronous durability, UUID thread per job and owner-authorized lookup. Checkpoint writes may lag domain commits. On restart fence the old lease, consult receipts, reuse committed outcomes and reconcile progress before replay. Never infer provider failure from a missing checkpoint. Unknown write status goes to review, including process failure after dispatch.
+- On shutdown stop claims and checkpoint safe work. Resume only nonterminal, unexpired safe steps. Explicit retry links to prior job, honors original objective, deadline and cumulative caps for resume. Require a fresh confirmed request for a new budget. DB clock enforces deadlines across restarts. Distinguish queue time and total elapsed time. See [schema](data-model.md) and [tests](evaluation.md).

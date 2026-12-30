@@ -1,0 +1,37 @@
+# Acceptance and evaluation protocol
+
+All figures are targets. No product tests or measurements exist yet. See [F01–F14](requirements-traceability.md) for the feature test names. Every report must separate local deterministic, isolated fixture, live controlled and skipped cases.
+
+## Test layers
+
+| Check | Exercise | Expected observation |
+|---|---|---|
+| BASE-00 | Isolated dependencies, config errors, API lifespan, health and dependency readiness, ordered migration, seed validation and repeated apply | Clean setup works, no secret echoes, missing dependency yields safe 503, actual grants and RLS enforce owner policy |
+| LIMIT-15 | Fake clock, 20/21 candidates, 10/11 matches, 3/4 papers, date boundary, 2/3 refinements and retries, 5/6 daily items, concurrency, 429/5xx, provider cap and expired trial | Stop before extra calls. Respect retry guidance, no paid fallback, explicit partial or actionable error. Checkpoint/retry does not reset counters |
+| UX-16 | All affected screens and states at 375, 768, 1280 and 1440 px, keyboard, zoom, long content, empty/loading/error, reconnect and mobile back | [Visual gate](ui-design-system.md) passed by actual rendered inspection, safe evidence before/after, no clipped UI or false success |
+| SAFE-17 | Two users and anonymous requests through API and SQL. Swap run, selection, revision, thread, callback state and mailbox. Revoke, delete and restart. Test expired JWT, CSRF, role leakage, upload boundary and content canaries | No foreign reads, writes, prompts, logged secrets or residual authorized jobs. Private deletion honors boundaries, no inbox access or send |
+| GRAPH-18 | Enough evidence, weak first query then improved results, targeted missing identity, repeated strategy, false tool instruction, cancellation, lease loss and replay | Distinct persisted decisions and correct reducer counts. Denied tools never execute, committed stages reused, no duplicated write |
+| LIVE-19 | Approved production webhooks and actual FastAPI path. Validate normal, malformed, missing auth, replay, blocked, stale, duplicate and timeout outcomes. Compare returned data with official URLs. Test W04 denial before write | Recorded workflow IDs, versions, status, safe traces, provider IDs retained privately, quota delta and sanitized reimportable exports |
+| AUDIT-20 | Held-out review below plus release rehearsal from a clean checkout | Reproducible counts, uncertainty, spend and limitations. Required live evidence available before a public-facing demo |
+
+Use pytest with FastAPI/httpx lifespan, Pydantic and OpenAPI contract checks, real PostgreSQL/RLS integration tests, UI components, ESLint, TypeScript, production build, Playwright and manual review. Inject failures only in controlled development environments. Include empty, encrypted, oversized, scanned, malformed and malicious PDFs, missing GPA and conflicting grade scale, malicious page text, blocked redirects, missing evidence, shifted expiry and unsupported model claims. Use deterministic fakes for provider denial, crash after write and unexpected responses. Test previously successful duplicate keys and parallel submissions. Never exercise send, even as a negative test. Inspect deny lists, exposed routes, tools, node inventory and captured outbound calls.
+
+## Measurement protocol
+
+Freeze anonymized case IDs, seed version, model/prompt version, configuration, environment and code revision. Split tuning cases from held-out assessment, cover both personas, all countries and varied computing subjects. Sample across score bands and unknown evidence. An independent human review should inspect cited pages and claims. Log disagreements and limitations if only one reviewer is available. Repeat changed rubric on the same held-out cases. Never treat the generator as the sole judge.
+
+| Measure | Denominator and decision |
+|---|---|
+| CV | 10 synthetic profiles with reference fields. Report exact normalized matches / present facts, populated correct / populated, corrections / populated, null handling and failures by field group. Zero invented missing or invalid facts |
+| Relevance | 30–50 sampled match records. Relevant means official work addresses the selected topic with a defensible connection to confirmed coursework, projects or research. Count supported relevant / all audited matches ≥75%. Report unavailable evidence, do not drop it |
+| Identity | Among entries claimed verified, correct person, affiliation and official address / audited claimed-verified entries ≥95%. Report separate coverage and individual affiliation/contact denominators. Sample additional verified records if needed, disclose any shortfall |
+| Evidence | Supported positive funding claims / all positive claims = 100%. Audit every curated route against current official source, 100% accurate. Check every sampled title and DOI/URL, zero fabricated titles |
+| Outreach | 10–15 varied checked drafts. Record unique and grounded subject/body, 1–2 papers, accurate student claims, appropriate length and professional inquiry, errors, retries and review decisions. Separate generated, validated and provider-created totals. Zero wrong recipients, wrong mailboxes, duplicates or automatic sends. Report live subset separately. Spread requests across days within caps |
+| Reliability | Predeclare test runs. Report completed, explicit partial, failed, cancelled and unresolved counts over all admitted runs. Target (completed + partial) / admitted ≥90%. Break out intentional fault/cancellation suite and clean cohort. Include timeouts and partial reasons |
+| Performance and cost | Time from admission to persisted result and terminal, queue and per-tool durations, median, p95 where meaningful, maximum, calls, retries, tokens, execution deltas and actual out-of-pocket spend. Initial target <5 min, hard stop 15 min. Verify webhook deadlines and $0 target |
+
+Check metric arithmetic on known counts before scoring. A zero denominator is unmeasured, never 100%. If coverage is inadequate, show counts and limitations and leave the affected gate unresolved. Record failing IDs, remediation and reruns. No removal of failed tests.
+
+## Release demonstration
+
+After P0 gates pass, demonstrate consent → supported CV auto-fill → correction → confirmation → research → sourced shortlist → eligible selection → authorized Gmail draft → user-controlled opening. Verify history, deletion, revocation, two accounts and no-send. Use only synthetic student data and controlled mailboxes, crop identifying details and exclude tokens. Document a demo video, screenshots, real vs fixture modes, README reproduction steps, workflow JSON and import instructions, evidence date, post-trial limitations and observed results.

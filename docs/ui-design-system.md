@@ -1,0 +1,62 @@
+# RasaiScholar design system
+
+Phase 1.1 establishes the public experience, account previews, and an interactive preview of the academic workflow. The English-first product preserves the supplied bilingual wordmarks and favicon. The next screen or decision should be visible from the current view.
+
+## Visual system
+
+Use Geist Sans for product and marketing typography. Headings use weight 600 with tight tracking. Body text uses 14–18 px and comfortable line heights. The public hero grows from about 42 px on a phone to 86 px at 1440. Page headings use 30–35 px, section headings 18–36 px, and secondary labels 12–14 px. Keep copy near its controls and cite evidence next to the specific claim.
+
+| Semantic role | Light | Dark |
+|---|---|---|
+| Canvas | #FAFAFA | #09090B |
+| Surface | #FFFFFF | #18181B |
+| Text | #111827 | #FAFAFA |
+| Secondary text | #536175 | #A9A9B3 |
+| Primary action | #08786F | #4FD1C5 |
+| Primary action text | #FFFFFF | #081817 |
+| Link, focus and positive status | #08756D | #61D8CC |
+| Highlight background | #F0F3F6 | #232327 |
+| Divider | #E2E6EB | #303034 |
+| Control outline | #798390 | #80808A |
+| Error text | #A02E2C | #FFB3AD |
+| Needs review text | #804F14 | #F3CD94 |
+
+The landing page pairs Geist with locally served Instrument Serif italic. Daylight paper #FCF9F7 and moonlit charcoal #090A0E have separate ink landscapes. The account and overview panels use #17181F with #84E5D8 accents. Theme-sensitive UI inside these surfaces uses its own surface and text tokens. A 3 px focus ring with 3 px offset uses the active accent. Charcoal sections use mint for focus.
+
+- Use a 4 px spacing base. Use 16–20 px mobile gutters, 24–32 px at tablet and 36–40 px desktop. The public container is capped at 1256 px and the workspace at 1280 px.
+- Controls and links targeted for direct manipulation have 44 px minimum hit areas. Use 10 px radii for controls and 16 px for main surfaces. Use thin dividers and reserve stronger shadows for overlays and the hero demo.
+- At 640 px, multi-column content can begin where reading widths permit. The public navigation expands at 920 px and the workspace sidebar begins at 1024 px. Keep semantic DOM order aligned with the visual flow.
+- Local theme preference uses the operating-system setting initially and the explicit choice on later visits. The head script sets the theme before paint. All account and workspace sample values are transient.
+- Use short color transitions. Reduce or remove motion when requested by the user. The loading example has a labeled status and uses reduced-motion-safe skeleton animation.
+
+## Landing motion
+
+Use CSS for the staggered entrance (55–175 ms offsets), a single 1.8 s landscape settle, 200–330 ms control feedback and the mobile drawer. Motion uses LazyMotion with domAnimation, a decelerating curve and 440–620 ms transitions for in-view content, panel swaps and the selected step connection. Keep the tour user-controlled. Respect reduced motion in both CSS and React, with no time-dependent access or continuous animation. Keep the landscape decorative and serve only the active theme and size. [Design evidence](phases/phase-1-2.md).
+
+## Components
+
+| Pattern | Intended use |
+|---|---|
+| Button and field | Primary actions, secondary links and explicit unavailable states. Inputs use labels and nearby feedback |
+| Sheet | Mobile navigation with an accessible name, keyboard focus containment, dismissal and focus restoration |
+| Tabs | Labeled workflow or state switches with keyboard navigation |
+| Panel and status tag | Group a decision and describe its status with text. Avoid decorative status metrics |
+| Evidence row | Put the source type beside the relevant claim. Show funding, recruitment, fit and contact independently |
+| Empty state and example error | Explain the state and link to an action that is available |
+| Workspace header and sidebar | Current page, theme and settings plus all seven PRD destinations. Preview mode stays visible |
+
+## Journey and screen contracts
+
+| Route | Phase 1.1 preview | Production behavior in its assigned phase |
+|---|---|---|
+| / | Seven-step illustrative walkthrough, vertical feature tabs, three illustrated destinations and workspace CTA | Marketing continues to describe the actual supported steps |
+| /get-started, /sign-in | Disabled account fields, example validation and live preview navigation | Real registration, age and consent, authenticated sign-in and recovery |
+| /overview | Sample onboarding entry, next steps and honest empty states | Next action, owned history and state-aware calls to action |
+| /profile | Load built-in CV example, edit, confirm locally and reset | Validated upload, private parsing, correction and immutable confirmed revisions |
+| /discover | Country, degree and topic selectors with local summary | Intake and funding preferences, eligibility checks, actual job admission |
+| /runs | Sample, empty, loading and error previews | Show durable progress, elapsed time, tool outcomes, partial errors and safe cancellation |
+| /shortlist | Fictional evidence record and selection demonstration | Filter and rank matches, review exact sources and only select verified eligible contacts |
+| /drafts | Example text and visibly unavailable connection | Connect per-user Gmail, show validated draft state and manual send workflow |
+| /settings | Working appearance preference and account availability | Profile, privacy, consent, Gmail disconnect and erasure |
+
+After phase approval, each production screen must retain this evidence hierarchy and describe missing, stale or unavailable data explicitly. Recheck keyboard navigation, labels, focus restoration, contrast, image loading and overflow at 375, 768, 1280 and 1440 px in light and dark. See the [Phase 1.1 report](phases/phase-1-1.md), [integration contracts](integration-contracts.md) and [requirements traceability](requirements-traceability.md).

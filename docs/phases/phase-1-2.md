@@ -1,0 +1,51 @@
+# Phase 1.2 — Premium landing page and motion
+
+**Engineering checks passed. Awaiting design approval.** Phase 2 is paused. [Review the landing page](screenshots/phase-1-2/review.html) locally or use the capture links below.
+
+## Reference study
+
+Playwright MCP and Chrome DevTools MCP inspected [Arooj’s Kitchen](https://aroojskitchen.top/). At 1280 px the near-black type, cream paper and single golden accent separate actions from large editorial imagery. A condensed headline and a contrasting script give the page a distinctive rhythm. Observed the sticky header, switched the hero carousel, hovered a menu image and scrolled through the menu, first-visit guidance, reels and location. Images transitioned over roughly 720–1,000 ms, the hover zoom settled over 750 ms and later items entered in groups. At 375 px the image moved below the heading. The drawer opened over 260 ms and staggered links over 360 ms. No order was placed.
+
+Adapted the contrast in type, hierarchy, selective accent, illustrated framing and short entrances. The [earlier study](phase-1-1-references.md) of [ScholarReach AI](https://scholereachai.com/) and [Prof Insider](https://profinsider.com/) informed the early demonstration and concrete email preview. No third-party media, code or branding from the references was reused.
+
+## Motion selection and design
+
+- Interacted with the live [Motion layout demonstration](https://motion.dev/) and switched between groups. Verified the [MIT source](https://github.com/motiondivision/motion), the installed license and React 18/19 peer range. Used pinned Motion 15.0.3 with [LazyMotion](https://motion.dev/docs/react-lazy-motion), domAnimation and m in the existing React 19, Next.js 16, TypeScript and Tailwind 4 build. Radix remains responsible for focus, tab selection and dialog semantics.
+- Compared [Aceternity Timeline](https://ui.aceternity.com/components/timeline), [Magic UI Animated Beam](https://magicui.design/docs/components/animated-beam), [React Bits Blur Text](https://reactbits.dev/text-animations/blur-text), [Motion Primitives In View](https://motion-primitives.com/docs/in-view) and the existing [shadcn Sheet](https://ui.shadcn.com/docs/components/radix/sheet). A single growing line maps the current step without continuously animating beams. Short distance and opacity changes keep the headline legible. No third-party demo components or premium code were imported.
+- The centered hero frames the proposition with original daylight and moonlit ink landscapes, served in 960 and 2172 px WebP variants. Existing bilingual logos and three fictional campus scenes are unchanged. Fontsource Instrument Serif 6.0.0 (OFL-1.1, Latin italic only) complements the existing Geist. [Tokens, timing and responsive guidance](../ui-design-system.md).
+- The seven steps use a fictional NLP applicant, paper, lab and contact. Students control the pace. The feature tabs compare profile facts, research evidence and a draft. No credentials, upload, retrieval, OAuth, mailbox access or sending. All preview interactions stay local. Account and workspace structure and functionality are retained.
+
+## Files
+
+[Landing](../../apps/web/app/(public)/page.tsx), [styles](../../apps/web/app/(public)/landing.css), [public layout](../../apps/web/app/(public)/layout.tsx), [navigation](../../apps/web/components/public-navigation.tsx), [tour](../../apps/web/components/workflow-demo.tsx), [feature showcase](../../apps/web/components/feature-showcase.tsx), [theme](../../apps/web/app/globals.css), [assets](../../apps/web/public), [dependencies](../../apps/web/package.json), [lockfile](../../apps/web/package-lock.json), [browser checks](../../apps/web/tests/e2e). Minor foreground and overlay colors in the account preview, overview and Sheet. Updated README, Git exclusions, plan, design, status, decisions, inventory and traceability. No API, schema or integration changes.
+
+## Before and after
+
+The baseline is the existing Phase 1.1 capture set. The new production captures use the same viewport sizes. The 21.64-second local review recording is at `docs/phases/screenshots/phase-1-2/tour.mp4`. Raw QA output, recordings and older screenshot archives are excluded from the public repository.
+
+| Width | Previous light | Previous dark | New light | New dark |
+|---|---|---|---|---|
+| 375 px | [light](screenshots/phase-1-2/before-375-light.webp) | [dark](screenshots/phase-1-2/before-375-dark.webp) | [light](screenshots/phase-1-2/after-375-light.webp) | [dark](screenshots/phase-1-2/after-375-dark.webp) |
+| 768 px | [light](screenshots/phase-1-2/before-768-light.webp) | [dark](screenshots/phase-1-2/before-768-dark.webp) | [light](screenshots/phase-1-2/after-768-light.webp) | [dark](screenshots/phase-1-2/after-768-dark.webp) |
+| 1280 px | [light](screenshots/phase-1-2/before-1280-light.webp) | [dark](screenshots/phase-1-2/before-1280-dark.webp) | [light](screenshots/phase-1-2/after-1280-light.webp) | [dark](screenshots/phase-1-2/after-1280-dark.webp) |
+| 1440 px | [light](screenshots/phase-1-2/before-1440-light.webp) | [dark](screenshots/phase-1-2/before-1440-dark.webp) | [light](screenshots/phase-1-2/after-1440-light.webp) | [dark](screenshots/phase-1-2/after-1440-dark.webp) |
+
+## Verification
+
+- `npm run lint`, `npm run typecheck`, `npm test` (2 passed), `npm run build` (12 static outputs including internal routes) and production startup passed.
+- `npm run test:e2e -- --workers=3` passed 26/26 in installed Chrome. Four widths × both themes, including touch emulation at the smaller widths. Checked menu navigation, restored focus, keyboard activation, skip link, persistent theme, all seven tour states, previous/restart, CTAs, image selection and loading, overflow, account and workspace previews. No observed console or hydration errors. No tagged axe WCAG 2.0/2.1 A/AA violations in checked states. This is not a formal conformance audit.
+- The first axe run identified three tab names that omitted visible descriptions. The accessible names now include the full labels. The first phone test found a 34 px tour jump. Edited copy and reserved space. All seven panel heights now match at each tested size. Reviewed all eight full-page comparisons plus representative account, workspace and evidence captures.
+- Chrome DevTools cold reload on the final loopback build at 1036 × 502 gave 479 ms LCP and 0.02 CLS. A prior trace gave 715 ms and 0.00. The landing page loads a single theme-appropriate landscape. The visual effects stop at rest. No scroll interception or frame loop was added.
+- At 375 × 812, a 3.9 s scripted scroll in Chrome mobile emulation measured a median 16.7 ms frame interval. First light run showed startup contention (3.30 s LCP, 0.046 CLS, 167 ms p95 frame interval). The isolated repeat recorded 2.36 s LCP, zero CLS and 16.8 ms p95, with five intervals above 50 ms. Dark runs measured 332–336 ms LCP and zero CLS, with 16.8 ms p95. These local samples show variability and occasional stalls. Physical phones, throttled networks and field metrics remain untested.
+- Python pip check passed. The disposable PostgreSQL 18.7 script applied the foundation migration once, reapplied zero and passed 18/18 pytest checks including ownership/RLS. The existing Starlette TestClient/httpx deprecation warning remains. The sandbox could not start Postgres, so the same isolated harness ran under the host account and stopped its temporary database.
+- Additional spend **$0**. n8n workflow executions **0**. Trial expiry and balance remain unknown. [Tool inventory](../tool-inventory.md) · [Gate and continuation](../phase-status.md).
+
+## Publication
+
+The requested [public GitHub repository](https://github.com/Muntazir-43/RasaiScholar) had no refs. The local main branch had no commits or remote. The initial commit includes the reviewed project foundation, documentation and locked dependencies. No force push. The original local source brief, raw logo masters, environment overrides, database files, secrets, generated output and test traces are outside the publication set.
+
+## Original hero artwork prompts
+
+Daylight — Create a stunning original luxury editorial ink-and-watercolor landscape illustration. ULTRAWIDE 3:1 panorama, full bleed website background artwork only. An ethereal misty East Asian landscape painted with exquisite fine brushwork on luminous almost-white paper. Composition STRICT: vast blank warm white sky in the upper half and clear white negative space through the CENTRAL 55 percent down to 75% of the canvas height, for future text. The painting frames the very bottom and outer edges like a shallow U. At far LEFT edge on a rocky slope a finely drawn traditional scholarly pavilion with elegantly upturned dark eaves among gnarled pine trees and delicate pale apricot cherry blossoms. Far RIGHT edge, tall cinematic, steep, layered mountains of blue-grey ink and muted deep petrol teal shadows emerge from glowing mist, fine detailed pines on cliffs, a few birds in flight near the right mountains. A tiny muted apricot sun off to the right. Calm misty lake at bottom center, with one tiny traditional sailboat and its reflection. Fine speckles and intricate textured ink strokes, atmospheric depth and washes. Very refined contemporary Japanese art book cover quality, gentle asymmetry, serene, crisp silhouettes, dramatic contrast at bottom corners. No lettering, typography, characters, seal, signature, logo, watermark or UI. No frame.
+
+Night adaptation — Adapt this precise ultrawide 3:1 panoramic ink illustration for a dark-mode night version. Keep the composition, shapes, paper texture and placement exactly. Deep neutral charcoal nearly black sky (#0c0c10) with vast BLANK negative space in the center, top, and upper center. An exquisite Japanese ink painting of a moonlit night, soft mist on water drifting through blue slate-grey mountains, tiny ivory moon in place of peach sun, silver moonlight on the right mountain edges and lake, a few delicate warm amber lanterns glowing inside the pavilion on left and on the tiny boat, subtle illuminated pale peach blossoms on almost black branches. Serene, evocative, premium texture, dark and neutral, very fine detail. No stars in central sky, no new elements, no text or seals.
