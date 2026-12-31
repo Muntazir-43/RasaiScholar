@@ -75,7 +75,7 @@ for(const width of [375,768,1280,1440]){
         await page.getByRole("link",{name:"Back to shortlist"}).click();
         await expect(page.getByText("7 of 7 matches")).toBeVisible();
         await page.goto("/overview");
-        await expect(page.getByText("Fixture history · 1")).toBeVisible();
+        await expect(page.getByText("Research history · 1")).toBeVisible();
         await capture("overview");
         await page.getByRole("link",{name:/PhD .*Autumn 2028/}).click();
         await expect(page.getByRole("link",{name:"View shortlist (7)"})).toBeVisible();

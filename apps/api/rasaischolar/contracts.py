@@ -33,7 +33,11 @@ class Objective(Contract):
         return topics
 
 
+Mode = Literal["fixture", "live"]
+
+
 class Research(Contract):
+    mode: Mode = "fixture"
     revision_id: UUID
     objective: Objective
 
@@ -70,17 +74,31 @@ class Budget(Contract):
     model_calls: int = Field(default=0, ge=0, le=8)
     input_tokens: int = Field(default=0, ge=0, le=32000)
     output_tokens: int = Field(default=0, ge=0, le=6000)
-    external_requests: Literal[0] = 0
+    external_requests: int = Field(default=0, ge=0, le=32)
+    provider: Mode = "fixture"
+    dispatches: int = Field(default=0, ge=0, le=16)
+    batches: int = Field(default=0, ge=0, le=4)
+    credits: int = Field(default=0, ge=0)
+    cache_hits: int = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def local_only(self):
+        if self.provider == "fixture" and (self.external_requests or self.dispatches):
+            raise ValueError("External calls disabled")
+        return self
 
 
 class Paper(Contract):
     work_id: str
     title: str
     published: date
-    access: Literal["metadata only"] = "metadata only"
+    access: Literal["metadata only", "abstract only"] = "metadata only"
+    doi: str | None = None
 
 
 class Match(Contract):
+    institution_id: str | None = None
+    source_work: str | None = None
     id: UUID
     professor_id: str
     name: str
@@ -101,7 +119,7 @@ class Match(Contract):
 
 
 class Matches(Contract):
-    mode: Literal["fixture"] = "fixture"
+    mode: Mode = "fixture"
     total: int
     filtered: int
     items: list[Match] = Field(max_length=10)
@@ -124,7 +142,7 @@ class Job(Contract):
     error_code: str | None
     retry_of: UUID | None
     can_retry: bool
-    mode: Literal["fixture"] = "fixture"
+    mode: Mode = "fixture"
 
 
 class History(Contract):
@@ -149,7 +167,7 @@ class Accepted(Contract):
     run_id: UUID
     state: Status
     status_url: str
-    mode: Literal["fixture"] = "fixture"
+    mode: Mode = "fixture"
 
 
 class AcceptedOutreach(Contract):

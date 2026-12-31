@@ -23,15 +23,17 @@ export function Shortlist({id,match,context}:{id:string;match?:string;context:st
       .catch(e=>{if(!controller.signal.aborted)setError(e.message);});
     return ()=>controller.abort();
   },[context,root,match]);
-  const back=<Link className="text-link inline-flex min-h-11 items-center gap-2 text-sm" href={"/shortlist?id="+id}>
+  const back=<Link prefetch={false} className="text-link inline-flex min-h-11 items-center gap-2 text-sm" href={"/shortlist?id="+id}>
     <ArrowLeft size={16} aria-hidden/>Back to shortlist</Link>;
   if(error)return <section className="panel p-5"><p role="alert">{error}</p>{match&&back}</section>;
   if(!data)return <p role="status" className="panel p-5">Loading the shortlist…</p>;
   const {job,records,detail}=data;
+  const live=job.mode==="live";
   const rows=records.items.filter(m=>filter==="all"||
     (filter==="contact"&&m.contact==="fixture verified")||
     (filter==="recruiting"&&m.recruitment==="recruiting")||
     (filter==="grant"&&m.funding==="active grant"));
+  if(live)rows.sort((a,b)=>b.papers.length-a.papers.length);
   if(order==="asc")rows.reverse();
   const run=<Link className="text-link inline-flex min-h-11 items-center gap-2 text-sm" href={"/runs?id="+id}>View activity <ArrowUpRight size={16} aria-hidden/></Link>;
   if(!["completed","partial"].includes(job.state))return <section className="panel p-5">
@@ -44,25 +46,25 @@ export function Shortlist({id,match,context}:{id:string;match?:string;context:st
         <h2 className="text-lg font-semibold">{destinations[job.objective.country]} · {job.objective.degree} · {job.objective.term} {job.objective.year}</h2>
         {run}
       </div>
-      <p className="text-sm leading-6 text-muted">Fictional faculty and papers · Profile revision {job.revision_number} · {job.objective.topics.join(", ")}.
-        {job.state==="partial"&&" Some checks were incomplete."} Scores reflect research fit only. A grant does not establish an opening.</p>
+      {live?<p className="text-sm leading-6 text-muted"><strong className="text-accent">OpenAlex · Live discovery</strong> · {job.objective.topics.join(", ")} · Profile revision {job.revision_number}. {job.state==="partial"&&"Partial results. "}These are publication authors. Faculty roles, openings and contacts remain unverified.</p>:<p className="text-sm leading-6 text-muted">Fictional faculty and papers · Profile revision {job.revision_number} · {job.objective.topics.join(", ")}.
+        {job.state==="partial"&&" Some checks were incomplete."} Scores reflect research fit only. A grant does not establish an opening.</p>}
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <label className="label">Evidence filter<select className="field mt-1" value={filter} onChange={e=>setFilter(e.target.value)}>
+        {!live&&<label className="label">Evidence filter<select className="field mt-1" value={filter} onChange={e=>setFilter(e.target.value)}>
           <option value="all">All matches</option><option value="contact">Fixture contact checked</option>
           <option value="recruiting">Recruiting</option><option value="grant">Active grant</option>
-        </select></label>
-        <label className="label">Order by fit<select className="field mt-1" value={order} onChange={e=>setOrder(e.target.value)}>
+        </select></label>}
+        <label className="label">{live?"Order by papers":"Order by fit"}<select className="field mt-1" value={order} onChange={e=>setOrder(e.target.value)}>
           <option value="desc">Highest first</option><option value="asc">Lowest first</option>
         </select></label>
       </div>
-      <p role="status" className="mt-4 text-sm font-medium">{rows.length} of {records.total} matches</p>
+      <p role="status" className="mt-4 text-sm font-medium">{rows.length} of {records.total} {live?"author leads":"matches"}</p>
     </section>
     {!rows.length&&<EmptyState title="No matching records" detail="Try another filter or change the topics in Discover."/>}
     {rows.map(row=><article className="panel space-y-4 p-5" key={row.id}>
       <Heading row={row}/>
       <p className="text-sm">{row.reason}</p>
-      <Evidence row={row}/>
-      <Link className="text-link inline-flex min-h-11 items-center gap-2 text-sm"
+      {live?<p className="text-sm text-muted">OpenAlex · {row.professor_id} · Role unverified</p>:<Evidence row={row}/>}
+      <Link prefetch={false} className="text-link inline-flex min-h-11 items-center gap-2 text-sm"
         href={`/shortlist?id=${id}&match=${row.id}`}>View {row.name} <ArrowUpRight size={16} aria-hidden/></Link>
     </article>)}
   </div>;
@@ -70,11 +72,11 @@ export function Shortlist({id,match,context}:{id:string;match?:string;context:st
 
 function Heading({row}:{row:Match}) {
   return <div className="flex flex-wrap items-center justify-between gap-3">
-    <div><h3 className="text-xl font-semibold tracking-tight">{row.name}</h3>
+    <div className="min-w-0 wrap-anywhere"><h3 className="text-xl font-semibold tracking-tight">{row.name}</h3>
       <p className="text-sm text-muted">{row.institution} · {row.topic}</p></div>
     <div className="rounded-control bg-wash px-4 py-2 text-accent">
-      <p className="text-xs font-semibold">Research fit</p>
-      <span className="text-2xl font-semibold">{row.fit}</span><span className="text-sm"> / 100</span>
+      {row.institution_id?<p className="text-sm font-semibold">{row.papers.length} recent {row.papers.length===1?"paper":"papers"}</p>:<><p className="text-xs font-semibold">Research fit</p>
+      <span className="text-2xl font-semibold">{row.fit}</span><span className="text-sm"> / 100</span></>}
     </div>
   </div>;
 }
@@ -87,7 +89,35 @@ function Evidence({row}:{row:Match}){
   </dl>;
 }
 
+function Source({id,children}:{id:string;children:React.ReactNode}) {
+  return <a className="text-link inline-flex min-h-11 items-center gap-1 wrap-anywhere" rel="noopener noreferrer"
+    target="_blank" href={"https://openalex.org/"+id}>{children}<ArrowUpRight className="size-4 shrink-0" aria-hidden/></a>;
+}
+
 function Details({row}:{row:Match}){
+  if(row.institution_id && row.source_work)return <div className="mt-3 space-y-5 wrap-anywhere">
+    <h2 className="text-sm font-semibold text-accent">OpenAlex · Author lead</h2>
+    <Heading row={row}/>
+    <div className="rounded-control bg-wash p-4 text-sm leading-6">
+      <p>Affiliation reported on a published work. A current position has not been verified.</p>
+      <div className="flex flex-wrap gap-x-5">
+        <Source id={row.professor_id}>Author {row.professor_id}</Source>
+        <Source id={row.institution_id}>Institution {row.institution_id}</Source>
+        <Source id={row.source_work}>Source work</Source>
+      </div>
+      <p className="text-xs text-muted">Checked {new Date(row.checked_at).toLocaleString()} · OpenAlex</p>
+    </div>
+    <h3 className="flex items-center gap-2 font-semibold"><BookOpen className="size-4" aria-hidden/>Recent publications</h3>
+    {!row.papers.length&&<p className="text-sm text-muted">No qualifying papers were returned for this author and institution.</p>}
+    <ol className="divide-y divide-line">{row.papers.map(p=><li className="py-3 text-sm leading-6" key={p.work_id}>
+      <Source id={p.work_id}>{p.title}</Source>
+      <p className="text-xs leading-5 text-muted">{p.published} · {p.access} · {p.work_id}</p>
+      {p.doi&&<a href={p.doi} target="_blank" rel="noopener noreferrer" className="text-link inline-block min-h-11 py-3">DOI {p.doi.slice(16)}</a>}
+    </li>)}</ol>
+    <Evidence row={row}/>
+    <p className="text-sm text-muted">Contact and eligibility have not been checked. Outreach is unavailable.</p>
+    <Button disabled variant="outline">Select for outreach</Button>
+  </div>;
   return <div className="mt-3 space-y-5">
     <h2 className="text-sm font-semibold text-accent">Fictional professor · Fixture record</h2>
     <Heading row={row}/>

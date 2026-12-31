@@ -124,7 +124,7 @@ for (const width of [375, 768, 1280, 1440]) {
         for (const { label, href } of workspaceNavigation) {
           await page.goto(href);
           await expect(page.getByRole("heading", { name: label, exact: true, level: 1 })).toBeVisible();
-          await expect(page.getByText(["Profile","Overview","Settings"].includes(label)?"Private workspace":["Discover","Runs","Shortlist"].includes(label)?"Fixture mode · fictional data":"Preview · sample data only")).toBeVisible();
+          await expect(page.getByText(["Profile","Overview","Settings"].includes(label)?"Private workspace":["Discover","Runs","Shortlist"].includes(label)?"Research workspace":"Preview · sample data only")).toBeVisible();
           if (label==="Profile") await expect(page.getByText("Enter manually")).toBeVisible();
           await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
           await checkLayout(page);

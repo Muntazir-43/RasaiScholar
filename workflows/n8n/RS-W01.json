@@ -1,0 +1,261 @@
+{
+  "name": "RasaiScholar RS-W01 — Professor Discovery",
+  "nodes": [
+    {
+      "id": "fb6d52b5-b1d7-4493-b091-12bb2a9ae163",
+      "name": "Authorized request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        96
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "replace-private-path-w01",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "19fc2ee6-2c70-435e-9f35-cebf977cf0f4",
+      "name": "Validate request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        96
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const data=$input.first().json.body;\nconst started=Date.now();\nconst countrySeeds={\"CN\":[\"I76130692\",\"I183067930\",\"I99065089\",\"I20231570\",\"I24943067\"],\"KR\":[\"I139264467\",\"I193775966\",\"I197347611\",\"I157485424\",\"I4575257\"],\"JP\":[\"I74801974\",\"I98285908\",\"I146399215\",\"I203951103\",\"I150744194\"]};\nconst topics={ML:\"machine learning\", NLP:\"natural language processing\", AI:\"artificial intelligence\",\n  \"Computer vision\":\"computer vision\",\"Software engineering\":\"software engineering\",Security:\"cybersecurity\",\n  Systems:\"distributed systems\",Databases:\"database systems\"};\nconst shape=(x,k)=>x && typeof x===\"object\"&&!Array.isArray(x)&&Object.keys(x).sort().join(\",\")===k.split(\" \").sort().join(\",\");\nconst uuid=x=>typeof x===\"string\"&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(x);\nconst bad=()=>[{json:{allowed:false}}];\nif(!shape(data,\"v tool run_ref operation_id request_id attempt issued_at expires_at registry_version payload\")\n ||data.v!==1||data.tool!==\"W01\"||data.registry_version!==\"oa-1\"||![1,2,3].includes(data.attempt)\n ||![data.operation_id,data.request_id,data.run_ref].every(uuid)\n ||![data.issued_at,data.expires_at].every(x=>Number.isSafeInteger(x))\n ||data.issued_at>started+5000||data.expires_at<=started||data.issued_at>=data.expires_at\n ||data.expires_at-data.issued_at>90000||JSON.stringify(data).length>4096) return bad();\nconst p=data.payload, discovery=data.tool===\"W01\";\nif(!shape(p,discovery?\"country topic remaining\":\"country topic pairs\")\n ||![\"CN\",\"KR\",\"JP\"].includes(p.country)||typeof p.topic!==\"string\"||!Object.keys(topics).includes(p.topic))return bad();\nconst ids=countrySeeds[p.country];\nif(discovery&&(!Number.isInteger(p.remaining)||p.remaining<1||p.remaining>20))return bad();\nif(!discovery&&(!Array.isArray(p.pairs)||p.pairs.length<1||p.pairs.length>5||\n p.pairs.some(x=>!shape(x,\"author institution\")||typeof x.author!==\"string\"||!/^A[0-9]{1,15}$/.test(x.author)||!ids.includes(x.institution))||\n new Set(p.pairs.map(x=>x.author)).size!==p.pairs.length))return bad();\nconst date=new Date(started), today=date.toISOString().slice(0,10);\ndate.setUTCFullYear(date.getUTCFullYear()-3);\nconst since=date.toISOString().slice(0,10);\nreturn (discovery?[null]:p.pairs).map(pair=>({json:{allowed:true,data,ids,started,today,since,\n search:'\"'+topics[p.topic]+'\"',\n filter:\"from_publication_date:\"+since+\",to_publication_date:\"+today+\",is_retracted:false,institutions.id:\"+\n (pair?pair.institution+\",authorships.author.id:\"+pair.author:ids.join(\"|\"))}}));"
+      }
+    },
+    {
+      "id": "60629fcb-0c0e-472e-8aa2-6f0e1bbb6202",
+      "name": "Request allowed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        96
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.allowed }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "c1c67188-5afb-41a2-8574-095670874cf7",
+      "name": "Read OpenAlex works",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        128
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.openalex.org/works",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "filter",
+              "value": "={{ $json.filter }}"
+            },
+            {
+              "name": "search",
+              "value": "={{ $json.search }}"
+            },
+            {
+              "name": "per_page",
+              "value": "15"
+            },
+            {
+              "name": "select",
+              "value": "id,title,doi,publication_date,authorships"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1150
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 6500
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "f2f13f9e-0f78-45c9-9888-daf923cfc2d5",
+      "name": "Check authorship and evidence",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        128
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const batch=$input.all();\nconst {data,ids,started,today,since}=$(\"Validate request\").first().json;\nconst {payload:p,...echo}=data;\nconst items=[],errors=[],seen=new Set();\nlet hits=0,credits=0,remaining=null,retry_after_s=0;\nconst id=(value,prefix)=>{\n const part=String(value||\"\").replace(/^https:\\/\\/openalex\\.org\\//,\"\");\n return part.startsWith(prefix)&&/^[AWI][0-9]{1,15}$/.test(part)?part:null;\n};\nconst clean=(x,limit)=>typeof x===\"string\"&&x.trim().length&&x.length<=limit&&!/[\\x00-\\x1F\\x7F]/.test(x);\nfor(const [i,{json:r}] of batch.entries()){\n const headers=r.headers||{},status=r.statusCode;\n const used=Number(headers[\"x-ratelimit-credits-used\"]);\n credits+=Number.isFinite(used)&&used>=0?used:10;\n if(headers[\"x-ratelimit-remaining\"]!=null&&Number.isFinite(Number(headers[\"x-ratelimit-remaining\"])))\n   remaining=Number(headers[\"x-ratelimit-remaining\"]);\n if(status!==200||!Array.isArray(r.body?.results)){\n  errors.push(status===429?\"RATE_LIMIT\":status>=500||!status?\"TIMEOUT\":status===200?\"SCHEMA_INVALID\":\"SOURCE_BLOCKED\");\n  if(status===429)retry_after_s=Math.max(retry_after_s,Number(headers[\"retry-after\"])||60);\n  continue;\n }\n const pair=p.pairs?.[i];\n for(const w of r.body.results){\n  const work=id(w?.id,\"W\"),published=w?.publication_date;\n  if(!work||!clean(w.title,600)||!Array.isArray(w.authorships)||typeof published!==\"string\"||published<since||published>today)continue;\n  const doi=typeof w.doi===\"string\"&&/^https:\\/\\/doi.org\\/10\\.\\d{4,9}\\/[^\\s<>\"\\\\]+$/i.test(w.doi)&&w.doi.length<=300?w.doi.toLowerCase():null;\n  const paper={work_id:work,title:w.title.trim(),published,doi,access:w.abstract_inverted_index?\"abstract only\":\"metadata only\"};\n  const rows=w.authorships.slice().sort((a,b)=>Number(b.is_corresponding||b.author_position===\"last\")-Number(a.is_corresponding||a.author_position===\"last\"));\n  for(const row of rows){\n   const author=id(row.author?.id,\"A\"),name=row.author?.display_name;\n   if(!author||!clean(name,160)||!Array.isArray(row.institutions)||pair&&pair.author!==author)continue;\n   const aff=row.institutions.filter(x=>x.country_code===p.country&&ids.includes(id(x.id,\"I\"))&&(!pair||pair.institution===id(x.id,\"I\")));\n   if(aff.length!==1)continue;\n   const institution=id(aff[0].id,\"I\");\n   hits++;\n   if(pair){\n    const key=author+\"-\"+(doi||work);\n    if(seen.has(key)||items.filter(x=>x.author===author).length>=3)continue;\n    seen.add(key);\n   }else{\n    if(seen.has(author)||items.length>=p.remaining)continue;\n    seen.add(author);\n   }\n   items.push({author,institution,name:name.trim(),paper});\n   if(!pair)break;\n  }\n }\n}\nreturn [{json:{...echo,items,errors,raw_hits:hits,requests:batch.length,credits,remaining,\n retry_after_s:Math.min(86400,Math.ceil(retry_after_s)),elapsed_ms:Date.now()-started,checked_at:new Date().toISOString(),\n outcome:errors.length?(items.length?\"partial\":\"error\"):\"ok\"}}];"
+      }
+    },
+    {
+      "id": "889656ef-b342-4cb8-b670-3db103651d57",
+      "name": "Return public metadata",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1168,
+        128
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "357a4bc3-1763-4682-b7d0-88e0493c83e5",
+      "name": "Reject invalid request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        832,
+        192
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"code\":\"BAD_INPUT\"}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Authorized request": {
+      "main": [
+        [
+          {
+            "node": "Validate request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate request": {
+      "main": [
+        [
+          {
+            "node": "Request allowed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request allowed": {
+      "main": [
+        [
+          {
+            "node": "Read OpenAlex works",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject invalid request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read OpenAlex works": {
+      "main": [
+        [
+          {
+            "node": "Check authorship and evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check authorship and evidence": {
+      "main": [
+        [
+          {
+            "node": "Return public metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [
+    {
+      "id": "5cdf3318-c142-443d-8b34-2005f4e688ab",
+      "name": "Public evidence",
+      "nodeNames": [
+        "Read OpenAlex works",
+        "Check authorship and evidence",
+        "Return public metadata"
+      ],
+      "description": "Retrieve bounded public works, require exact authorship and return correlated metadata."
+    }
+  ],
+  "settings": {
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "executionOrder": "v1",
+    "executionTimeout": 48,
+    "callerPolicy": "none"
+  },
+  "active": false,
+  "pinData": {}
+}

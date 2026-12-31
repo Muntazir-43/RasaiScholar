@@ -1,4 +1,4 @@
-"""Single local worker. Each transaction advances at most one pure fixture node."""
+"""One leased worker. Network operations run strictly between local transactions."""
 import os
 import random
 import signal
@@ -37,7 +37,7 @@ def locked(db, lease):
         (key,lease["subject"],lease["epoch"])).fetchone()
 
 
-def commit_stage(db, job, stage, state, purpose, started, *, error=None, delay=0):
+def commit_stage(db, job, stage, state, purpose, started, *, error=None, delay=0, tool=None):
     ended = state in TERMINAL
     if ended and job["kind"]=="outreach":
         job["items"] = [{**item,"state":"blocked" if error=="OAUTH_DISABLED" else "failed",
@@ -53,12 +53,34 @@ def commit_stage(db, job, stage, state, purpose, started, *, error=None, delay=0
     if not result:
         raise RuntimeError("Lease expired")
     jobs.event(db,job,stage,purpose,"backoff" if delay else "ok" if state=="running" else state,
-               started,tool="fixture."+stage if stage in TOOLS and purpose!="no_pending_items" else None,
+               started,tool=tool or ("fixture."+stage if stage in TOOLS and purpose!="no_pending_items" and job["mode"]=="fixture" else None),
                error=error)
     return state=="running"
 
 
 def advance(db, lease, *, tools=None, planner=None):
+    result = advance_local(db, lease, tools=tools, planner=planner)
+    if not isinstance(result, tuple):
+        return result
+    from .openalex import dispatch
+    query, request = result
+    # Reservation committed and the connection is idle while Cloud is running.
+    receipt = dispatch(query, request)
+    with db.transaction():
+        job = locked(db,lease)
+        if not job:
+            return False
+        update = db.execute("""update rs_private.public_read set receipt=%s,finished_at=clock_timestamp()
+            where job_id=%s and request_id=%s and receipt is null returning request_id""",
+            (Jsonb(receipt),job["id"],request.request_id)).fetchone()
+        if not update:
+            raise RuntimeError("Receipt already consumed")
+        db.execute("""update rs_private.job set lease_until=clock_timestamp()+interval '60 seconds'
+            where id=%s""",(job["id"],))
+    return True
+
+
+def advance_local(db, lease, *, tools=None, planner=None):
     with db.transaction():
         job = locked(db,lease)
         if not job:
@@ -69,6 +91,11 @@ def advance(db, lease, *, tools=None, planner=None):
         if job["kind"]=="outreach":
             # No production connection version is accepted. Never generate text or write.
             return commit_stage(db,job,"authorization","failed","grant_required",now,error="OAUTH_DISABLED")
+        if job["mode"]=="live":
+            from .live import advance_local as public_node
+            if os.environ.get("RS_LIVE_ENABLED")!="1":
+                return commit_stage(db,job,"configuration","failed","stop",now,error="LIVE_DISABLED")
+            return public_node(db,job,now,PostgresSaver(db),commit_stage)
         facts = store.revision(db,job["owner_id"],job["revision_id"])["facts"]
         graph = build_graph(facts, PostgresSaver(db), tools=tools, planner=planner)
         config = {"configurable":{"thread_id":str(job["id"])}, "recursion_limit":48}

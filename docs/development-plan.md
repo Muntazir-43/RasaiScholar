@@ -1,5 +1,11 @@
 # Gated development plan
 
+## Phase 4 capacity review · 31 December 2026
+
+The owner dashboard moved from 1,000 to 982. The [ledger](n8n-runbook.md) counts 24 attempts under the 180 allocation. Keep the original reserve of 300. Even using 976 as a conservative attempt-based estimate leaves 676 usable. The existing later plan of 520 total fits, with at least 156 unallocated on that estimate. One observed single-topic job used four webhook calls. Larger cases can use up to sixteen with retries, so reforecast from actual batches before authorizing another phase.
+
+The owner reports 12 days remaining and previously specified expiry at 16:00 PKT on 11 January 2027. Refresh the dashboard before new activity and complete exports by 11:00 UTC on 10 January. The current exports are already saved. No guarantee of a later trial or free hosted replacement. The final OpenAlex read reported 9,520 credits left before the 07:36 UTC daily reset. At 320 credits per worst-case job that covers 29 such jobs in isolation. Recheck account usage and account for other consumers. The stricter applicable budget always wins.
+
 ## Schedule under an already active trial
 
 The [Phase 2 check](phases/phase-2.md) and [Phase 3 checks](phases/phase-3.md) consumed zero workflow executions. Follow the [manual checks](phase-3-readiness.md) before rescheduling. The read-only n8n tools exposed no expiry or remaining execution count. [Phase status](phase-status.md) records the active approval gate.

@@ -1,4 +1,5 @@
 const messages: Record<string, string> = {
+  LIVE_DISABLED: "Live research is disabled. Choose a local fixture run.",
   CONFIRMED_PROFILE_REQUIRED: "Confirm your latest profile revision before starting research.",
   JOB_NOT_FOUND: "This run is unavailable. Choose a run from your history.",
   TERMINAL_JOB: "The job has already finished. Refresh to see its final status.",

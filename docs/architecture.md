@@ -1,5 +1,13 @@
 # RasaiScholar system architecture
 
+## Phase 4 public research path
+
+Discover → authenticated Next proxy → FastAPI → PostgreSQL job → leased LangGraph worker → authenticated production W01/W02 → OpenAlex works → validated receipt → checkpoint, activity and results → owner-scoped polls and detail. The worker alone talks to Cloud. The API and worker require explicit enablement. The fixture graph remains the default and never falls through to a provider.
+
+The live graph plans from an immutable objective. It chooses a typed LangChain Runnable for each transition, with a separate request boundary for remote work. W01 starts with the first selected topic. Fewer than five distinct leads can trigger up to two unused selected or related queries. W02 groups up to five exact author and institution pairs by query topic. Incomplete, ambiguous or exhausted operations can leave a partial result. The projection prioritizes paper availability, direct topic hits, count and stable identifiers. There is no inference about faculty position, funding, eligibility, recruiting or contact. Verified ranking is deferred.
+
+[Integration contract](integration-contracts.md) · [storage](data-model.md) · [deployment and recovery](../workflows/n8n/README.md) · [observations](phases/phase-4.md). Older diagrams below include planned capabilities.
+
 ## Phase 3 implementation boundary
 
 The signed-in Discover, Runs, Shortlist and Overview now use owner-scoped state. The public preview stays synthetic. Local Supabase Auth and PostgreSQL are real. The research catalog and planner decisions are deterministic fixtures, with no provider client or runtime n8n mock. See the [evidence](phases/phase-3.md) and [external gate](phase-3-readiness.md). The diagrams below also describe future live work.

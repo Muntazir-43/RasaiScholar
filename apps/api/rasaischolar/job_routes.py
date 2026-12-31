@@ -46,7 +46,7 @@ def accepted(response, row):
     url = ("/runs/" if research else "/outreach/")+str(row["id"])
     response.headers["Location"] = url
     if research:
-        return Accepted(run_id=row["id"],state=row["state"],status_url=url)
+        return Accepted(mode=row["mode"],run_id=row["id"],state=row["state"],status_url=url)
     return AcceptedOutreach(job_id=row["id"],item_ids=[i["id"] for i in row["items"]],
                             state=row["state"],status_url=url)
 
@@ -88,6 +88,13 @@ def draft_jobs(request: Request,user: Owner,cursor: UUID|None=None,limit: int=Qu
     return history(request,user,"outreach",cursor,limit)
 
 
+@router.get("/runs/config")
+def configuration(request: Request, user: Owner) -> dict[str,bool]:
+    import os
+    with session(request,user):
+        return {"live": os.environ.get("RS_LIVE_ENABLED") == "1"}
+
+
 @router.get("/runs/{identifier}")
 def status(identifier: UUID, request: Request,user: Owner) -> Job:
     with session(request,user) as db:
@@ -124,7 +131,7 @@ def results(request,user,identifier):
         values = [Match.model_validate(x) for x in job["results"]]
         for m in values:
             m.block_reason = jobs.eligible(m,now)
-        return values
+        return values,job["mode"]
 
 
 @router.get("/runs/{identifier}/matches")
@@ -132,15 +139,15 @@ def matches(identifier: UUID,request: Request,user: Owner,
             funding: Funding|None=None,recruitment: Recruitment|None=None,
             contact: Contact|None=None,eligibility: Eligibility|None=None,
             order: Literal["desc","asc"]="desc") -> Matches:
-    rows = results(request,user,identifier)
+    rows,mode = results(request,user,identifier)
     selected = [m for m in rows if all(f is None or f==v for f,v in (
         (funding,m.funding),(contact,m.contact),(eligibility,m.eligibility),(recruitment,m.recruitment)))]
-    return Matches(items=selected if order=="desc" else selected[::-1], total=len(rows),filtered=len(selected))
+    return Matches(mode=mode,items=selected if order=="desc" else selected[::-1], total=len(rows),filtered=len(selected))
 
 
 @router.get("/runs/{identifier}/matches/{match_id}")
 def detail(identifier: UUID,match_id: UUID,request: Request,user: Owner) -> Match:
-    for match in results(request,user,identifier):
+    for match in results(request,user,identifier)[0]:
         if match.id == match_id:
             return match
     fail(404,"MATCH_NOT_FOUND")

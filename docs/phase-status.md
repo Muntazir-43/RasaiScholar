@@ -1,6 +1,6 @@
 # RasaiScholar phase status
 
-**Phase 3 PASS. Awaiting explicit approval for Phase 4. No live workflow is active.**
+**Phase 4 PASS. Awaiting explicit approval for Phase 5. Only W01 and W02 are live.**
 
 | Phase | State | Evidence |
 |---|---|---|
@@ -9,8 +9,9 @@
 | 1.1 · Complete UI/UX redesign | Superseded on the landing page | [Phase 1.1 report](phases/phase-1-1.md) |
 | 1.2 · Landing page and motion | Approved by owner | [Report and visual evidence](phases/phase-1-2.md) |
 | 2 · Authentication, CV auto-fill and profile | Approved by owner | [Phase 2 tests, limits and visual evidence](phases/phase-2.md) |
-| 3 · Agent core and asynchronous contracts | PASS · fixture path and configuration readiness | [Phase 3 report](phases/phase-3.md) · [Readiness checklist](phase-3-readiness.md) |
-| 4–8 · Discovery, outreach, QA and release | Planned | [Requirements traceability](requirements-traceability.md) |
+| 3 · Agent core and asynchronous contracts | Approved by owner | [Phase 3 report](phases/phase-3.md) · [Readiness checklist](phase-3-readiness.md) |
+| 4 · Live discovery and publications | PASS · 3 live searches, 70 Python tests, 40 offline browser cases across runs | [Phase 4 report](phases/phase-4.md) · [workflow exports](../workflows/n8n/README.md) |
+| 5–8 · Verification, outreach, QA and release | Planned | [Requirements traceability](requirements-traceability.md) |
 
 ## GitHub publication after each successful phase
 
@@ -20,10 +21,10 @@ The owner authorized a commit and push to GitHub after each phase passes. Review
 
 Use the [RasaiScholar repository](https://github.com/Muntazir-43/RasaiScholar) on main. The PRD, master prompt, original logos and older screenshot archives remain local. Follow the [Windows setup](../README.md) for the disposable Supabase Auth, PostgreSQL and FastAPI stack. Run the full browser suite through that harness. Test credentials and database state do not carry over between runs.
 
-The signed-in research UI runs the deterministic fixture graph through the local worker and PostgreSQL. Auth, revision checks, persistence and ownership are real. No workflow or Gmail operation was performed. See [Phase 3 evidence](phases/phase-3.md). Review parser isolation and licensing before deployment.
+Phase 3 was approved at [21d4c12](https://github.com/Muntazir-43/RasaiScholar/commit/21d4c128092e5441f08c812d7153717f2d80461f). The disposable stack uses fixtures unless explicitly given `--live`. See [setup](../README.md#opt-in-public-discovery) and [operating limits](n8n-runbook.md). Live searches display authors affiliated on publications. Positions, contacts, grants, recruitment and eligibility remain unverified. Outreach is blocked. No Gmail grant, draft or model call.
 
-The owner confirmed the free plans, two OAuth testers, scoped access, redirect and W04 decision. The [checklist](phase-3-readiness.md) records configuration evidence. The reported n8n trial had 1,000 executions remaining and expires 11 January at 16:00 PKT. Target exports by 10 January at 11:00 UTC. Recheck [capacity](development-plan.md#capacity-review-at-the-phase-3-gate) and obtain explicit approval before any Phase 4 work. Live provider access has not been tested.
+The owner reported 982 executions and 12 days remaining on 31 December 2026. Keep 300 in reserve. The last exact expiry was 11 January 2027 at 16:00 PKT. Reconcile usage before any further traffic and finish exports by 10 January at 11:00 UTC. Both current versions are saved without bindings. OpenAlex reported 9,520 credits left at last read with daily reset at 07:36 UTC. The ledger covers one installation. Keep it across stack resets. Review source permissions and safe fetch controls before any official page retrieval.
 
-## Copy-ready Phase 4 prompt
+## Copy-ready Phase 5 prompt
 
-See [the dedicated prompt in the Phase 3 report](phases/phase-3.md#7-dedicated-phase-4-prompt). It includes permission to publish and test two limited workflows only if the owner submits that prompt. There is no current authorization to activate workflows.
+See [the dedicated prompt in the Phase 4 report](phases/phase-4.md#7-dedicated-phase-5-prompt). No W03 or Phase 5 activity is authorized until the owner approves.

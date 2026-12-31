@@ -59,6 +59,7 @@ for (const width of [375,768,1280,1440]) {
       await audit(page,"review-"+width);
       await confirm(page,1);
       await page.reload();
+      await expect(page.getByText("Current revision 1")).toBeVisible({timeout:15000});
       await expect(page.getByText(/BS Software Engineering/)).toBeVisible();
       await input.setInputFiles(file);
       await expect(page.getByLabel(/^Degree/)).toHaveValue("BS",{timeout:15000});

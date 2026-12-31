@@ -1,5 +1,9 @@
 # RasaiScholar design system
 
+## Phase 4 public source states
+
+Discover distinguishes Local fixtures and OpenAlex · Live before submission. A live choice explains that selected country and research topics are public query inputs. Activity uses persisted W01/W02 stages, timestamps, reservations, usage and cache hits. The shortlist and history label the source. Details link to the OpenAlex author, institution, originating work and recent publications. The same view distinguishes indexed abstract availability from metadata. Keep role and contact warnings visible with outreach disabled. [Responsive evidence](phases/phase-4.md).
+
 ## Phase 3 signed-in research
 
 Discover saves explicit preferences even before profile confirmation. It explains when the primary action is disabled. Topic buttons expose pressed state. Runs shows stored outcomes, purpose codes in readable text, elapsed time, usage and next actions. The client suspends polling in hidden tabs and backs off after errors. The shortlist keeps fit, evidence states and a link to the relevant run together. Details show score inputs, source and date, and why outreach is unavailable. All research screens label fictional content. The separate sample views are available via the sample query for design regression checks. See [rendered checks](phases/phase-3.md).

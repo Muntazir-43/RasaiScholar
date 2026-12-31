@@ -1,5 +1,11 @@
 # Data model and transaction boundaries
 
+## Phase 4 local persistence
+
+[Migration 20261231104027](../supabase/migrations/20261231104027_live_research.sql) adds a constrained job mode, default fixture, and forced-RLS `rs_private.public_read`. Only the worker can reserve and finish a receipt. Owner and job form a cascading foreign key. Per-job operation and attempt are unique. The worker locks the lease, charges the worst-case batch and commits the reservation. PostgreSQL is idle during HTTPS. The same generation must still own the running job to finish the row. A subsequent local node consumes that receipt and checkpoints in the same transaction as the step and budget. An unresolved reservation after a crash stops with INTERRUPTED. Owner cancellation or deletion prevents a late response from reviving the job.
+
+Successful receipts may be reused by the same owner for the identical registry version, tool and exact payload for up to 12 hours within one UTC date. Original source timestamps survive reuse. Job results keep OpenAlex author, institution and work IDs, links and bounded public metadata. No new global person directory. The independent ignored SQLite file records only time, day, reserved request count, observed credits, remaining balance and cooldown. It protects a single local installation across disposable database resets. It cannot observe independent Cloud use.
+
 ## Phase 3 deployed locally
 
 [Migration 20261230162421](../supabase/migrations/20261230162421_research_jobs.sql) adds four private relations. The more detailed normalized entities below describe planned live data.

@@ -1,5 +1,12 @@
 # Decisions, compatibility and unresolved risks
 
+## Phase 4 decisions
+
+- Preserve fixture operation as the default. Require explicit operator enablement and a separate applicant choice for live traffic. Keep one private mapping to the exact two authorized production paths, with separate Header Auth credentials. No generic webhook proxy.
+- Use a small versioned [institution registry](../apps/api/rasaischolar/institutions.json) based on public OpenAlex education metadata. The five entries per country are a bounded demo set. Only work-level author affiliations are supported by retrieval. Name agreement is an additional conservative filter. Academic appointments, alias merging and personal contact verification remain out of scope.
+- Use synchronous checkpoints around remote reads. Accept reduced coverage on an unresolved reservation to avoid a second unknown-cost call. Fence aggregate trial consumption outside the disposable cluster. Narrow the source cache to one owner and one UTC date. These choices target the single-worker local demo. Review a shared allowance ledger before multi-host operation.
+- Keep n8n execution data retention off. Correlate the validated response to the pending operation privately. Record reported quota movements separately from traffic attempts. This prevents retrospective inspection of production execution IDs through this MCP instance.
+
 ## Phase 3 implementation decisions
 
 - Use the official PostgresSaver with one thread per job and synchronous node boundaries. Install its private schema through reviewed SQL to retain RLS, cascade and migration ownership. Split any future external calls out of local transactions and add durable operation receipts before dispatch.

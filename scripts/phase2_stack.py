@@ -70,6 +70,10 @@ def scratch(cache):
 
 
 def run(args):
+    if args.live and args.mode not in ("serve","dev"):
+        raise ValueError("Use serve or dev for explicitly approved public reads")
+    if args.live:
+        ENV["RS_LIVE_ENABLED"]="1"
     import socket
     for port in (9999, 54326, 8000):
         with socket.socket() as test:
@@ -178,6 +182,8 @@ def frontend(args, cache, web, base):
     if args.mode in ("dev", "test", "browser"):
         npm = shutil.which("npm.cmd")
         command = ["run", "dev"] if args.mode == "dev" else ["run", "test:e2e", "--", "--workers=2"]
+        if args.mode == "browser" and args.last_failed:
+            command = ["run", "test:e2e", "--", "--workers=1", "--last-failed"]
         web_env = dict(ENV, RS_LOCAL_AUTH_TESTS="1", RASAISCHOLAR_SCREENSHOTS=str(cache / "phase3-qa")) if args.mode != "dev" else ENV
         subprocess.run([npm, *command], cwd=web, env=web_env, check=True)
     if args.mode == "serve":
@@ -191,4 +197,7 @@ if __name__ == "__main__":
     parser.add_argument("--postgres", type=Path, default=ROOT / ".cache/phase1-postgres/package/native/bin")
     parser.add_argument("--cli", type=Path, required=True)
     parser.add_argument("--advisors", action="store_true")
+    parser.add_argument("--last-failed", action="store_true",
+                        help="In browser mode rerun failed Playwright cases serially")
+    parser.add_argument("--live", action="store_true",help="Enable the bounded Phase 4 public lookup option")
     run(parser.parse_args())

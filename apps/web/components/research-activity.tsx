@@ -16,6 +16,15 @@ const title=(job:Job)=>[job.objective.degree,destinations[job.objective.country]
 const stamp=(date:string)=>new Date(date).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
 const readable=(s:string)=>s.replaceAll("_"," ").toLowerCase();
 const reasons:Record<string,string>={
+  INTERRUPTED:"An interrupted public request could not be confirmed. Its budget remains reserved.",
+  IDENTITY_CONFLICT:"Some names differed for the same author ID. Those papers were excluded.",
+  LIVE_DISABLED:"Live research is disabled.",
+  UNAUTHORIZED:"The research workflow rejected the connection.",
+  RATE_LIMIT:"The provider has limited requests. Review usage before retrying.",
+  TIMEOUT:"The public source did not respond in time.",
+  SOURCE_BLOCKED:"The source could not complete this request.",
+  CLOCK_ERROR:"Could not verify the workflow clock. No lookup was attempted.",
+  CONFIGURATION:"The live research connection is unavailable.",
   TIME_LIMIT:"The search reached its time limit.",
   BUDGET_STOP:"There was no budget for another check.",
   EVIDENCE_GAP:"Some affiliations or papers could not be checked.",
@@ -60,16 +69,16 @@ export function ResearchActivity({id,match,view}:{id?:string;match?:string;view:
   const href=list?"/shortlist":"/runs";
   const menu=<div className={compact?"":"panel p-5"}>
     <h2 className={compact?"text-sm font-medium text-muted":"text-lg font-semibold"}>
-      {compact?"Fixture history":"Run history"}{history?" · "+history.total:""}</h2>
+      {compact?"Research history":"Run history"}{history?" · "+history.total:""}</h2>
     {error&&<p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
     {!history&&!error&&<p role="status" className="py-4 text-sm text-muted">Loading runs…</p>}
     {history?.total===0&&<EmptyState title="No research runs yet" detail="Set study preferences to rank fictional faculty locally."
       action={<Button variant="outline" asChild><Link href="/discover">Set preferences</Link></Button>}/>}
-    {history?.items.map(row=><Link key={row.id} href={href+"?id="+row.id}
+    {history?.items.map(row=><Link prefetch={false} key={row.id} href={href+"?id="+row.id}
       aria-current={!compact&&selected===row.id?"page":undefined}
       className="mt-2 block rounded-control border border-line p-3 text-sm hover:bg-wash aria-[current=page]:border-accent aria-[current=page]:bg-wash">
       <span className="block font-semibold">{title(row)}</span>
-      <span className="mt-1 block text-xs text-muted">{row.objective.topics.join(", ")}</span>
+      <span className="mt-1 block text-xs text-muted">{row.mode==="live"?"OpenAlex · Live":"Fixture"} · {row.objective.topics.join(", ")}</span>
       <span className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         {stamp(row.queued_at)}<Badge job={row}/></span>
     </Link>)}
@@ -150,7 +159,7 @@ function Timeline({id,context}:{id:string;context:string}){
         <h2 className="text-xl font-semibold tracking-tight">{title(job)}</h2>
         <span role="status"><Badge job={job}/></span>
       </div>
-      <p className="text-sm text-muted">{job.objective.topics.join(", ")} · Profile revision {job.revision_number} · Funding {job.objective.funding}</p>
+      <p className="text-sm text-muted">{job.mode==="live"?"OpenAlex · Live":"Fixture · Fictional data"} · {job.objective.topics.join(", ")} · Profile revision {job.revision_number} · Funding {job.objective.funding}</p>
       <dl className="grid grid-cols-2 gap-4 rounded-control bg-wash p-4 sm:grid-cols-4">
         {Object.entries({"Screened":job.budget.screened+" / 20","Tool calls":job.budget.tools+" / 16",
           "Refinements":job.budget.refinements+" / 2","Elapsed":elapsed.toFixed(1)+" s"}).map(([label,value])=>
@@ -158,12 +167,15 @@ function Timeline({id,context}:{id:string;context:string}){
       </dl>
       <p className="flex items-center gap-2 text-xs text-muted"><Clock3 size={16} aria-hidden/>
         Last checked {new Date(observed).toLocaleTimeString()} · {job.budget.retries} of 2 retries · 15 min limit</p>
+      {job.mode==="live"&&<p className="text-sm leading-6 text-muted">
+        {job.budget.dispatches} workflow reservations · {job.budget.external_requests} provider requests reserved · {job.budget.credits} reported credits · {job.budget.cache_hits} cache hits
+      </p>}
       {job.error_code&&<p className="text-sm text-caution">{reasons[job.error_code]??readable(job.error_code)}</p>}
       {warning}
       <div className="flex flex-wrap gap-2">
         {active(job)&&<Button disabled={busy} variant="outline" onClick={()=>void change("cancel")}>Cancel run</Button>}
         {job.can_retry&&<Button disabled={busy} variant="outline" onClick={()=>void change("retry")}>Retry within budget</Button>}
-        {["completed","partial"].includes(job.state)&&<Button asChild><Link href={"/shortlist?id="+id}>View shortlist ({job.count})<ArrowRight aria-hidden/></Link></Button>}
+        {["completed","partial"].includes(job.state)&&<Button asChild><Link prefetch={false} href={"/shortlist?id="+id}>View shortlist ({job.count})<ArrowRight aria-hidden/></Link></Button>}
         <Button asChild variant="ghost"><Link href="/discover">New search</Link></Button>
       </div>
     </section>

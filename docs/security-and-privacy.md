@@ -1,5 +1,11 @@
 # Security and privacy plan
 
+## Phase 4 live boundaries
+
+Only country, controlled topic, count or public OpenAlex pairs, protocol fields and opaque correlations leave the worker. No identity of the applicant, owner key, CV, revision, profile facts, OAuth material or prompt is serialized. n8n holds the OpenAlex Bearer credential. Separate Header Auth keys and deployment paths stay out of the repository, logs, public DTOs, exports and client. A fixed TLS origin, no redirects, no ambient proxy credentials and strict response validation bound the worker. No model is invoked. The n8n workflows discard execution payloads and pins. Browser links are explicit public-source links. No browser-side provider call is needed.
+
+Public affiliation on one work is insufficient to establish identity or a current position. Keep contacts unavailable, reject selection on the server and disable outreach in the UI. Credentials authenticate webhook access. The worker guards replay by operation and lease. n8n does not keep a global nonce database. A leaked key or calls outside the worker can bypass the local quota fence. Stop traffic and rotate compromised bindings using the [recovery guide](../workflows/n8n/README.md).
+
 ## Phase 3 local enforcement
 
 The authenticated subject comes from the verified session. Objective and tool inputs use closed vocabularies. The worker reads skills and projects from the pinned revision locally. No CV bytes or free-form profile text enter the checkpoint, event, model or coordination contract. Stored objective, match reasons and skill overlap are still private account data. No remote tracing, credentials or inference are needed. The disposable harness filters inherited environments. Keep worker database credentials out of FastAPI, Next and public variables.

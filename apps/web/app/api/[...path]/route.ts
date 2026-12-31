@@ -106,7 +106,7 @@ async function route(req: NextRequest, context: Route) {
     return withSession(result.ok ? NextResponse.json({ok:true},{headers}) : error("SIGNOUT_FAILED",503),null);
   }
   const id = "[a-f0-9-]{36}";
-  const reads = new RegExp(`^(?:preferences|oauth/gmail|runs(?:/${id}(?:/events|/matches(?:/${id})?)?)?|outreach(?:/${id})?)$`);
+  const reads = new RegExp(`^(?:preferences|oauth/gmail|runs/config|runs(?:/${id}(?:/events|/matches(?:/${id})?)?)?|outreach(?:/${id})?)$`);
   const writes = new RegExp(`^(?:runs|outreach)(?:/${id}/(?:cancel|retry))?$`);
   const allowed = method === "GET" ? reads.test(path) || /^(account|profile|profile\/revisions(\/[a-f0-9-]{36})?)$/.test(path)
     : method === "POST" ? writes.test(path) || ["profile/confirm","profile/extract","oauth/gmail/start"].includes(path)

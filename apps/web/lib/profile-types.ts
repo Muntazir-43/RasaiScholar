@@ -59,7 +59,12 @@ export type Budget = {
   model_calls: number;
   input_tokens: number;
   output_tokens: number;
-  external_requests: 0;
+  external_requests: number;
+  provider: "fixture" | "live";
+  dispatches: number;
+  batches: number;
+  credits: number;
+  cache_hits: number;
 };
 export type Job = {
   id: string;
@@ -78,7 +83,7 @@ export type Job = {
   error_code: string | null;
   retry_of: string | null;
   can_retry: boolean;
-  mode: "fixture";
+  mode: "fixture" | "live";
 };
 export type History = {
   items: Array<Job>;
@@ -107,9 +112,12 @@ export type Paper = {
   work_id: string;
   title: string;
   published: string;
-  access: "metadata only";
+  access: "metadata only" | "abstract only";
+  doi: string | null;
 };
 export type Match = {
+  institution_id: string | null;
+  source_work: string | null;
   id: string;
   professor_id: string;
   name: string;
@@ -129,7 +137,7 @@ export type Match = {
   block_reason: string | null;
 };
 export type Matches = {
-  mode: "fixture";
+  mode: "fixture" | "live";
   total: number;
   filtered: number;
   items: Array<Match>;
@@ -138,7 +146,7 @@ export type Accepted = {
   run_id: string;
   state: "queued" | "running" | "completed" | "partial" | "failed" | "cancelled";
   status_url: string;
-  mode: "fixture";
+  mode: "fixture" | "live";
 };
 export type AcceptedOutreach = {
   job_id: string;
@@ -170,7 +178,7 @@ export type OutreachStatus = {
   error_code: string | null;
   retry_of: string | null;
   can_retry: boolean;
-  mode: "fixture";
+  mode: "fixture" | "live";
   items: Array<Item>;
   run_id: string;
 };
@@ -180,6 +188,7 @@ export type Connection = {
   reason: "OAUTH_DISABLED";
 };
 export type Research = {
+  mode: "fixture" | "live";
   revision_id: string;
   objective: Objective;
 };

@@ -1,5 +1,17 @@
 # Requirements traceability
 
+## Phase 4 public retrieval evidence
+
+[Observed results and quota](phases/phase-4.md) · [contract and worker tests](../apps/api/tests/test_live_contract.py) · [export tests](../workflows/n8n/exports.test.cjs) · [live browser journey](../apps/web/tests/e2e/openalex.spec.ts)
+
+| Requirement | Verified scope | Remaining work |
+|---|---|---|
+| F03 RUN-03, F11 ACT-11 | Explicit mode, current revision, persisted events, reload, country and owner checks | Broader evaluation |
+| F04 ID-04, F05 PAPER-05 | Five institutions per country, same-authorship pairs, author and work deduplication, recent titles, dates, DOI or work link, access label, up to three per lead | Official identity, alias resolution and contacts |
+| F06 FIT-06, GRAPH-18 | Live topic selection, bounded refinement and paper batches, provisional results with separate unknowns | Verified scoring and opportunity evidence |
+| F12 REL-12, LIMIT-15, LIVE-19 | Two published workflows, validated exports, quota ledger, real Cloud path, cache, checkpoint recovery, cancellation and partial results | Isolated restore drill, later authorized integrations |
+| SAFE-17, UX-16, AUDIT-20 | Synthetic profiles, public-only requests, no private inference, responsive views and real sample denominators | Formal quality and release audits |
+
 ## Phase 3 local evidence
 
 [Report and screenshots](phases/phase-3.md) · [graph and owner tests](../apps/api/tests/test_research.py) · [browser journeys](../apps/web/tests/e2e/research.spec.ts) · [manual checks](phase-3-readiness.md)

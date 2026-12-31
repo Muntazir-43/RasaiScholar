@@ -1,6 +1,6 @@
 # RasaiScholar
 
-RasaiScholar is a local portfolio project for Pakistani MS and PhD applicants exploring research supervisors in China, South Korea and Japan. Phase 2 adds real local Supabase accounts, consent, CV review, confirmed profile history and deletion. Phase 3 adds persisted research using fictional faculty, a real local worker and saved activity. Gmail remains disconnected. [Phase 3 evidence](docs/phases/phase-3.md) · [Manual readiness steps](docs/phase-3-readiness.md). [Phase 2 evidence](docs/phases/phase-2.md) · [Landing design](docs/phases/phase-1-2.md).
+RasaiScholar is a local portfolio project for Pakistani MS and PhD applicants exploring research supervisors in China, South Korea and Japan. Phase 2 adds real local Supabase accounts, consent, CV review, confirmed profile history and deletion. Phase 3 adds persisted research using fictional faculty, a real local worker and saved activity. Phase 4 adds optional live public discovery and recent papers via two authenticated n8n workflows. [Live evidence](docs/phases/phase-4.md). Gmail remains disconnected. [Phase 3 evidence](docs/phases/phase-3.md) · [Manual readiness steps](docs/phase-3-readiness.md). [Phase 2 evidence](docs/phases/phase-2.md) · [Landing design](docs/phases/phase-1-2.md).
 
 ![RasaiScholar landing page](docs/phases/screenshots/phase-1-2/hero.webp)
 
@@ -35,6 +35,25 @@ The harness starts a separate local worker with a temporary rs_worker login. Kee
 Each run creates an isolated loopback cluster and temporary credentials. Ctrl+C in dev stops the stack and discards that run's database on normal teardown. A forced process kill can leave a scratch cluster under ignored `.cache/phase2-*`. Do not publish this directory. Keep the development ports private. Do not supply hosted credentials or real student CVs.
 
 For public UI or probe-only work, run `./scripts/dev-web.ps1` and `./scripts/dev-api.ps1` separately. See [sample](http://127.0.0.1:3000/preview), [health](http://127.0.0.1:8000/health) and [readiness](http://127.0.0.1:8000/ready). Readiness returns 503 until the database and schema are configured.
+
+## Opt-in public discovery
+
+The default development stack and ordinary tests use labeled fixtures. For a currently authorized free Cloud testing window only, review the [quota record](docs/n8n-runbook.md), [credential and path setup](workflows/n8n/README.md) and [local settings](.env.example). Avoid live mode after the recorded cutoff or without a reconciled ledger. Never put a student CV, contact details or a free-text query into this test.
+
+~~~powershell
+node --test workflows/n8n/exports.test.cjs
+& ./.venv/Scripts/python.exe scripts/phase2_stack.py dev --live --cli $cli --postgres $pg
+~~~
+
+Use a synthetic confirmed profile. Choose OpenAlex · Live in Discover, one country and ML. Start one search and follow Runs to Shortlist. A run may spend up to 16 webhook attempts and 32 provider requests. Changing tabs or refreshing does not start another search. Results show publication affiliations. Roles and contacts remain unverified and outreach stays disabled. Stop with Ctrl+C. Keep the ignored quota ledger even after the disposable cluster is removed.
+
+For an explicitly approved three-country test use `serve --live` instead of `dev --live`, build the web app, then run the following in a separate PowerShell session from the repository root with port 3180 free. Close the test shell afterwards to discard its flags.
+
+~~~powershell
+$env:RS_LOCAL_AUTH_TESTS="1"
+$env:RS_OPENALEX_TESTS="approved"
+npm.cmd --prefix apps/web run test:e2e -- openalex.spec.ts --workers=1
+~~~
 
 ## Optional offline provider check
 

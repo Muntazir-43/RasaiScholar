@@ -1,5 +1,13 @@
 # Integration contracts v1
 
+## Phase 4 executable public reads
+
+The authenticated configuration route `GET /runs/config` returns only a live enablement flag. `POST /runs` accepts an explicit fixture or live mode, immutable objective and current confirmed revision. Existing owner, idempotency, retry and deadline rules apply. Status, events and matches preserve source context. A live run is rejected by outreach admission.
+
+[Python wire types](../apps/api/rasaischolar/openalex.py) and the [workflow tests](../workflows/n8n/exports.test.cjs) define version 1, registry oa-1. A POST contains an opaque run_ref, operation_id, unique request_id, tool, attempt, issued_at and expires_at in milliseconds. W01 payload contains country, topic and remaining slots (1–20). W02 replaces remaining with 1–5 distinct author/institution pairs. The receiver resolves the five institution IDs and canonical search terms internally. There is no user-controlled URL. Invalid auth returns 403 and expired envelopes return 400 on the tested deployment.
+
+The client verifies the echoed envelope, bounded JSON size (256 KiB), time, request count, outcome, allowed errors, country registry, pair membership, deduplication, date range and per-author cap. Receipts include usage, raw hits, elapsed time and checked_at. The graph rejects conflicting W02 names. Clock calibration uses an unauthenticated same-origin health HEAD, no redirects, maximum 5 seconds and 180 seconds of skew. Requests have a 60-second validity window. Failure is closed. A public read cannot authorize any write.
+
 ## Phase 3 executable surface
 
 [FastAPI router](../apps/api/rasaischolar/job_routes.py) · [Pydantic contracts](../apps/api/rasaischolar/contracts.py) · [generated TypeScript](../apps/web/lib/profile-types.ts). Use `scripts/profile_types.py --check` with the project Python. The planned live contracts below extend this fixture surface.

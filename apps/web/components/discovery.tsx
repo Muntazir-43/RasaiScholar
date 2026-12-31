@@ -14,6 +14,8 @@ const subjects: Objective["topics"] = ["NLP","ML","AI","Computer vision","Softwa
 export function Discovery() {
   const [context] = useState(()=>typeof document==="undefined"?"":sessionContext());
   const [data,setData] = useState<{revision:string|null; saved:Objective|null}>();
+  const [live,setLive]=useState(false);
+  const [enabled,setEnabled]=useState(false);
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
   const [notice,setNotice] = useState("");
@@ -26,9 +28,11 @@ export function Discovery() {
     const controller = new AbortController();
     Promise.all([
       request<{current_revision_id:string|null}>("account",context,undefined,undefined,controller.signal),
-      request<Objective|null>("preferences",context,undefined,undefined,controller.signal)
-    ]).then(([account,saved])=>{
+      request<Objective|null>("preferences",context,undefined,undefined,controller.signal),
+      request<{live:boolean}>("runs/config",context,undefined,undefined,controller.signal)
+    ]).then(([account,saved,config])=>{
       if (controller.signal.aborted) return;
+      setEnabled(config.live);
       setTopics(saved?.topics??[]);
       setData({revision:account.current_revision_id,saved});
     }).catch(e=>{if(!controller.signal.aborted)setError(e.message);});
@@ -45,7 +49,7 @@ export function Discovery() {
       await request("preferences",context,objective);
       if (start && data.revision) {
         key.current ||= crypto.randomUUID();
-        const job=await request<Accepted>("runs",context,{revision_id:data.revision,objective},key.current);
+        const job=await request<Accepted>("runs",context,{revision_id:data.revision,objective,mode:live?"live":"fixture"},key.current);
         router.push("/runs?id="+job.run_id);
         return;
       }
@@ -68,6 +72,15 @@ export function Discovery() {
     <form ref={form} className="panel space-y-6 p-5 sm:p-7" onChange={()=>{key.current="";setNotice("");setError("");}}
       onSubmit={e=>{e.preventDefault();void submit(false);}}>
       <h2 className="text-xl font-semibold tracking-tight">Research preferences</h2>
+      {enabled&&<fieldset disabled={busy} className="space-y-2">
+        <legend className="text-sm font-semibold">Research source</legend>
+        <div className="flex flex-wrap gap-2">{[false,true].map(value=>
+          <Button key={String(value)} variant={live===value?"default":"outline"} aria-pressed={live===value}
+            onClick={()=>{key.current="";setLive(value);setNotice("");setError("");}}>
+            {live===value&&<Check aria-hidden/>}{value?"OpenAlex · Live":"Local fixtures"}
+          </Button>)}</div>
+        <p className="text-xs leading-5 text-muted">{live?"Public queries use the selected country and research topics. Your CV stays local.":"Fictional faculty and papers. No external requests."}</p>
+      </fieldset>}
       <fieldset disabled={busy} className="grid gap-5 sm:grid-cols-2">
         <legend className="sr-only">Study plans</legend>
         {select("country","Country",destinations)}
@@ -88,7 +101,7 @@ export function Discovery() {
         })}</div>
       </fieldset>
       <div className="flex flex-wrap gap-3 border-t border-line pt-5">
-        <Button disabled={busy||!revision} onClick={()=>void submit(true)}>Start fixture run <ArrowRight aria-hidden/></Button>
+        <Button disabled={busy||!revision} onClick={()=>void submit(true)}>{live?"Start live search":"Start fixture run"} <ArrowRight aria-hidden/></Button>
         <Button type="submit" disabled={busy} variant="outline"><Save aria-hidden/>Save preferences</Button>
       </div>
       <p role="status" className="text-sm text-accent">{busy?"Saving preferences…":notice}</p>
@@ -96,9 +109,11 @@ export function Discovery() {
     </form>
     <aside className="panel space-y-4 p-5 text-sm leading-relaxed">
       <BookOpen className="text-accent" aria-hidden/>
-      <h2 className="text-lg font-semibold">Local fixture run</h2>
+      <h2 className="text-lg font-semibold">{live?"OpenAlex · Live search":"Local fixture run"}</h2>
+      {live?<><p className="text-muted">Search recent publications at five universities in the selected country. Each author must list a matching affiliation on the work.</p>
+        <p className="text-muted">A publication does not confirm a faculty position, contact or opening. Outreach is unavailable.</p></>:<>
       <p className="text-muted">The worker ranks fictional faculty and papers. No external search, AI service or email is used.</p>
-      <p className="text-muted">Research fit weighs topic alignment at 65% and documented experience at 35%. Funding remains separate.</p>
+      <p className="text-muted">Research fit weighs topic alignment at 65% and documented experience at 35%. Funding remains separate.</p></>}
       <div className="border-t border-line pt-4">
         {revision?"Your confirmed profile will be used.":"Confirm your profile to start a run. You can save preferences now."}
         <Link className="text-link mt-2 flex min-h-11 items-center" href="/profile">Review profile</Link>

@@ -1,4 +1,5 @@
 """Short, owner-scoped transactions shared by admission and the worker."""
+import os
 from datetime import timedelta
 from uuid import uuid4
 
@@ -44,7 +45,7 @@ def event(db, job, stage, purpose, outcome, start=None, *, tool=None, error=None
                 select %s,%s,coalesce(max(seq),0)+1,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s
                 from rs_private.step where job_id=%s""",
                (job["owner_id"], job["id"], stage, tool, purpose, outcome,
-                Jsonb({"screened":usage["screened"], "matches":len(job["results"])}), start, now,
+                Jsonb({"screened":usage["screened"], "matches":len(job["results"]),"dispatches":usage.get("dispatches",0)}), start, now,
                 max(0,int((now-start).total_seconds()*1000)), error, 1+usage["retries"],
                 Jsonb(usage), job["id"]))
 
@@ -57,6 +58,8 @@ def eligible(match, now):
 
 def selected_items(db, owner, body, now):
     run = get(db, owner, "research", body.run_id)
+    if run["mode"] != "fixture":
+        fail(409,"INELIGIBLE_MATCH")
     if run["revision_id"] != body.revision_id or run["state"] not in ("completed", "partial"):
         fail(409, "INVALID_RUN")
     matches = {m.id: m for m in map(Match.model_validate, run["results"])}
@@ -85,7 +88,10 @@ def submit(db, owner, body, key, parent=None):
         return prior
     revision = store.revision(db, owner, body.revision_id)
     now = clock(db)
-    budget = Budget().model_dump()
+    mode = getattr(body, "mode", "fixture")
+    if mode == "live" and os.environ.get("RS_LIVE_ENABLED") != "1":
+        fail(503, "LIVE_DISABLED")
+    budget = Budget(provider=mode).model_dump()
     if kind == "outreach":
         if not (revision["facts"]["skills"] or revision["facts"]["projects"]):
             fail(409, "GROUNDING_REQUIRED")
@@ -101,10 +107,10 @@ def submit(db, owner, body, key, parent=None):
     deadline = parent["deadline"] if parent else now+timedelta(seconds=900 if kind=="research" else 300)
     job = db.execute("""insert into rs_private.job
         (owner_id,kind,revision_id,revision_number,objective,request_key,payload,deadline,
-         budget,source_id,items,retry_of)
-        values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) returning *""",
+         budget,source_id,items,retry_of,mode)
+        values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) returning *""",
         (owner,kind,body.revision_id,revision["revision_number"],Jsonb(objective),key,Jsonb(payload),
-         deadline,Jsonb(budget),getattr(body,"run_id",None),Jsonb(items),parent and parent["id"])).fetchone()
+         deadline,Jsonb(budget),getattr(body,"run_id",None),Jsonb(items),parent and parent["id"],mode)).fetchone()
     event(db, job, "queued", "retry_requested" if parent else "request_accepted", "queued")
     return job
 

@@ -50,7 +50,7 @@ export default async function Page({ params, searchParams }: Props) {
       const id=valid(query.id), match=valid(query.match);
       return <WorkspacePage current={title} fixture description={view==="runs"
         ?"Review saved progress, decisions and resource limits."
-        :"Compare fictional faculty by topic and experience."}>
+        :"Review authors, institutions and publication evidence."}>
         <ResearchActivity key={[view,id,match].join("-")} view={view} id={id} match={match}/>
       </WorkspacePage>;
     }

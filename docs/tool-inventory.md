@@ -1,5 +1,12 @@
 # Tool inventory
 
+## Phase 4 · 31 December 2026
+
+- Reviewed the complete 12-page PDF with PyMuPDF, master prompt, approved report, architecture, security, design and plans. No applicable AGENTS.md. Used PDF, langgraph-engineer, python-backend-engineer, fastapi-engineer, supabase, supabase-postgres-best-practices, database-engineer, production-security, frontend-engineer, ui-ux-designer and software-testing guidance.
+- Context7 resolved LangGraph persistence and replay guidance. Checked official n8n, OpenAlex and Supabase documentation. Used local Supabase CLI against disposable PostgreSQL only, real Supabase Auth, pytest, Next production build, Playwright with Chrome and axe. Used Git CLI for local and GitHub ref checks.
+- Rediscovered 77 n8n MCP operations. Queried instance context, preferences, projects, workflows and credentials without printing secrets. Read SDK reference and relevant best practices. Used node search, exact node types, validate_node_config, validate_workflow, create_workflow_from_code, get_workflow_details, prepare_workflow_pin_data, test_workflow, get_workflow_execution, publish_workflow and search_workflow_executions. Full readback supported sanitized exports. No billing view, secret retrieval or credential provisioning needed at runtime. Owner supplied the separate Header Auth bindings and dashboard readings. Execution history returned zero retained entries for both workflows. [IDs and counters](n8n-runbook.md).
+- Only production W01 and W02 were called. No hosted database change, Google grant, Gmail activity, model call or third workflow.
+
 ## Phase 3
 
 - Remediation on 31 December 2026 verified the approved callback and local provider settings with an offline Python command. Seven synthetic tests covered its outputs and failure cases. The n8n read-only inventory matched a Bearer Auth credential. The owner confirmed two Google testers, the three scopes, the full OpenAlex free balance and reset, free model limits, and a trial balance of 1,000 with expiry on 11 January at 16:00 PKT. No live provider request or workflow execution. See the [capacity review](development-plan.md#capacity-review-at-the-phase-3-gate).

@@ -1,0 +1,68 @@
+{
+  "CN": {
+    "I76130692": [
+      "Zhejiang University",
+      "www.zju.edu.cn"
+    ],
+    "I183067930": [
+      "Shanghai Jiao Tong University",
+      "www.sjtu.edu.cn"
+    ],
+    "I99065089": [
+      "Tsinghua University",
+      "www.tsinghua.edu.cn"
+    ],
+    "I20231570": [
+      "Peking University",
+      "www.pku.edu.cn"
+    ],
+    "I24943067": [
+      "Fudan University",
+      "fudan.edu.cn"
+    ]
+  },
+  "KR": {
+    "I139264467": [
+      "Seoul National University",
+      "www.snu.ac.kr"
+    ],
+    "I193775966": [
+      "Yonsei University",
+      "www.yonsei.ac.kr"
+    ],
+    "I197347611": [
+      "Korea University",
+      "www.korea.ac.kr"
+    ],
+    "I157485424": [
+      "Korea Advanced Institute of Science and Technology",
+      "www.kaist.ac.kr"
+    ],
+    "I4575257": [
+      "Hanyang University",
+      "www.hanyang.ac.kr"
+    ]
+  },
+  "JP": {
+    "I74801974": [
+      "The University of Tokyo",
+      "www.u-tokyo.ac.jp"
+    ],
+    "I98285908": [
+      "The University of Osaka",
+      "www.osaka-u.ac.jp"
+    ],
+    "I146399215": [
+      "University of Tsukuba",
+      "www.tsukuba.ac.jp"
+    ],
+    "I203951103": [
+      "Keio University",
+      "www.keio.ac.jp"
+    ],
+    "I150744194": [
+      "Waseda University",
+      "www.waseda.jp"
+    ]
+  }
+}

@@ -13,8 +13,15 @@ export async function requireAccount() {
   const access = jar.get("rs-access")?.value;
   if (!access && !jar.has("rs-refresh")) redirect("/sign-in");
   if (!access) redirect("/renew");
-  const response = await localFetch(api + "/account", { headers: { Authorization: "Bearer " + access } })
+  const verify = () => localFetch(api + "/account", { headers: { Authorization: "Bearer " + access } })
     .catch(() => null);
+  let response = await verify();
+  // A transient local outage can interrupt a protected navigation. Retry only this
+  // idempotent read, never a rejected credential, rate limit or mutation.
+  if (!response || response.status === 503) {
+    await new Promise(resolve => setTimeout(resolve, 250));
+    response = await verify();
+  }
   if (response?.status === 401 && jar.has("rs-refresh")) redirect("/renew");
   if (!response?.ok) redirect("/sign-in?expired=1");
   const account = await response.json();

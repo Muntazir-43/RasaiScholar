@@ -1,5 +1,9 @@
 # Acceptance and evaluation protocol
 
+## Phase 4 retrieval sample
+
+[Three controlled live journeys](phases/phase-4.md) cover one ML query per country. All three completed. They screened 42 leads and displayed 30 author records with 88 paper entries. The denominator is displayed author-paper associations. No unique global paper count, faculty precision, recruitment status, country-wide recall or representative latency percentile follows from this small sample. Separate isolated contract failures and simulated lease loss from live provider responses.
+
 Figures below are targets. See [F01–F14](requirements-traceability.md) for feature test names and [Phase 2](phases/phase-2.md) for controlled Auth, profile, isolation and UI results. Synthetic document scenarios verify supported inputs and recovery. They do not measure population-wide extraction accuracy. Every report must separate local deterministic, isolated fixture, live controlled and skipped cases.
 
 ## Test layers
