@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Discovery } from "@/components/discovery";
+import { ResearchActivity } from "@/components/research-activity";
 import { requireAccount } from "@/lib/server-session";
 import { ProfileEditor } from "@/components/profile-editor";
 import { notFound, redirect } from "next/navigation";
@@ -14,7 +16,7 @@ const sections = {
   settings: { title: "Settings", description: "Manage your appearance, session and account privacy.", Component: SettingsPreview },
 } as const;
 
-type Props = { params: Promise<{ section: string }> };
+type Props = { searchParams: Promise<{id?:string;match?:string;sample?:string}>; params: Promise<{ section: string }> };
 
 function getSection(section: string) {
   return Object.hasOwn(sections, section) ? sections[section as keyof typeof sections] : null;
@@ -31,11 +33,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return page ? { title: page.title } : {};
 }
 
-export default async function Page({ params }: Props) {
+export default async function Page({ params, searchParams }: Props) {
   const page = getSection((await params).section);
   if (!page) notFound();
   const session = await requireAccount();
   if (session.deleting && page.title !== "Settings") redirect("/settings");
   const { title, description, Component } = page;
+  const query = await searchParams;
+  const valid = (value?:string) => typeof value==="string" && /^[a-f0-9-]{36}$/.test(value) ? value : undefined;
+  if (query.sample!=="1") {
+    if (title==="Discover") return <WorkspacePage current={title} description="Choose where and what you want to study." fixture>
+      <Discovery />
+    </WorkspacePage>;
+    if (title==="Runs"||title==="Shortlist") {
+      const view=title==="Runs"?"runs":"shortlist";
+      const id=valid(query.id), match=valid(query.match);
+      return <WorkspacePage current={title} fixture description={view==="runs"
+        ?"Review saved progress, decisions and resource limits."
+        :"Compare fictional faculty by topic and experience."}>
+        <ResearchActivity key={[view,id,match].join("-")} view={view} id={id} match={match}/>
+      </WorkspacePage>;
+    }
+  }
   return <WorkspacePage current={title} description={description}><Component /></WorkspacePage>;
 }

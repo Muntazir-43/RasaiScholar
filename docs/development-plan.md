@@ -2,7 +2,7 @@
 
 ## Schedule under an already active trial
 
-The [Phase 2 check](phases/phase-2.md) consumed zero workflow executions. The read-only n8n tools exposed no expiry or remaining execution count. [Phase status](phase-status.md) records the active approval gate.
+The [Phase 2 check](phases/phase-2.md) and [Phase 3 checks](phases/phase-3.md) consumed zero workflow executions. Follow the [manual checks](phase-3-readiness.md) before rescheduling. The read-only n8n tools exposed no expiry or remaining execution count. [Phase status](phase-status.md) records the active approval gate.
 
 The PRD estimates 4–6 weeks for one developer. Its first two weeks assumed an unused trial. The owner confirmed the trial is active during Phase 0. The original schedule cannot be presumed to fit. No date, remaining execution count or fresh 14-day allowance is assumed.
 
@@ -11,6 +11,26 @@ The PRD estimates 4–6 weeks for one developer. Its first two weeks assumed an 
 - Let T be verified expiry. Target sanitized exports after every workflow change and final backup by T minus 24 hours. Recalculate available integration hours after Phase 3 and each approval. Include human approval latency. If T is unknown, do not claim a feasible live schedule.
 - If a shortened window is workable, allocate the remaining usable integration time approximately 30% / 20% / 20% / 30% to Phases 4–7. For example, ten usable days would give 3 / 2 / 2 / 3 days. This is an allocation, not a promise of completion. Keep critical security, two-account, live and audit gates unchanged. Run regression checks as each workflow lands.
 - If capacity cannot cover the gates, preserve existing exports, finish only authorized independent work, report PARTIAL/BLOCKED where required and request a decision on local Community migration under applicable terms. No second trial, paid upgrade, unapproved parallel phases or replacement of live evidence by fixtures. Replan demo timing if needed.
+
+### Capacity review at the Phase 3 gate
+
+The owner reported **12 days remaining and 1,000 executions available** on 31 December 2026. No Phase 3 workflow runs were initiated. n8n MCP does not expose the plan meter. Refresh the figures before work starts and after each batch. The owner confirmed 11 January at 16:00 PKT (UTC+5). For the current December 2026 trial that is the upcoming 11 January 2027 at 11:00 UTC. The export deadline is **10 January 2027 at 11:00 UTC**. At 10:30 UTC on 31 December, that left 240 hours 30 minutes until the export cutoff. The precise timestamp controls over the rounded display. Nine days of work would leave 24 hours 30 minutes for approvals or delays. This is feasible only if the gates and owner approvals fit that window. No work in a later phase is authorized here.
+
+- Protect 300 executions and plan for at most 700 normal executions. Use a nine-day work plan with the remaining usable time set aside for approval latency. Use the earlier of the planning cutoff and verified expiry minus 24 hours. A day spent awaiting approval consumes available time. Replan after any delay.
+- Use the original job and retry limits. For budgeting, a complete research run may use up to 16 dispatches. A single outreach item may require up to three W04 attempts before any provider write. Scope fits the reported execution count under the following assumptions. Manual tests, failed executions, child calls and other usage must be reconciled against the actual meter.
+
+| Future phase | Target workdays | Normal executions | Illustrative bounded workload |
+|---|---:|---:|---|
+| 4 | 2.5 | 180 | 18 runs × up to 7 discovery and paper batches, with 54 slots for retries and tests |
+| 5 | 2 | 170 | 9 full runs × 16, with 26 for source and denial checks |
+| 6 | 2 | 110 | 10 items × 3 coordination attempts over at least two dates, with 80 for failure cases and supporting tests |
+| 7 | 2.5 | 240 | 10 full runs × 16 and 15 items × 3, with 35 for regression and demo |
+
+These examples are ceilings for planning. The actual number of useful matches, eligible contacts and reviewed drafts remains unknown. Respect the per-owner five-item daily cap in Asia/Karachi across phase boundaries. Skip any batch whose worst case no longer fits. Never borrow from the reserve automatically.
+
+**OpenAlex.** [Published request prices](https://help.openalex.org/access/example-costs/) are 1 credit for ordinary filters and 10 for keyword search. With reranking, extra paid features and additional pages disabled, budgeting all 32 allowed OpenAlex calls as keyword searches gives 320 credits per run. Eighteen such runs would use 5,760 credits. Compare that with the actual remaining daily budget, concurrent usage and any new-account pacing rule. The owner reported the full free allowance available and a daily reset at 07:36 UTC. A free key's published daily limit is 10,000 credits. The [account reset is individualized](https://help.openalex.org/api/authentication/). Check [usage](https://openalex.org/settings/usage) or the provider's free authenticated rate-limit endpoint with the approved credential before retrieval. Decline retrieval if current capacity cannot be bounded.
+
+**Gemini.** Owner-reported `gemini-3.5-flash-lite` limits are 15 requests/minute, 250,000 tokens/minute and 500 requests/day. A single research run's planning cap of eight requests, 32,000 input and 6,000 output tokens fits these ceilings in isolation. Budget across all clients and honor both project and application limits. Verify current availability before any approved synthetic evaluation. No model, grounding or caching request was made. [Pricing](https://ai.google.dev/gemini-api/docs/pricing) · [Project limits](https://ai.google.dev/gemini-api/docs/rate-limits) · [Unpaid service terms](https://ai.google.dev/gemini-api/terms).
 
 ## Phase checklist
 

@@ -105,12 +105,20 @@ async function route(req: NextRequest, context: Route) {
     const result = await localFetch(auth + "/logout?scope=local", {method,headers:{Authorization:"Bearer " + token}});
     return withSession(result.ok ? NextResponse.json({ok:true},{headers}) : error("SIGNOUT_FAILED",503),null);
   }
-  const allowed = method === "GET" ? /^(account|profile|profile\/revisions(\/[a-f0-9-]{36})?)$/.test(path)
-    : method === "POST" ? ["profile/confirm","profile/extract"].includes(path)
-    : method === "DELETE" && path === "account";
+  const id = "[a-f0-9-]{36}";
+  const reads = new RegExp(`^(?:preferences|oauth/gmail|runs(?:/${id}(?:/events|/matches(?:/${id})?)?)?|outreach(?:/${id})?)$`);
+  const writes = new RegExp(`^(?:runs|outreach)(?:/${id}/(?:cancel|retry))?$`);
+  const allowed = method === "GET" ? reads.test(path) || /^(account|profile|profile\/revisions(\/[a-f0-9-]{36})?)$/.test(path)
+    : method === "POST" ? writes.test(path) || ["profile/confirm","profile/extract","oauth/gmail/start"].includes(path)
+    : method === "PUT" ? path === "preferences"
+    : method === "DELETE" && ["account","oauth/gmail"].includes(path);
   if (!allowed) return error("NOT_FOUND",404);
-  const before = req.nextUrl.searchParams.get("before");
-  const url = api + "/" + path + (path === "profile/revisions" && before && /^\d{1,9}$/.test(before) ? "?before=" + before : "");
+  const query = new URLSearchParams();
+  for (const field of ["before","after_seq","cursor","limit","funding","contact","eligibility","recruitment","order"]) {
+    const value = req.nextUrl.searchParams.get(field);
+    if (value && value.length <= 64) query.set(field,value);
+  }
+  const url = api + "/" + path + (query.size ? "?" + query : "");
   const forward = (value:string) => localFetch(url, { method, body,
     headers:{Authorization:"Bearer " + value, "Content-Type":req.headers.get("content-type") ?? "",
       "Idempotency-Key":req.headers.get("idempotency-key") ?? ""} });
@@ -122,7 +130,9 @@ async function route(req: NextRequest, context: Route) {
   if (response.status === 401) return withSession(error("INVALID_SESSION",401), null);
   const result = new NextResponse(await response.arrayBuffer(), {status:response.status,
     headers:{...headers,"Content-Type":"application/json",...(response.status===429?{"Retry-After":"60"}:{})}});
-  if (method === "DELETE" && response.ok) return withSession(result,null);
+  const location = response.headers.get("location");
+  if (location && /^\/(runs|outreach)\/[a-f0-9-]{36}$/.test(location)) result.headers.set("Location","/api"+location);
+  if (method === "DELETE" && path==="account" && response.ok) return withSession(result,null);
   return updated ? withSession(result,updated) : result;
 }
 
@@ -135,4 +145,4 @@ async function handle(req: NextRequest, context: Route) {
   }
 }
 
-export { handle as GET, handle as POST, handle as DELETE };
+export { handle as GET, handle as POST, handle as PUT, handle as DELETE };

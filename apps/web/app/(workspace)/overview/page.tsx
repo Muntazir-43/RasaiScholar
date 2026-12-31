@@ -1,3 +1,4 @@
+import { ResearchActivity } from "@/components/research-activity";
 import { requireAccount } from "@/lib/server-session";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -46,9 +47,9 @@ export default async function Page() {
         <section className="panel p-5" aria-labelledby="overview-runs">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 id="overview-runs" className="flex items-center gap-2 text-lg font-semibold"><History className="size-5 text-accent" aria-hidden /> Recent runs</h2>
-            <Link href="/runs" className="text-link inline-flex min-h-11 items-center text-sm">View runs preview</Link>
+            <Link href="/runs" className="text-link inline-flex min-h-11 items-center text-sm">View runs</Link>
           </div>
-          <EmptyState title="No research runs yet" detail="A run will appear here after you submit research preferences." />
+          <ResearchActivity view="overview"/>
         </section>
         <section className="panel p-5" aria-labelledby="overview-drafts">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">

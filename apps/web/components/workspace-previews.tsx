@@ -99,7 +99,7 @@ export function DiscoverPreview() {
           <div className="rounded-control bg-wash p-4" role="status">
             <p className="text-sm font-semibold">{degree} · {country}</p><p className="mt-1 text-sm text-muted">{topic}</p>
             <p className="mt-3 text-sm text-muted">These preferences stay in this preview. The shortlist example uses a fixed sample.</p>
-            <Button asChild variant="outline" className="mt-4"><Link href="/shortlist">View sample shortlist <ArrowRight aria-hidden /></Link></Button>
+            <Button asChild variant="outline" className="mt-4"><Link href="/shortlist?sample=1">View sample shortlist <ArrowRight aria-hidden /></Link></Button>
           </div>
         ) : <EmptyState title="Review your objective" detail="Choose a destination, degree and topic. Review the example before opening the shortlist preview." />}
       </section>
@@ -135,7 +135,7 @@ export function RunsPreview() {
             <div className="h-3 w-3/4 rounded bg-wash motion-safe:animate-pulse" aria-hidden />
             <div className="h-3 w-1/2 rounded bg-wash motion-safe:animate-pulse" aria-hidden />
           </div></Tabs.Content>
-          <Tabs.Content value="Error"><EmptyState error title="Source temporarily unavailable" detail="Example error state. Existing source evidence remains visible in the shortlist." action={<Button asChild variant="outline"><Link href="/shortlist">View shortlist example</Link></Button>} /></Tabs.Content>
+          <Tabs.Content value="Error"><EmptyState error title="Source temporarily unavailable" detail="Example error state. Existing source evidence remains visible in the shortlist." action={<Button asChild variant="outline"><Link href="/shortlist?sample=1">View shortlist example</Link></Button>} /></Tabs.Content>
         </div>
       </Tabs.Root>
     </section>

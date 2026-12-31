@@ -1,6 +1,15 @@
 # Tool inventory
 
-Observed in the shared Windows workspace through 2026-12-30 local time. Rediscover at each phase. Personal identifiers, project IDs, browser data and credential values intentionally omitted.
+## Phase 3
+
+- Remediation on 31 December 2026 verified the approved callback and local provider settings with an offline Python command. Seven synthetic tests covered its outputs and failure cases. The n8n read-only inventory matched a Bearer Auth credential. The owner confirmed two Google testers, the three scopes, the full OpenAlex free balance and reset, free model limits, and a trial balance of 1,000 with expiry on 11 January at 16:00 PKT. No live provider request or workflow execution. See the [capacity review](development-plan.md#capacity-review-at-the-phase-3-gate).
+- Read the 12-page PRD with PyMuPDF and applied PDF, langgraph-engineer, python-backend-engineer, fastapi-engineer, supabase, supabase-postgres-best-practices, database-engineer, production-security, frontend-engineer, ui-ux-designer, software-testing and llm-evaluation skills. No applicable AGENTS.md found.
+- Context7 resolved LangGraph Python and supplied persistence and breakpoint guidance. Consulted [LangGraph persistence](https://docs.langchain.com/oss/python/langgraph/persistence), [interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts), Supabase MCP documentation search for RLS, [Supabase changelog](https://supabase.com/changelog.md) and the official provider references in the [readiness checklist](phase-3-readiness.md).
+- LangChain 1.7.1, langchain-core 1.9.8, LangGraph 1.3.6 and langgraph-checkpoint-postgres 3.3.1 in the hash-locked Python environment. Local Supabase CLI 3.8.0 generated and applied the migration on disposable PostgreSQL. No hosted database writes.
+- n8n MCP exposed 77 operations. Read-only get_instance_context returned empty. A filtered list_credentials check found one matching OpenAlex Bearer Auth entry. No credential values, identifiers or project data were recorded. No billing, expiry or quota capability was available. Chrome DevTools supplied no usage dashboard. No workflow actions, executions or Gmail operations.
+- Local Playwright Test, Chrome and axe exercised the production application. Playwright MCP, shadcn, Gemini documentation, Gmail and GitHub connectors were discoverable. Browser tests used the repository runner. Existing components sufficed. Provider configuration evidence comes from the owner, the offline file checks and n8n credential metadata. See the [readiness evidence](phase-3-readiness.md). [Report](phases/phase-3.md).
+
+Observed in the shared Windows workspace through 2026-12-31 local time. Rediscover at each phase. Personal identifiers, project IDs, browser data and credential values intentionally omitted.
 
 ## Phase 2
 

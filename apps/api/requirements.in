@@ -1,5 +1,9 @@
 fastapi
+langchain>=1,<2
+langgraph>=1,<2
+langgraph-checkpoint-postgres>=3,<4
 pydantic-settings
+python-dotenv
 psycopg[binary]
 uvicorn
 httpx

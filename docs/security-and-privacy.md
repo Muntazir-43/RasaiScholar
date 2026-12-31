@@ -1,5 +1,15 @@
 # Security and privacy plan
 
+## Phase 3 local enforcement
+
+The authenticated subject comes from the verified session. Objective and tool inputs use closed vocabularies. The worker reads skills and projects from the pinned revision locally. No CV bytes or free-form profile text enter the checkpoint, event, model or coordination contract. Stored objective, match reasons and skill overlap are still private account data. No remote tracing, credentials or inference are needed. The disposable harness filters inherited environments. Keep worker database credentials out of FastAPI, Next and public variables.
+
+Fencing account deletion acquires the account lock and cancels queued or running work before marking the account inaccessible. This releases the single worker slot even when upstream deletion must be retried. Successful deletion cascades through preferences, jobs, commands, events, checkpoints, writes and blobs. A transaction-local owner context protects against accidental cross-account SQL. The backend and worker remain trusted processes. Do not distribute their logins or accept arbitrary SQL.
+
+The optional offline check reads only the repository-root file with interpolation disabled. It reports fixed labels for Google client configuration, model selection, Gemini key presence and public variable checks. It does not print values or set process environment variables. Keep this command separate from public probes and the application. An ignored file is still plaintext. Restrict local access and never copy it into a build or workflow export.
+
+Gmail contracts are disabled. Draft eligibility in the synthetic catalog has no authority over a real mailbox. No n8n transport is loaded by the worker. See the [external readiness checklist](phase-3-readiness.md).
+
 Controlled 18+ test users only. This is a threat model and test specification. No controls have been deployed.
 
 ## Data flows and retention

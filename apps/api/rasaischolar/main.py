@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from .config import Settings
 from .routes import install
+from .job_routes import router as job_router
 
 
 class Health(BaseModel):
@@ -34,6 +35,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="RasaiScholar", version="0.1.0", lifespan=lifespan)
 install(app)
+app.include_router(job_router)
 
 
 @app.get("/health", response_model=Health)
@@ -62,8 +64,8 @@ def ready(request: Request, response: Response) -> Readiness:
             # Validate schema and grants without reading a private row.
             conn.execute(
                 """
-                SELECT account.owner_id, account.deleting_at, profile_revision.request_key
-                FROM rs_private.account CROSS JOIN rs_private.profile_revision
+                SELECT account.owner_id, account.deleting_at, profile_revision.request_key, job.state
+                FROM rs_private.account CROSS JOIN rs_private.profile_revision CROSS JOIN rs_private.job
                 LIMIT 0
                 """
             )

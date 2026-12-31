@@ -1,10 +1,26 @@
 # RasaiScholar system architecture
 
+## Phase 3 implementation boundary
+
+The signed-in Discover, Runs, Shortlist and Overview now use owner-scoped state. The public preview stays synthetic. Local Supabase Auth and PostgreSQL are real. The research catalog and planner decisions are deterministic fixtures, with no provider client or runtime n8n mock. See the [evidence](phases/phase-3.md) and [external gate](phase-3-readiness.md). The diagrams below also describe future live work.
+
+1. Next uses the existing same-origin session boundary. FastAPI locks the active account and checks the supplied UUID against its current confirmed revision inside admission. The queued objective is independent of later preference edits. Owner, job type and request key identify a submission. Reusing a key with a different payload conflicts.
+2. One local worker claims a due or expired job through a non-login dispatcher. The worker checks the lease generation and database clock on every stage. Each pure node, budget update, sanitized event and synchronous checkpoint commit together. No remote I/O belongs inside this transaction. A recovered thread resumes with null input from the last saved step following the [LangGraph persistence contract](https://docs.langchain.com/oss/python/langgraph/persistence).
+3. The LangChain planner takes only coverage counts, missing evidence, remaining strategy and refinement state. A typed local Runnable supplies the default policy. The output must pass a closed action schema and a deterministic permission check. Model and external consumption stay zero. Four typed local tools receive enums, counts and synthetic IDs. Profile skills and projects are read locally from the pinned revision for scoring outside the serialized graph state.
+4. Direct matches can finish without refinement. Weak coverage can trigger a related topic search, and missing affiliations can trigger a targeted roster check. Ranking uses half-up 65% topic and 35% experience. Topic grades below 50 are excluded. Ties use higher topic grade then stable fixture ID. Funding, recruiting, eligibility and contact are separate. No synthetic verification can authorize real outreach.
+5. Research permits three fresh submissions per rolling hour per owner, three searches, two total refinements, sixteen tool attempts, two retries, twenty screened faculty and ten results. At most three papers per match pass a rolling three-year filter. A 900-second deadline includes queue time with a 15-second finalization margin. Safe transient failures requeue with bounded exponential delay and jitter. Explicit retries inherit the original budget and deadline. Cancellation takes effect between atomic nodes. Provider reservations and ambiguous remote write recovery remain future gates.
+
+### Approved external boundaries
+
+The owner approved a server-side Gmail grant managed by FastAPI, with the browser returning to the same development host at `http://127.0.0.1:3000/api/oauth/gmail/callback`. A future dedicated Next.js handler must bind the browser session and relay the authorization response safely to FastAPI. The current proxy rejects this traffic. The grant is separate from Supabase sign-in. W04 is an independent outbound authenticated HTTPS exchange using the original response channel. There is no public inbound endpoint or shared Google connection.
+
+The [offline check](../apps/api/rasaischolar/provider_check.py) inspects the root file on demand. Only that command uses the five provider fields. No runtime provider client is constructed. OpenAlex belongs in dedicated n8n Bearer Auth storage for W01/W02. See [configuration evidence and limits](phase-3-readiness.md).
+
 ## Phase 2 runtime
 
 The public landing and synthetic /preview remain available without login. Next.js on loopback checks the account before rendering workspace pages. Same-origin handlers exchange credentials with local Supabase Auth on port 9999 and forward bearer tokens to FastAPI on 8000. The browser receives HttpOnly access and refresh cookies plus a random login context. Only FastAPI talks to the private Postgres schema as rs_api. Confirmed details are read under that owner. No research or Gmail operations run from the preview.
 
-The parser reads a single PDF through a bounded child process. Pydantic validates deterministic proposals. The browser keeps unsaved edits in memory. A separate confirmation transaction appends a revision. Future job admission must call `store.require_current_profile` in the job-creation transaction and retain its exact revision ID. [Phase 2 evidence and limits](phases/phase-2.md).
+The parser reads a single PDF through a bounded child process. Pydantic validates deterministic proposals. The browser keeps unsaved edits in memory. A separate confirmation transaction appends a revision. Job admission now calls `store.require_current_profile` in the job-creation transaction and retains its exact revision ID. [Phase 2 evidence and limits](phases/phase-2.md).
 
 Phase 0 design for approval · PRD v3.0, pp. 1–9 · controlled non-commercial portfolio MVP
 

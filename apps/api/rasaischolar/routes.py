@@ -94,8 +94,7 @@ def erase(body: Erasure, request: Request, user: Owner) -> dict[str, str]:
     if not fresh.is_success or fresh.json()["user"]["id"] != str(user.id):
         fail(403, "REAUTH_REQUIRED")
     with store.transaction(settings, user.id) as db:
-        db.execute("""UPDATE rs_private.account SET deleting_at=now()
-                      WHERE owner_id=%s AND deleting_at IS NULL""", (user.id,))
+        store.fence_deletion(db, user.id)
     # A failed upstream deletion can be retried after a fresh login. The fence remains.
     logout = auth_call(request, "POST", "/logout?scope=global", fresh.json()["access_token"])
     if not logout.is_success:

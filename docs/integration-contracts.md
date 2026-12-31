@@ -1,5 +1,16 @@
 # Integration contracts v1
 
+## Phase 3 executable surface
+
+[FastAPI router](../apps/api/rasaischolar/job_routes.py) · [Pydantic contracts](../apps/api/rasaischolar/contracts.py) · [generated TypeScript](../apps/web/lib/profile-types.ts). Use `scripts/profile_types.py --check` with the project Python. The planned live contracts below extend this fixture surface.
+
+- All requests require the authenticated active owner. Browser calls use the same-origin /api prefix. Preferences support GET (null until saved) and PUT. Specify CN/KR/JP, MS/PhD, Spring/Autumn, year 2026–2040, funding required/preferred/open and one to eight distinct controlled topics.
+- Send a UUID Idempotency-Key on submissions and commands. POST /runs binds revision_id and objective. POST /outreach accepts a run, its current revision, 1–5 unique eligible match IDs, explicit approval and only connection_version `fixture-only`. Both return 202, Location, mode, state, status_url and run_id or job_id with item_ids. An accepted job does not prove provider success.
+- GET /runs and /outreach accept an owner cursor and limit 1–50. Read the corresponding /{id} for status. Run /events takes after_seq and limit. Run /matches supports order, contact, funding, eligibility and recruitment, with /{match_id} for one record. Unknown or foreign objects return 404. POST /{id}/cancel or /retry is restricted to permitted states. Unsafe retries return 409.
+- Five outreach reservations per owner per Asia/Karachi day, including unresolved items. No free-form recipient. Stale evidence (>30 days), missing grounding, invalid selection and incompatible evidence block admission. Worker fails closed with OAUTH_DISABLED and blocked items. No draft, provider grant, dispatch, or email is produced.
+- OAuth GET and DELETE return disconnected/unavailable. A valid start request returns 503 and a well-shaped unbound callback returns 403. The browser proxy omits the callback route. The owner approved the [same-host redirect and outbound W04 response](phase-3-readiness.md). Live handling is deferred.
+- The isolated W04 test compares opaque request, operation, attempt, item and challenge within validity. No network transport is registered. Live authentication, one-time consumption, provider receipts and workflow validation remain future work.
+
 Planned interfaces, subject to executable schema tests. Paths below are FastAPI paths. Next.js exposes a same-origin `/api` prefix. Supabase Auth handles registration, verification if enabled, sign-in, refresh and sign-out through server routes. Forward verified-session bearer to FastAPI server-side. Only probes and explicitly validated redirects bypass the standard bearer dependency. Apply origin and CSRF checks at cookie boundaries. Never accept an owner field from a client.
 
 ## Implemented Phase 2 boundary

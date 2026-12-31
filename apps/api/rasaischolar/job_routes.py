@@ -1,0 +1,180 @@
+from contextlib import contextmanager
+from typing import Annotated, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Header, Query, Request, Response
+from psycopg.types.json import Jsonb
+
+from . import jobs, store
+from .contracts import (Accepted, AcceptedOutreach, Connection, ConsentStart, ConsentURL,
+                        Contact, Eligibility, Event, Events, Funding, History, Job, Match, Matches,
+                        Objective, Outreach, OutreachStatus, Recruitment, Research)
+from .routes import Owner
+from .security import fail
+
+router = APIRouter()
+Key = Annotated[UUID, Header(alias="Idempotency-Key")]
+Action = Literal["cancel", "retry"]
+
+
+@contextmanager
+def session(request, user):
+    with store.transaction(request.app.state.settings, user.id) as db:
+        store.account(db,user.id)
+        yield db
+
+
+@router.get("/preferences")
+def preferences(request: Request, user: Owner) -> Objective | None:
+    with session(request,user) as db:
+        row = db.execute("select objective from rs_private.preferences where owner_id=%s",
+                         (user.id,)).fetchone()
+        return Objective.model_validate(row["objective"]) if row else None
+
+
+@router.put("/preferences")
+def update(body: Objective, request: Request, user: Owner) -> Objective:
+    with session(request,user) as db:
+        db.execute("""insert into rs_private.preferences(owner_id,objective) values(%s,%s)
+            on conflict(owner_id) do update set objective=excluded.objective,updated_at=now()""",
+            (user.id,Jsonb(body.model_dump())))
+        return body
+
+
+def accepted(response, row):
+    research = row["kind"]=="research"
+    url = ("/runs/" if research else "/outreach/")+str(row["id"])
+    response.headers["Location"] = url
+    if research:
+        return Accepted(run_id=row["id"],state=row["state"],status_url=url)
+    return AcceptedOutreach(job_id=row["id"],item_ids=[i["id"] for i in row["items"]],
+                            state=row["state"],status_url=url)
+
+
+@router.post("/runs", status_code=202)
+def run(request: Request, response: Response, user: Owner, body: Research, key: Key) -> Accepted:
+    with session(request,user) as db:
+        return accepted(response,jobs.submit(db,user.id,body,key))
+
+
+@router.post("/outreach", status_code=202)
+def outreach(request: Request, response: Response, user: Owner, body: Outreach, key: Key) -> AcceptedOutreach:
+    with session(request,user) as db:
+        return accepted(response,jobs.submit(db,user.id,body,key))
+
+
+def history(request,user,kind,cursor,limit):
+    with session(request,user) as db:
+        before = jobs.get(db,user.id,kind,cursor) if cursor else None
+        rows = db.execute("""select j.*,exists(select 1 from rs_private.job c where c.retry_of=j.id) retried
+            from rs_private.job j where owner_id=%s and kind=%s
+            and (%s::uuid is null or (queued_at,id)<(%s::timestamptz,%s::uuid))
+            order by queued_at desc,id desc limit %s""",
+            (user.id,kind,cursor,before and before["queued_at"],cursor,limit+1)).fetchall()
+        total = db.execute("select count(*) n from rs_private.job where owner_id=%s and kind=%s",
+                           (user.id,kind)).fetchone()["n"]
+        now = jobs.clock(db)
+        return History(items=[jobs.project(row,now) for row in rows[:limit]],total=total,
+                       next_cursor=rows[limit-1]["id"] if len(rows)>limit else None)
+
+
+@router.get("/runs")
+def runs(request: Request,user: Owner,cursor: UUID|None=None,limit: int=Query(20,ge=1,le=50)) -> History:
+    return history(request,user,"research",cursor,limit)
+
+
+@router.get("/outreach")
+def draft_jobs(request: Request,user: Owner,cursor: UUID|None=None,limit: int=Query(20,ge=1,le=50)) -> History:
+    return history(request,user,"outreach",cursor,limit)
+
+
+@router.get("/runs/{identifier}")
+def status(identifier: UUID, request: Request,user: Owner) -> Job:
+    with session(request,user) as db:
+        row = jobs.get(db,user.id,"research",identifier)
+        row["retried"] = bool(db.execute("select 1 from rs_private.job where retry_of=%s",
+                                         (identifier,)).fetchone())
+        return jobs.project(row,jobs.clock(db))
+
+
+@router.get("/outreach/{identifier}")
+def outreach_status(identifier: UUID,request: Request,user: Owner) -> OutreachStatus:
+    with session(request,user) as db:
+        row = jobs.get(db,user.id,"outreach",identifier)
+        return OutreachStatus(**jobs.project(row,jobs.clock(db)).model_dump(),
+                              run_id=row["source_id"],items=row["items"])
+
+
+@router.get("/runs/{identifier}/events")
+def events(identifier: UUID,request: Request,user: Owner,after_seq: int=Query(0,ge=0),
+           limit: int=Query(20,ge=1,le=50)) -> Events:
+    with session(request,user) as db:
+        jobs.get(db,user.id,"research",identifier)
+        rows = db.execute("""select seq,stage,tool,purpose_code,outcome,counts,started_at,finished_at,
+            elapsed_ms,error_code,attempts,budget from rs_private.step
+            where owner_id=%s and job_id=%s and seq>%s order by seq limit %s""",
+            (user.id,identifier,after_seq,limit)).fetchall()
+        return Events(items=[Event(**r) for r in rows],next_seq=rows[-1]["seq"] if rows else after_seq)
+
+
+def results(request,user,identifier):
+    with session(request,user) as db:
+        job = jobs.get(db,user.id,"research",identifier)
+        now = jobs.clock(db)
+        values = [Match.model_validate(x) for x in job["results"]]
+        for m in values:
+            m.block_reason = jobs.eligible(m,now)
+        return values
+
+
+@router.get("/runs/{identifier}/matches")
+def matches(identifier: UUID,request: Request,user: Owner,
+            funding: Funding|None=None,recruitment: Recruitment|None=None,
+            contact: Contact|None=None,eligibility: Eligibility|None=None,
+            order: Literal["desc","asc"]="desc") -> Matches:
+    rows = results(request,user,identifier)
+    selected = [m for m in rows if all(f is None or f==v for f,v in (
+        (funding,m.funding),(contact,m.contact),(eligibility,m.eligibility),(recruitment,m.recruitment)))]
+    return Matches(items=selected if order=="desc" else selected[::-1], total=len(rows),filtered=len(selected))
+
+
+@router.get("/runs/{identifier}/matches/{match_id}")
+def detail(identifier: UUID,match_id: UUID,request: Request,user: Owner) -> Match:
+    for match in results(request,user,identifier):
+        if match.id == match_id:
+            return match
+    fail(404,"MATCH_NOT_FOUND")
+
+
+@router.post("/runs/{identifier}/{action}",status_code=202)
+def change(identifier: UUID,action: Action,request: Request,response: Response,user: Owner,key: Key) -> Accepted:
+    with session(request,user) as db:
+        return accepted(response,jobs.command(db,user.id,"research",identifier,action,key))
+
+
+@router.post("/outreach/{identifier}/{action}",status_code=202)
+def change_outreach(identifier: UUID,action: Action,request: Request,response: Response,
+                    user: Owner,key: Key) -> AcceptedOutreach:
+    with session(request,user) as db:
+        return accepted(response,jobs.command(db,user.id,"outreach",identifier,action,key))
+
+
+@router.get("/oauth/gmail")
+@router.delete("/oauth/gmail")
+def connection(request: Request,user: Owner) -> Connection:
+    with session(request,user):
+        return Connection()
+
+
+@router.post("/oauth/gmail/start",responses={503:{"description":"No live grants in fixture mode"}})
+def consent(body: ConsentStart,request: Request,user: Owner) -> ConsentURL:
+    with session(request,user):
+        fail(503,"OAUTH_DISABLED")
+
+
+@router.get("/oauth/gmail/callback",status_code=303,response_class=Response,
+            responses={403:{"description":"No authorized OAuth attempt"}})
+def callback(request: Request,user: Owner,state: str=Query(min_length=32,max_length=256),
+             code: str|None=Query(None,max_length=2048)) -> Response:
+    with session(request,user):
+        fail(403,"INVALID_OAUTH_STATE")

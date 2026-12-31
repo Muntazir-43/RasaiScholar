@@ -1,4 +1,11 @@
 const messages: Record<string, string> = {
+  CONFIRMED_PROFILE_REQUIRED: "Confirm your latest profile revision before starting research.",
+  JOB_NOT_FOUND: "This run is unavailable. Choose a run from your history.",
+  TERMINAL_JOB: "The job has already finished. Refresh to see its final status.",
+  RETRY_BLOCKED: "This job cannot be retried. Review the original run.",
+  GROUNDING_REQUIRED: "Confirm a skill or project in your profile first.",
+  INELIGIBLE_MATCH: "This selection is unavailable. Review contact and eligibility.",
+  DAILY_LIMIT: "The five-item daily limit has been reached.",
   BAD_ORIGIN: "Open the app at its local address and try again.",
   INVALID_CREDENTIALS: "Check your email and password and try again.",
   SIGNUP_FAILED: "We couldn’t create this account. Check your details or try signing in.",
@@ -25,16 +32,24 @@ export function sessionContext() {
   return document.cookie.split("; ").find(item => item.startsWith("rs-context="))?.slice(11) ?? "";
 }
 
-export async function request<T>(path: string, context: string, body?: object, key?: string): Promise<T> {
+export async function request<T>(path: string, context: string, body?: object, key?: string, signal?: AbortSignal): Promise<T> {
   const multi = body instanceof FormData;
   const headers: Record<string,string> = {"X-RS-Request":"1","X-RS-Context":context};
   if (!multi) headers["Content-Type"] = "application/json";
   if (key) headers["Idempotency-Key"] = key;
   const response = await fetch("/api/" + path, {
-    method: path === "account" && body ? "DELETE" : body ? "POST" : "GET",
+    signal, method: path === "preferences" && body ? "PUT" : path === "account" && body ? "DELETE" : body ? "POST" : "GET",
     headers, cache:"no-store", body: multi ? body : JSON.stringify(body),
   }).catch(() => null);
   const data = await response?.json().catch(() => null);
+  if (!response?.ok && (path.startsWith("runs") || path.startsWith("outreach") || path === "preferences")) {
+    const code=data?.error?.code;
+    const specific: Record<string,string> = {
+      RATE_LIMIT:"Research is rate limited. Check recent runs before trying again.",
+      INVALID_INPUT:"Review the destination, degree, topics and intake, then try again.",
+    };
+    throw new Error(specific[code] ?? messages[code] ?? "Couldn’t reach the research service. Try again.");
+  }
   if (!response?.ok) throw new Error(messages[data?.error?.code] ??
     "The service is unavailable. Check your connection and try again.");
   return data;

@@ -124,7 +124,7 @@ for (const width of [375, 768, 1280, 1440]) {
         for (const { label, href } of workspaceNavigation) {
           await page.goto(href);
           await expect(page.getByRole("heading", { name: label, exact: true, level: 1 })).toBeVisible();
-          await expect(page.getByText(["Profile","Overview","Settings"].includes(label)?"Private workspace":"Preview · sample data only")).toBeVisible();
+          await expect(page.getByText(["Profile","Overview","Settings"].includes(label)?"Private workspace":["Discover","Runs","Shortlist"].includes(label)?"Fixture mode · fictional data":"Preview · sample data only")).toBeVisible();
           if (label==="Profile") await expect(page.getByText("Enter manually")).toBeVisible();
           await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
           await checkLayout(page);
@@ -145,7 +145,7 @@ test("sample onboarding, selection and draft workflow leaves accounts disconnect
   await page.getByRole("button", { name: "Confirm sample profile" }).click();
   await expect(page.getByRole("heading", { name: "Sample review complete" })).toBeFocused();
   await register(page);
-  await page.goto("/discover");
+  await page.goto("/discover?sample=1");
   await page.getByLabel("Country").selectOption("Japan");
   await page.getByLabel("Degree").selectOption("PhD");
   await page.getByRole("button", { name: "Review preferences" }).click();
@@ -154,7 +154,7 @@ test("sample onboarding, selection and draft workflow leaves accounts disconnect
   await page.getByRole("checkbox", { name: "Select for practice" }).check();
   await page.getByRole("link", { name: "Open draft example" }).click();
   await expect(page.getByRole("button", { name: "Connect Gmail" })).toBeDisabled();
-  await page.goto("/runs");
+  await page.goto("/runs?sample=1");
   await page.getByRole("tab", { name: "Loading" }).click();
   await expect(page.getByRole("status")).toHaveText("Loading example");
   await capture(page, "runs-loading-1280-light.png");

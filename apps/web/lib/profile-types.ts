@@ -41,3 +41,152 @@ export type Summary = {
   revision_number: number;
   confirmed_at: string;
 };
+export type Objective = {
+  country: "CN" | "KR" | "JP";
+  degree: "MS" | "PhD";
+  topics: Array<"NLP" | "ML" | "AI" | "Computer vision" | "Software engineering" | "Systems" | "Security" | "Databases">;
+  year: number;
+  term: "Spring" | "Autumn";
+  funding: "required" | "preferred" | "open";
+};
+export type Budget = {
+  tools: number;
+  searches: number;
+  refinements: number;
+  retries: number;
+  screened: number;
+  raw_hits: number;
+  model_calls: number;
+  input_tokens: number;
+  output_tokens: number;
+  external_requests: 0;
+};
+export type Job = {
+  id: string;
+  kind: "research" | "outreach";
+  revision_id: string;
+  revision_number: number;
+  objective: Objective;
+  state: "queued" | "running" | "completed" | "partial" | "failed" | "cancelled";
+  stage: string;
+  queued_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+  deadline: string;
+  budget: Budget;
+  count: number;
+  error_code: string | null;
+  retry_of: string | null;
+  can_retry: boolean;
+  mode: "fixture";
+};
+export type History = {
+  items: Array<Job>;
+  total: number;
+  next_cursor: string | null;
+};
+export type Event = {
+  seq: number;
+  stage: string;
+  tool: string | null;
+  purpose_code: string;
+  outcome: string;
+  counts: Record<string, number>;
+  started_at: string;
+  finished_at: string;
+  elapsed_ms: number;
+  error_code: string | null;
+  attempts: number;
+  budget: Budget;
+};
+export type Events = {
+  items: Array<Event>;
+  next_seq: number;
+};
+export type Paper = {
+  work_id: string;
+  title: string;
+  published: string;
+  access: "metadata only";
+};
+export type Match = {
+  id: string;
+  professor_id: string;
+  name: string;
+  institution: string;
+  topic: "NLP" | "ML" | "AI" | "Computer vision" | "Software engineering" | "Systems" | "Security" | "Databases";
+  topic_grade: number;
+  experience_grade: number;
+  fit: number;
+  reason: string;
+  funding: "unknown" | "active grant" | "funded opening";
+  recruitment: "unknown" | "recruiting" | "not accepting";
+  eligibility: "unknown" | "incompatible";
+  contact: "unverified" | "fixture verified";
+  checked_at: string;
+  source: string;
+  papers: Array<Paper>;
+  block_reason: string | null;
+};
+export type Matches = {
+  mode: "fixture";
+  total: number;
+  filtered: number;
+  items: Array<Match>;
+};
+export type Accepted = {
+  run_id: string;
+  state: "queued" | "running" | "completed" | "partial" | "failed" | "cancelled";
+  status_url: string;
+  mode: "fixture";
+};
+export type AcceptedOutreach = {
+  job_id: string;
+  item_ids: Array<string>;
+  state: "queued" | "running" | "completed" | "partial" | "failed" | "cancelled";
+  status_url: string;
+  mode: "fixture";
+};
+export type Item = {
+  id: string;
+  match_id: string;
+  state: "queued" | "blocked" | "cancelled" | "failed";
+  reason: string | null;
+};
+export type OutreachStatus = {
+  id: string;
+  kind: "research" | "outreach";
+  revision_id: string;
+  revision_number: number;
+  objective: Objective;
+  state: "queued" | "running" | "completed" | "partial" | "failed" | "cancelled";
+  stage: string;
+  queued_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+  deadline: string;
+  budget: Budget;
+  count: number;
+  error_code: string | null;
+  retry_of: string | null;
+  can_retry: boolean;
+  mode: "fixture";
+  items: Array<Item>;
+  run_id: string;
+};
+export type Connection = {
+  connected: false;
+  available: false;
+  reason: "OAUTH_DISABLED";
+};
+export type Research = {
+  revision_id: string;
+  objective: Objective;
+};
+export type Outreach = {
+  run_id: string;
+  revision_id: string;
+  match_ids: Array<string>;
+  approved: true;
+  connection_version: "fixture-only";
+};

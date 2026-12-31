@@ -1,5 +1,11 @@
 # Decisions, compatibility and unresolved risks
 
+## Phase 3 implementation decisions
+
+- Use the official PostgresSaver with one thread per job and synchronous node boundaries. Install its private schema through reviewed SQL to retain RLS, cascade and migration ownership. Split any future external calls out of local transactions and add durable operation receipts before dispatch.
+- Represent bounded fixture results and outreach items as job projections until real evidence and provider records exist. Keep fit independent of opportunity signals. Use a deterministic LangChain Runnable for the local planner so recovery and branch tests are repeatable without inference.
+- Hold provider access closed. The owner approved FastAPI-managed OAuth through the same-host browser callback and outbound-only W04 coordination. The [Phase 3 checklist](phase-3-readiness.md) distinguishes this approval from later runtime proof.
+
 Review baseline 29 December 2026 local time. These are documented design choices. Package metadata and public offers cannot prove compatibility on this machine, user eligibility or account balances. Recheck official documentation and account settings at each integration gate.
 
 ## Phase 2 decisions · 30 December 2026
@@ -36,4 +42,4 @@ Review baseline 29 December 2026 local time. These are documented design choices
 | Three-country maintenance exceeds capacity | Curator keeps small reviewed register with review dates, versions and removal contact | Mark stale or unavailable and defer expansion |
 | Runtime, license or vendor policy mismatch | Maintainer checks pinned artifacts, allowed use and account prerequisites | Report exact limitation. Seek approval before spending, changing a core dependency or publishing |
 
-All roles describe responsibilities for one developer. The current approval gate is recorded in [phase status](phase-status.md). Future inputs include a disposable database target, verified trial balance and expiry, approved real-data inference if needed, eligible API quotas, OAuth client and test accounts. Use local secret stores and vendor consoles only. No credential values in chat.
+All roles describe responsibilities for one developer. The current approval gate is recorded in [phase status](phase-status.md). Recheck the current trial, permissions and provider limits before activation. Private inference requires separate review. Use local secret stores and vendor consoles only. No credential values in chat.

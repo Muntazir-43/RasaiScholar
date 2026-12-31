@@ -3,8 +3,8 @@ import { FlaskConical, ShieldCheck } from "lucide-react";
 import { AppShell } from "./app-shell";
 import type { WorkspacePage as WorkspaceRoute } from "@/lib/navigation";
 
-export function WorkspacePage({ current, description, children }: {
-  current: WorkspaceRoute; description: string; children: ReactNode;
+export function WorkspacePage({ current, description, children, fixture }: {
+  fixture?: boolean; current: WorkspaceRoute; description: string; children: ReactNode;
 }) {
   return (
     <AppShell current={current}>
@@ -17,7 +17,7 @@ export function WorkspacePage({ current, description, children }: {
           <p className="inline-flex items-center gap-2 rounded-control border border-line bg-surface px-3 py-2 text-xs font-medium text-muted">
             {["Profile","Settings","Overview"].includes(current)
               ? <><ShieldCheck className="size-4 text-accent" aria-hidden />Private workspace</>
-              : <><FlaskConical className="size-4 shrink-0 text-accent" aria-hidden /> Preview · sample data only</>}
+              : <><FlaskConical className="size-4 shrink-0 text-accent" aria-hidden /> {fixture?"Fixture mode · fictional data":"Preview · sample data only"}</>}
           </p>
         </div>
         {children}

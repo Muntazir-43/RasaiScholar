@@ -31,8 +31,20 @@ def account(db, owner, *, lock=False, require=True):
     return row
 
 
+def fence_deletion(db, owner: UUID):
+    # Lock in admission order. Release the global worker slot even if upstream
+    # Auth deletion fails and this account must remain fenced for a retry.
+    account(db, owner, lock=True, require=False)
+    db.execute("""UPDATE rs_private.job
+                  SET state='cancelled', stage='cancelled', finished_at=clock_timestamp(),
+                      lease_until=null, items='[]'
+                  WHERE owner_id=%s AND state IN ('running','queued')""", (owner,))
+    db.execute("""UPDATE rs_private.account SET deleting_at=now()
+                  WHERE owner_id=%s AND deleting_at IS NULL""", (owner,))
+
+
 def require_current_profile(db, owner: UUID, revision: UUID | None):
-    # Reuse in the same transaction as future run admission.
+    # Hold the account lock through job admission.
     current = account(db, owner, lock=True)["current_revision_id"]
     if not current or current != revision:
         fail(409, "CONFIRMED_PROFILE_REQUIRED")

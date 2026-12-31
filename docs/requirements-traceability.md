@@ -1,14 +1,30 @@
 # Requirements traceability
 
+## Phase 3 local evidence
+
+[Report and screenshots](phases/phase-3.md) · [graph and owner tests](../apps/api/tests/test_research.py) · [browser journeys](../apps/web/tests/e2e/research.spec.ts) · [manual checks](phase-3-readiness.md)
+
+| Requirement | Implemented and exercised locally | Open boundary |
+|---|---|---|
+| F03 · RUN-03 | CN, KR, JP preferences, exact current revision guard, 202 with status and immutable objective | Live discovery |
+| F04, F05, F06 · GRAPH-18, FIT-06 | Direct, related and targeted paths, deduplication, recent papers, ranked ten-result limit, separate opportunity signals, fixture details | Real source quality, identity, publications, contact and route evidence |
+| F11 · ACT-11 | Stored sequence, reload, stage, elapsed time, usage, error codes and history | Provider events |
+| F12 · REL-12, LIMIT-15 | Single lease, checkpoint recovery, timeouts, partial results, inherited retry limits, cancellation, throttling and daily item reservations | Live provider bounds, actual trial balance and exports |
+| F01–F03, F11 · SAFE-17 | Owner RLS, stale or unconfirmed revision rejection, pending deletion and cascading erasure | Hosted roles and deployment review |
+| F08–F10 | Fixture outreach contract, blocked items, disconnected OAuth and isolated W04 correlation test | Real consent, drafting, approval, coordination and mailbox verification |
+| UX-16 | Light and dark responsive checks, axe, keyboard selection and navigation | Real provider states |
+| BASE-00, SAFE-17 · Provider configuration | [Offline check](../apps/api/rasaischolar/provider_check.py), [redaction and negative tests](../apps/api/tests/test_provider_check.py), owner-reported Google registration and approved callback, n8n credential metadata | No client secret or token in public fields. Configuration alone cannot prove access |
+| LIVE-19, AUDIT-20 | [Readiness evidence](phase-3-readiness.md) and budget review. Live activity deliberately excluded from Phase 3 | Provider authentication, execution evidence, exports and evaluation denominators in later authorized phases |
+
 The owner’s local PRD v3.0 and master prompt govern implementation. P0 and P1 denote priority. Phase numbers denote delivery sequence. Phase 7 rechecks every P0 row. Phase 8 verifies reproducibility. See phase reports for evidence and limits of delivered subsets.
 
-[Phase 1.2 evidence](phases/phase-1-2.md) covers the approved landing and illustrative walkthrough. [Phase 2 evidence](phases/phase-2.md) covers real local Auth and profile operations. Research, selection and Gmail still use previews.
+[Phase 1.2 evidence](phases/phase-1-2.md) covers the approved landing and illustrative walkthrough. [Phase 2 evidence](phases/phase-2.md) covers real local Auth and profile operations. Phase 3 supersedes the research previews with persisted local fixtures. Gmail remains disabled.
 
 | Phase 2 check | Evidence and scope |
 |---|---|
 | AUTH-01 · F01 | [Browser accounts and renewal](../apps/web/tests/e2e/profile.spec.ts), [session and deletion tests](../apps/api/tests/test_profile.py). Age and privacy attestations, private routes, local Supabase signup, sign-in and sign-out, active-session verification and hard deletion. Linked Gmail revocation belongs to Phase 6. |
 | CV-02 · F02 | [Extraction and validation](../apps/api/rasaischolar/extraction.py) and the same two suites. Synthetic text PDF, all supported field groups, missing GPA, original scale, uncertainty, correction, replacement, manual fallback, explicit confirmation, persistence and immutable history. No inferred preferences. |
-| SAFE-17 · F01–F02 | [RLS tests](../apps/api/tests/test_rls.py), two controlled Auth subjects, deletion fence, rejected foreign revision reads and writes, upload limits, synthetic injection and no raw document storage. [Admission guard](../apps/api/rasaischolar/store.py) rejects absent or stale revisions. Wiring it into research requests is a Phase 3 acceptance check. |
+| SAFE-17 · F01–F02 | [RLS tests](../apps/api/tests/test_rls.py), two controlled Auth subjects, deletion fence, rejected foreign revision reads and writes, upload limits, synthetic injection and no raw document storage. [Admission guard](../apps/api/rasaischolar/store.py) rejects absent or stale revisions. The Phase 3 admission transaction now calls this guard. |
 | UX-16 · F01–F02 | [Browser matrix](../apps/web/tests/e2e/foundation.spec.ts), keyboard, axe, 375/768/1280/1440 px, safe screenshots linked from the report. |
 
 | ID / priority | Delivery phase | Screen / journey | Contract or tool | Module and records | Named acceptance check and required outcome |

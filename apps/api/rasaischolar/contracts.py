@@ -1,0 +1,249 @@
+"""Closed vocabularies keep private text out of research tools and receipts."""
+from datetime import datetime, date
+from typing import Literal, Annotated
+from uuid import UUID
+
+from pydantic import Field, field_validator, model_validator
+
+from .models import Contract
+
+Topic = Literal["NLP", "ML", "AI", "Computer vision", "Software engineering", "Systems", "Security", "Databases"]
+Country = Literal["CN", "KR", "JP"]
+Status = Literal["queued", "running", "completed", "partial", "failed", "cancelled"]
+Funding = Literal["unknown", "active grant", "funded opening"]
+Recruitment = Literal["unknown", "recruiting", "not accepting"]
+Contact = Literal["unverified", "fixture verified"]
+Eligibility = Literal["unknown", "incompatible"]
+TERMINAL = {"completed", "partial", "failed", "cancelled"}
+
+
+class Objective(Contract):
+    country: Country
+    degree: Literal["MS", "PhD"]
+    topics: list[Topic] = Field(min_length=1, max_length=8)
+    year: int = Field(strict=True, ge=2026, le=2040)
+    term: Literal["Spring", "Autumn"]
+    funding: Literal["required", "preferred", "open"]
+
+    @field_validator("topics")
+    @classmethod
+    def distinct(cls, topics):
+        if len(topics) != len(set(topics)):
+            raise ValueError("Repeated topic")
+        return topics
+
+
+class Research(Contract):
+    revision_id: UUID
+    objective: Objective
+
+
+class Outreach(Contract):
+    run_id: UUID
+    revision_id: UUID
+    match_ids: list[UUID] = Field(min_length=1, max_length=5)
+    approved: Literal[True]
+    connection_version: Literal["fixture-only"]
+
+    @field_validator("approved", mode="before")
+    @classmethod
+    def explicit(cls, value):
+        if value is not True:
+            raise ValueError("Approval required")
+        return value
+
+    @field_validator("match_ids")
+    @classmethod
+    def unique(cls, values):
+        if len(values) != len(set(values)):
+            raise ValueError("Duplicate match")
+        return sorted(values)
+
+
+class Budget(Contract):
+    tools: int = Field(default=0, ge=0, le=16)
+    searches: int = Field(default=0, ge=0, le=3)
+    refinements: int = Field(default=0, ge=0, le=2)
+    retries: int = Field(default=0, ge=0, le=2)
+    screened: int = Field(default=0, ge=0, le=20)
+    raw_hits: int = Field(default=0, ge=0)
+    model_calls: int = Field(default=0, ge=0, le=8)
+    input_tokens: int = Field(default=0, ge=0, le=32000)
+    output_tokens: int = Field(default=0, ge=0, le=6000)
+    external_requests: Literal[0] = 0
+
+
+class Paper(Contract):
+    work_id: str
+    title: str
+    published: date
+    access: Literal["metadata only"] = "metadata only"
+
+
+class Match(Contract):
+    id: UUID
+    professor_id: str
+    name: str
+    institution: str
+    topic: Topic
+    topic_grade: int = Field(ge=50, le=100)
+    experience_grade: int = Field(ge=0, le=100)
+    fit: int = Field(ge=0, le=100)
+    reason: str
+    funding: Funding
+    recruitment: Recruitment
+    eligibility: Eligibility
+    contact: Contact
+    checked_at: datetime
+    source: str
+    papers: list[Paper] = Field(max_length=3)
+    block_reason: str | None
+
+
+class Matches(Contract):
+    mode: Literal["fixture"] = "fixture"
+    total: int
+    filtered: int
+    items: list[Match] = Field(max_length=10)
+
+
+class Job(Contract):
+    id: UUID
+    kind: Literal["research", "outreach"]
+    revision_id: UUID
+    revision_number: int
+    objective: Objective
+    state: Status
+    stage: str
+    queued_at: datetime
+    started_at: datetime | None
+    finished_at: datetime | None
+    deadline: datetime
+    budget: Budget
+    count: int
+    error_code: str | None
+    retry_of: UUID | None
+    can_retry: bool
+    mode: Literal["fixture"] = "fixture"
+
+
+class History(Contract):
+    items: list[Job]
+    total: int
+    next_cursor: UUID | None
+
+
+class Item(Contract):
+    id: UUID
+    match_id: UUID
+    state: Literal["queued", "blocked", "cancelled", "failed"]
+    reason: str | None
+
+
+class OutreachStatus(Job):
+    items: list[Item]
+    run_id: UUID
+
+
+class Accepted(Contract):
+    run_id: UUID
+    state: Status
+    status_url: str
+    mode: Literal["fixture"] = "fixture"
+
+
+class AcceptedOutreach(Contract):
+    job_id: UUID
+    item_ids: list[UUID]
+    state: Status
+    status_url: str
+    mode: Literal["fixture"] = "fixture"
+
+
+class Event(Contract):
+    seq: int
+    stage: str
+    tool: str | None
+    purpose_code: str
+    outcome: str
+    counts: dict[str, int]
+    started_at: datetime
+    finished_at: datetime
+    elapsed_ms: int
+    error_code: str | None
+    attempts: int
+    budget: Budget
+
+
+class Events(Contract):
+    items: list[Event]
+    next_seq: int
+
+
+class Connection(Contract):
+    connected: Literal[False] = False
+    available: Literal[False] = False
+    reason: Literal["OAUTH_DISABLED"] = "OAUTH_DISABLED"
+
+
+class ConsentStart(Contract):
+    return_to: Literal["settings", "drafts"]
+
+
+class ConsentURL(Contract):
+    url: str
+
+
+class SearchInput(Contract):
+    country: Country
+    topics: list[Topic] = Field(min_length=1, max_length=8)
+    strategy: Literal["direct", "related"]
+    remaining: int = Field(ge=1, le=20)
+
+
+class Plan(Contract):
+    action: Literal["discover", "target", "refine", "rank"]
+
+
+class Batch(Contract):
+    ids: list[Annotated[str, Field(pattern=r"^F[0-9]{2}$")]] = Field(min_length=1, max_length=20)
+
+
+class Envelope(Contract):
+    """Future tool correlation only. This module cannot dispatch a webhook."""
+    version: Literal[1]
+    operation_id: UUID
+    request_id: UUID
+    attempt: int = Field(strict=True, ge=1, le=3)
+    issued_at: datetime
+    expires_at: datetime
+    tool: Literal["W01", "W02", "W03", "W04"]
+
+    @model_validator(mode="after")
+    def lifetime(self):
+        if not self.issued_at.tzinfo or not self.expires_at.tzinfo or not (
+                0 < (self.expires_at-self.issued_at).total_seconds() <= 90):
+            raise ValueError("Invalid validity window")
+        return self
+
+
+class Coordination(Envelope):
+    tool: Literal["W04"]
+    item: UUID
+    challenge: UUID
+    action: Literal["create_draft"]
+
+
+class Receipt(Contract):
+    request_id: UUID
+    operation_id: UUID
+    attempt: int
+    item: UUID
+    challenge: UUID
+    decision: Literal["allow", "deny"]
+
+    def corresponds(self, request: Coordination, now: datetime) -> bool:
+        # Correlation alone never authorizes a mailbox action.
+        return (request.issued_at <= now < request.expires_at and self.decision == "allow"
+                and all(getattr(self, key) == getattr(request, key)
+                        for key in ("request_id", "operation_id", "attempt", "item", "challenge")))

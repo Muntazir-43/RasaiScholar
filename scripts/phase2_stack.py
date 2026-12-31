@@ -87,6 +87,7 @@ def run(args):
         password = secrets.token_hex(24)
         auth_password = secrets.token_hex(24)
         app_password = secrets.token_hex(24)
+        worker_password = secrets.token_hex(24)
         signing = secrets.token_hex(48)
         pw = base / "bootstrap"
         pw.write_text(password, encoding="ascii")
@@ -132,6 +133,9 @@ def run(args):
                 with psycopg.connect(admin_url, password=password) as conn:
                     conn.execute(sql.SQL("alter role rs_api login password {}")
                                  .format(sql.Literal(app_password)))
+                    conn.execute(sql.SQL("alter role rs_worker login password {}")
+                                 .format(sql.Literal(worker_password)))
+                worker_url = f"postgresql://rs_worker:{worker_password}@{DB}"
                 api_env = dict(ENV, RASAISCHOLAR_AUTH_URL=AUTH,
                                RASAISCHOLAR_JWT_SECRET=signing,
                                RASAISCHOLAR_ADMIN_TOKEN=jwt.encode({
@@ -146,20 +150,39 @@ def run(args):
                     print("Private API ready", flush=True)
                     if args.mode in ("test", "pytest"):
                         subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=api,
-                                       env=dict(api_env, PGPASSWORD=password, RS_PHASE2_DISPOSABLE='1',
+                                       env=dict(api_env, PGPASSWORD=password, RS_WORKER_URL=worker_url, RS_PHASE2_DISPOSABLE='1',
                                                 RASAISCHOLAR_DISPOSABLE_TEST_DATABASE_URL=admin_url),
                                        check=True)
-                    if args.mode in ("dev", "test", "browser"):
-                        npm = shutil.which("npm.cmd")
-                        command = ["run", "dev"] if args.mode == "dev" else ["run", "test:e2e", "--", "--workers=2"]
-                        web_env = dict(ENV, RS_LOCAL_AUTH_TESTS="1", RASAISCHOLAR_SCREENSHOTS=str(cache / "phase2-qa")) if args.mode != "dev" else ENV
-                        subprocess.run([npm, *command], cwd=web, env=web_env, check=True)
-                    if args.mode == "serve":
-                        while not (base / "stop").exists():
-                            time.sleep(1)
+                    with contextlib.ExitStack() as services:
+                        if args.mode != "pytest":
+                            services.enter_context(worker_process(api, worker_url))
+                        frontend(args, cache, web, base)
         finally:
             subprocess.run([*ctl, "-m", "fast", "stop"], env=ENV, check=True)
 
+
+@contextlib.contextmanager
+def worker_process(api, url):
+    proc = subprocess.Popen([sys.executable, "-m", "rasaischolar.worker"], cwd=api,
+                            env=dict(ENV, RS_WORKER_URL=url))
+    try:
+        yield
+        if proc.poll() is not None:
+            raise RuntimeError("Research worker stopped unexpectedly")
+    finally:
+        proc.terminate()
+        proc.wait(timeout=10)
+
+
+def frontend(args, cache, web, base):
+    if args.mode in ("dev", "test", "browser"):
+        npm = shutil.which("npm.cmd")
+        command = ["run", "dev"] if args.mode == "dev" else ["run", "test:e2e", "--", "--workers=2"]
+        web_env = dict(ENV, RS_LOCAL_AUTH_TESTS="1", RASAISCHOLAR_SCREENSHOTS=str(cache / "phase3-qa")) if args.mode != "dev" else ENV
+        subprocess.run([npm, *command], cwd=web, env=web_env, check=True)
+    if args.mode == "serve":
+        while not (base / "stop").exists():
+            time.sleep(1)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

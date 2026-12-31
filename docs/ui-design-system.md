@@ -1,5 +1,9 @@
 # RasaiScholar design system
 
+## Phase 3 signed-in research
+
+Discover saves explicit preferences even before profile confirmation. It explains when the primary action is disabled. Topic buttons expose pressed state. Runs shows stored outcomes, purpose codes in readable text, elapsed time, usage and next actions. The client suspends polling in hidden tabs and backs off after errors. The shortlist keeps fit, evidence states and a link to the relevant run together. Details show score inputs, source and date, and why outreach is unavailable. All research screens label fictional content. The separate sample views are available via the sample query for design regression checks. See [rendered checks](phases/phase-3.md).
+
 ## Phase 2 account and profile patterns
 
 Registration separates age and privacy consent with two unchecked controls. Protected screens show Private workspace. Research previews keep their sample label. Profile groups collapse to one column on narrow screens, with revision history below the editor. Missing and uncertain values have text labels. Editing invalidates review. Confirmation stays disabled until explicitly checked. Failed uploads retain manual entry. Settings separates sign-out from destructive actions and requires password plus typed confirmation. [Review captures](phases/phase-2.md).
