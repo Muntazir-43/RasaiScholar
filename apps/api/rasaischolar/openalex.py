@@ -20,7 +20,7 @@ from .models import Contract
 from .research import recent
 
 SEEDS = json.loads(Path(__file__).with_name("institutions.json").read_text(encoding="utf-8-sig"))
-STOP = datetime(2027, 1, 10, 11, tzinfo=timezone.utc)
+STOP = datetime(2027, 1, 9, 11, tzinfo=timezone.utc)
 MAX_BYTES = 256 * 1024
 
 
@@ -193,8 +193,10 @@ def reserve(db_path, count, now):
                 ).fetchone()[0]
                 if last[1] is None or last[1] < (pending + count) * 10 or last[2] > last[3] * 10:
                     return False
-            # Keep 300 global reserve, 520 for later phases and four prior pinned checks.
-            if total >= 176 or n + count > 900 or now.timestamp() < after:
+            # Keep the daily ledger across phases. Leave ten of 170 for MCP checks.
+            db.execute("create table if not exists phase5 (reservation integer primary key)")
+            attempted=db.execute("select count(*) from phase5").fetchone()[0]
+            if attempted >= 160 or n + count > 900 or now.timestamp() < after:
                 return False
             if count and previous > now.timestamp() + 1:
                 return False
@@ -203,6 +205,7 @@ def reserve(db_path, count, now):
             entry = db.execute(
                 "insert into usage values(?,?,?,null,null,0)", (day, time.time(), count)
             )
+            db.execute('insert into phase5 values(?)',(entry.lastrowid,))
         return entry.lastrowid
     finally:
         db.close()

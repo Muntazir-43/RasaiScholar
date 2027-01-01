@@ -1,6 +1,15 @@
-# Restoring Phase 4 public lookups
+# Restoring public discovery and verification
 
 [RS-W01](RS-W01.json) and [RS-W02](RS-W02.json) are inactive copies of the two published designs. They contain no assignments to a Cloud account, credentials, production paths or pinned payloads. See the [evidence](../../docs/phases/phase-4.md) for version IDs. A JSON import alone cannot recover secrets.
+
+## Phase 5 official verification
+
+[RS-W03](RS-W03.json) is an inactive recovery export. It uses Webhook 2.3, Code 2, If 2.4 and Respond to Webhook 1.5. No HTTP node or OpenAlex credential belongs in W03. The backend reads only fixed reviewed profiles under the approved [security controls](../../docs/security-and-privacy.md). It sends the registry ID, public tuple and allowlisted fragments only. Validate this export and the two earlier workflows with `node --test workflows/n8n/exports.test.cjs workflows/n8n/verification.test.cjs`.
+
+1. Reuse the exact published instance for authorized checks. Maintain a third independent Header Auth binding named RasaiScholar W03 with header name `X-Rasai-Key`. Store the same new 64-hex value only in the root ignored `.env` as `RS_W03_KEY`. Do not reuse a W01/W02 value. Keep the existing origin and two-path mapping intact.
+2. In the ignored file `private/rs-w03.json` store `{"W03":"<private 32 lowercase hexadecimal characters>"}` with the final segment of the authorized production webhook. Confirm all local settings and the ledger are ignored. Never echo these values in support messages.
+3. For an explicitly approved isolated restore, import inactive. Replace the placeholder path with a fresh value and rebind the dedicated credential. Preserve the 12 s workflow timeout, no retained payloads and no pins. Validate the exact registry against [official.json](../../apps/api/rasaischolar/official.json). Use signed-in synthetic samples for positive, conflict and unavailable branches. Publish only when separately approved. Do not change W01 or W02 while restoring W03.
+4. If the source policy, DOM, work, authority or role changes, leave the source unverified until reviewed. Refresh source permissions within seven days and version the registry in both components together. If a credential is exposed or response validation fails, stop live admission, have an authorized operator disable W03 and rotate the binding before revalidation. See the [operating record](../../docs/n8n-runbook.md) for cutoffs.
 
 ## Setup for the existing instance
 

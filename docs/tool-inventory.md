@@ -1,5 +1,11 @@
 # Tool inventory
 
+## Phase 5 · 31 December 2026
+
+- Read the full twelve-page PRD via PyMuPDF, master prompt, README, approved report and architecture, contracts, design, security, planning and evaluation records. No applicable AGENTS.md found. Applied PDF, langgraph-engineer, python-backend-engineer, fastapi-engineer, supabase, supabase-postgres-best-practices, database-engineer, production-security, frontend-engineer, ui-ux-designer and software-testing skills. Git CLI confirmed the approved SHA locally and on GitHub.
+- Context7 resolve_library_id and query_docs covered Python LangGraph durable replay. Used official [LangGraph](https://docs.langchain.com/oss/python/langgraph/fault-tolerance), [HTTP Request](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/), [SSRF controls](https://docs.n8n.io/hosting/securing/ssrf-protection/), [OpenAlex authentication](https://help.openalex.org/api/authentication/) and [pricing](https://help.openalex.org/access/example-costs/) references. Used the installed Playwright CLI with Chrome and axe, Next production build, Supabase CLI, local Auth and PostgreSQL, pytest and Node tests.
+- Rediscovered 77 n8n MCP operations. Used get_instance_context, get_user_preferences, search_projects, search_workflows, list_credentials, get_workflow_sdk_reference, get_workflow_best_practices, search_nodes, get_node_types, validate_node_config, validate_workflow, create_workflow_from_code, get_workflow_details, prepare_workflow_pin_data, test_workflow, get_workflow_execution and publish_workflow. No billing view, credential creation or inspectable Cloud egress settings. Owner configured W03 separately. The two Phase 4 workflows remained unchanged. Readback provided the sanitized export. Production uses HTTPS independently of MCP. On 1 January, search_workflow_executions reported zero retained entries for all three. [Live outcomes and operator counters](phases/phase-5.md).
+
 ## Phase 4 · 31 December 2026
 
 - Reviewed the complete 12-page PDF with PyMuPDF, master prompt, approved report, architecture, security, design and plans. No applicable AGENTS.md. Used PDF, langgraph-engineer, python-backend-engineer, fastapi-engineer, supabase, supabase-postgres-best-practices, database-engineer, production-security, frontend-engineer, ui-ux-designer and software-testing guidance.

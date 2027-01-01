@@ -1,8 +1,20 @@
 # n8n and external tool runbook
 
+## Phase 5 reconciliation · 1 January 2027
+
+The final regression used W01 three times, W02 nine times and W03 three times. The full phase consumed 21 local production reservations and three pinned attempts out of 170. No retained execution records available through MCP. The owner confirmed 0 used of 1,000 before the final runs, 11 days left. After the final regression the owner confirmed 15 of 1,000 executions used, 985 remaining, 11 days left and 91% OpenAlex remaining. The n8n delta agrees with 15 dispatches. OpenAlex used 460 credits in this phase and the last response showed 9,060 remaining. Additional spend $0. [Validation, sample and limitations](phases/phase-5.md).
+
+## Phase 5 operating record · 31 December 2026
+
+**The deadline for exporting and stopping local live calls is now 9 January 2027 at 16:00 PKT (11:00 UTC)**. The owner reconfirmed expiry on 11 January 16:00 PKT, 982 executions and 95% OpenAlex balance. Keep at least 300 in reserve. Of the 170 Phase 5 allocation, cap worker reservations at 160 and hold ten for manual testing. Each request reserves before dispatch in the existing ignored SQLite ledger, with a separate phase counter. Preserve it across restarts. Reconcile external calls and any concurrent use with the dashboard.
+
+[RasaiScholar RS-W03 — Official Source Verification](../workflows/n8n/RS-W03.json) · ID `QuivQ15XT080PyuA` · published version `5fb34f3e-7789-43ba-919e-aa92dd1e22cd`. Six validated nodes, all prior Cloud credentials unchanged. Only W03 was created. Workflow execution timeout 12 seconds. No progress, manual or completion payload retention. Pinned tests 26–28 reported success. The first execution was already unavailable on retrieval. Wrong-key probe returned 403. Authenticated missing and mismatched fragments returned unavailable and conflict respectively. No raw credential, production path or private applicant data in the export. See [usage and observed results](phases/phase-5.md).
+
+The owner approved the local fetch variation below. Two sources maximum per W03 batch, six verification batches, two official requests reserved per source, 28 official reads and 16 aggregate webhook attempts per job at most. Review source permissions before each new mapping, revalidate robots policy on reads and stop at access restrictions. The initial approval window for source records is seven days. Renew it only after review of both identity and source policy. [Recovery](../workflows/n8n/README.md).
+
 ## Phase 4 operating record · 31 December 2026
 
-Only the following two workflows are published. [Rebinding, restore and rollback](../workflows/n8n/README.md) · [end-to-end evidence](phases/phase-4.md).
+Historical baseline. Phase 5 supersedes the earlier cutoff, allocation and W03 plan. At Phase 4 completion only these two workflows were published. [Rebinding, restore and rollback](../workflows/n8n/README.md) · [end-to-end evidence](phases/phase-4.md).
 
 | Workflow | ID | Published version |
 |---|---|---|
@@ -14,7 +26,7 @@ Only the following two workflows are published. [Rebinding, restore and rollback
 - [OpenAlex access](https://help.openalex.org/api/authentication/) and [cost examples](https://help.openalex.org/access/example-costs/) checked. Free plan, 10,000 credits, owner reset 07:36 UTC. The ordinary filter cost is one credit. Each works keyword search including filters cost ten. No reranking, full text, paging, scraping or cloud inference. Three initial public unkeyed institution lookup pages were separate from the keyed meter. The keyed ledger reserved 50 requests and observed 48 via valid responses, 480 credits. Last remaining header was 9,520. Trial and provider charges were $0.
 - Runtime defaults supersede the proposals below for W01/W02. The worker stops at 176 production reservations plus four manual checks or 900 reserved searches per reset day. It checks the last reported balance and cost, including pending reservations. Never reset the ignored ledger or bypass it with direct calls. Use one operator and one worker. A Cloud editor or a different installation cannot share this local ceiling. Reconcile unrelated usage manually.
 - Each workflow uses its own [Webhook](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/) with [Header Auth](https://docs.n8n.io/integrations/builtin/credentials/webhook/). The OpenAlex Bearer credential is shared by the two fixed HTTP nodes only. W01 resolves five controlled institutions per country internally and requests one page of 15 works. W02 requests five works per exact pair, serially, 1,150 ms between items. Provider timeout 6.5 s, workflow timeout 48 s, worker HTTP timeout 46 s. No nested retries. Worker allows at most two transient retries across the job, respecting short Retry-After values or exponential backoff with jitter. Long cooldowns stop rather than looping. The local 70 s admission margin includes persistence.
-- Runtime uses production HTTPS. MCP is for development only. W03 and W04 below remain design proposals.  [Discovery record](tool-inventory.md) · [runtime contract](integration-contracts.md) · [schedule](development-plan.md)
+- Runtime uses production HTTPS. MCP is for development only. W03 has since shipped with the approved local fetch variation. W04 remains a proposal.  [Discovery record](tool-inventory.md) · [runtime contract](integration-contracts.md) · [schedule](development-plan.md)
 
 ## Workflow boundaries
 

@@ -12,7 +12,7 @@ Country = Literal["CN", "KR", "JP"]
 Status = Literal["queued", "running", "completed", "partial", "failed", "cancelled"]
 Funding = Literal["unknown", "active grant", "funded opening"]
 Recruitment = Literal["unknown", "recruiting", "not accepting"]
-Contact = Literal["unverified", "fixture verified"]
+Contact = Literal["unverified", "fixture verified", "verified"]
 Eligibility = Literal["unknown", "incompatible"]
 TERMINAL = {"completed", "partial", "failed", "cancelled"}
 
@@ -78,6 +78,8 @@ class Budget(Contract):
     provider: Mode = "fixture"
     dispatches: int = Field(default=0, ge=0, le=16)
     batches: int = Field(default=0, ge=0, le=4)
+    verifications: int = Field(default=0, ge=0, le=6)
+    official_requests: int = Field(default=0, ge=0, le=28)
     credits: int = Field(default=0, ge=0)
     cache_hits: int = Field(default=0, ge=0)
 
@@ -96,7 +98,52 @@ class Paper(Contract):
     doi: str | None = None
 
 
+class Evidence(Contract):
+    publisher: str
+    url: str
+    checked_at: datetime
+    snippet: str
+    basis: str
+    role: str
+    email: str | None
+    expires: date | None = None
+
+
+class Scholarship(Contract):
+    country: Country
+    name: str
+    publisher: str
+    url: str
+    funding: str
+    eligibility: str
+    method: str
+    letter: str
+    intake: str
+    deadline: str | None
+    closes: date | None
+    institution_id: str | None
+    degrees: list[str]
+    checked: date
+    status: Literal["review cycle","expired","stale"] = "review cycle"
+
+
+class Selection(Contract):
+    revision_id: UUID
+    match_ids: list[UUID] = Field(max_length=5)
+
+    @field_validator("match_ids")
+    @classmethod
+    def distinct(cls, values):
+        if len(set(values)) != len(values):
+            raise ValueError("Duplicate match")
+        return values
+
+
 class Match(Contract):
+    identity: Literal["author","professor","conflict","stale","unavailable"] = "author"
+    evidence: Evidence | None = None
+    supporting_work: str | None = None
+    selected: bool = False
     institution_id: str | None = None
     source_work: str | None = None
     id: UUID
@@ -104,7 +151,7 @@ class Match(Contract):
     name: str
     institution: str
     topic: Topic
-    topic_grade: int = Field(ge=50, le=100)
+    topic_grade: int = Field(ge=0, le=100)
     experience_grade: int = Field(ge=0, le=100)
     fit: int = Field(ge=0, le=100)
     reason: str
@@ -119,6 +166,7 @@ class Match(Contract):
 
 
 class Matches(Contract):
+    routes: list[Scholarship] = Field(default_factory=list)
     mode: Mode = "fixture"
     total: int
     filtered: int

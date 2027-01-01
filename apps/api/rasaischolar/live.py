@@ -1,6 +1,5 @@
 """Checkpointed public read graph. Nodes consume validated receipts, never do remote I/O."""
 
-from datetime import datetime
 from typing import TypedDict
 from uuid import uuid4, uuid5
 from random import random
@@ -9,9 +8,10 @@ from langchain_core.runnables import RunnableLambda
 from langgraph.graph import END, START, StateGraph
 from psycopg.types.json import Jsonb
 
-from .contracts import Budget, Match, Paper
-from .openalex import SEEDS, Query, envelope, Receipt
-from .research import grade, RELATED
+from .contracts import Budget
+from .openalex import Query, envelope, Receipt
+from .research import RELATED
+from . import ranking, store, verification
 
 
 class State(TypedDict):
@@ -23,12 +23,18 @@ class State(TypedDict):
     offset: int
     gap: str | None
     reason: str
+    verdicts: dict[str, dict]
+    verified_offset: int
+    conflicts: list[str]
     attempt: int
 
 
 def initial(job):
     return State(
         action="plan",
+        conflicts=[],
+        verdicts={},
+        verified_offset=0,
         topic=job["objective"]["topics"][0],
         tried=[],
         leads=[],
@@ -42,6 +48,9 @@ def initial(job):
 
 def query_for(s, obj):
     params = dict(topic=s["topic"], country=obj["country"])
+    if s["action"] == "verify":
+        i = s["verified_offset"]
+        return verification.Batch(sources=verification.sources(s)[i : i + 2])
     if s["action"] == "discover":
         return Query(**params, remaining=20 - len(s["leads"]))
     pending = s["leads"][s["offset"] :]
@@ -58,43 +67,6 @@ def next_topic(obj, tried):
     topics = obj["topics"]
     choices = topics + [RELATED[t] for t in topics if t in RELATED]
     return next((t for t in choices if t not in tried), None)
-
-
-def project(job, s):
-    country = job["objective"]["country"]
-    rows = []
-    for lead in s["leads"]:
-        author = lead["author"]
-        papers = [Paper(**p) for p in s["papers"].get(author, [])]
-        direct = lead["topic"] in job["objective"]["topics"]
-        # No official role, opportunity or documented experience is inferred from a works query.
-        score = 75 if direct else 50
-        rows.append(
-            Match(
-                id=uuid5(job["id"], author),
-                professor_id=author,
-                name=lead["name"],
-                institution=SEEDS[country][lead["institution"]][0],
-                institution_id=lead["institution"],
-                source_work=lead["paper"]["work_id"],
-                topic=lead["topic"],
-                topic_grade=score,
-                experience_grade=0,
-                fit=grade(score, 0),
-                reason=("Direct" if direct else "Related")
-                + " topic search · affiliation on a published work",
-                funding="unknown",
-                recruitment="unknown",
-                eligibility="unknown",
-                contact="unverified",
-                checked_at=datetime.fromisoformat(lead["checked_at"]),
-                source="OpenAlex",
-                papers=papers,
-                block_reason="Role and contact unverified",
-            )
-        )
-    rows.sort(key=lambda r: (not r.papers, -r.topic_grade, -len(r.papers), r.professor_id))
-    return [r.model_dump(mode="json") for r in rows[:10]]
 
 
 def graph_for(job, saver, context):
@@ -135,7 +107,17 @@ def graph_for(job, saver, context):
         if s["action"] == "discover":
             leads = list(s["leads"])
             seen = {x["author"] for x in leads}
+            conflicts = list(s.get("conflicts", []))
             for item in r["items"]:
+                if any(
+                    x["author"] == item["author"]
+                    and (
+                        x["institution"] != item["institution"]
+                        or ranking.alias(x["name"]) != ranking.alias(item["name"])
+                    )
+                    for x in leads
+                ):
+                    conflicts.append(item["author"])
                 if item["author"] not in seen and len(leads) < 20:
                     seen.add(item["author"])
                     leads.append({**item, "topic": s["topic"], "checked_at": r["checked_at"]})
@@ -145,14 +127,19 @@ def graph_for(job, saver, context):
                 base,
                 action="assess",
                 leads=leads,
+                conflicts=conflicts,
                 tried=s["tried"] + [s["topic"]],
                 reason="affiliation_on_work",
             )
         papers = dict(s["papers"])
+        conflicts = list(s.get("conflicts", []))
         for row in r["items"]:
             author = row["author"]
             lead = next(x for x in s["leads"] if x["author"] == author)
-            if lead["name"].casefold() != row["name"].casefold():
+            if not ranking.alias(lead["name"]) or ranking.alias(lead["name"]) != ranking.alias(
+                row["name"]
+            ):
+                conflicts.append(author)
                 base["gap"] = "IDENTITY_CONFLICT"
                 continue
             papers.setdefault(author, []).append(row["paper"])
@@ -160,16 +147,41 @@ def graph_for(job, saver, context):
         return dict(
             base,
             papers=papers,
+            conflicts=conflicts,
             offset=offset,
-            action="papers" if offset < len(s["leads"]) else "rank",
+            action=(
+                "papers"
+                if offset < len(s["leads"])
+                else ("verify" if verification.sources({**s, "conflicts": conflicts}) else "rank")
+            ),
             reason="author_and_institution_checked",
+        )
+
+    def verify(s):
+        r = context["receipt"]
+        error = r.get("error")
+        if error == "TIMEOUT" and s["attempt"] < 3 and budget["retries"] < 2:
+            budget["retries"] += 1
+            return {"action": "verify", "attempt": s["attempt"] + 1, "reason": "backoff"}
+        index = s["verified_offset"] + len(query_for(s, obj).sources)
+        results = r.get("verdicts", {})
+        gap = error or s["gap"]
+        if any(v["identity"] != "professor" for v in results.values()):
+            gap = gap or "EVIDENCE_GAP"
+        return dict(
+            action="verify" if not error and index < len(verification.sources(s)) else "rank",
+            verdicts={**s["verdicts"], **results},
+            verified_offset=index,
+            attempt=1,
+            reason="official_evidence_checked" if not error else "source_stopped",
+            gap=gap,
         )
 
     def rank(s):
         gap = s["gap"]
         if not gap and any(not s["papers"].get(x["author"]) for x in s["leads"]):
             gap = "EVIDENCE_GAP"
-        return {"action": "end", "reason": "provisional_leads", "gap": gap}
+        return {"action": "end", "reason": "evidence_weighted_fit", "gap": gap}
 
     graph = StateGraph(State)
     graph.add_edge(START, "plan")
@@ -178,6 +190,7 @@ def graph_for(job, saver, context):
         ("discover", read),
         ("assess", assess),
         ("papers", read),
+        ("verify", verify),
         ("rank", rank),
     ):
         graph.add_node(key, RunnableLambda(fn))
@@ -187,8 +200,12 @@ def graph_for(job, saver, context):
 
 def prepare(db, job, s, now):
     q = query_for(s, job["objective"])
-    key = Jsonb({"registry": "oa-1", **q.payload()})
-    op = uuid5(job["id"], q.tool + ":" + str(s["offset"]) + ":" + s["topic"])
+    checking = q.tool == "W03"
+    key = Jsonb({"registry": "faculty-1" if checking else "oa-1", **q.payload()})
+    op = uuid5(
+        job["id"],
+        q.tool + ":" + str(s["verified_offset"] if checking else s["offset"]) + ":" + s["topic"],
+    )
     previous = db.execute(
         """select receipt,reserved_at from rs_private.public_read
         where job_id=%s and operation_id=%s and attempt=%s""",
@@ -210,22 +227,34 @@ def prepare(db, job, s, now):
     ).fetchone()
     b["tools"] += 1
     if s["attempt"] == 1:
-        group, limit = ("searches", 3) if q.tool == "W01" else ("batches", 4)
+        group, limit = (
+            ("verifications", 6)
+            if checking
+            else (("searches", 3) if q.tool == "W01" else ("batches", 4))
+        )
         if b[group] >= limit:
             return {"error": "BUDGET_STOP"}, now
         b[group] += 1
     if cached:
         b["cache_hits"] += 1
+        if checking:
+            return {**cached["receipt"], "cached": True}, now
         return {
             **Receipt.model_validate(cached["receipt"]).model_dump(mode="json"),
             "cached": True,
         }, now
-    n = len(q.pairs or [1])
-    if b["external_requests"] + n > 32 or b["dispatches"] >= 16:
+    n = 2 * len(q.sources) if checking else len(q.pairs or [1])
+    counter = "official_requests" if checking else "external_requests"
+    if b[counter] + n > (28 if checking else 32) or b["dispatches"] >= 16:
         return {"error": "BUDGET_STOP"}, now
-    b["external_requests"] += n
+    b[counter] += n
     b["dispatches"] += 1
-    req = envelope(q, uuid5(job["id"], "public"), op, uuid4(), s["attempt"])
+    ref = uuid5(job["id"], "public")
+    req = (
+        verification.envelope(ref, op, s["attempt"])
+        if checking
+        else envelope(q, ref, op, uuid4(), s["attempt"])
+    )
     db.execute(
         """insert into rs_private.public_read(owner_id,job_id,operation_id,attempt,
         request_id,tool,query_key) values (%s,%s,%s,%s,%s,%s,%s)""",
@@ -235,6 +264,7 @@ def prepare(db, job, s, now):
 
 
 def advance_local(db, job, now, saver, commit):
+    job["budget"] = Budget.model_validate(job["budget"]).model_dump()
     ctx = {}
     graph = graph_for(job, saver, ctx)
     config = {"configurable": {"thread_id": str(job["id"])}, "recursion_limit": 48}
@@ -243,8 +273,8 @@ def advance_local(db, job, now, saver, commit):
     stage = s["action"]
     tool = None
     started = now
-    if stage in ("discover", "papers"):
-        tool = "W01" if stage == "discover" else "W02"
+    if stage in ("discover", "papers", "verify"):
+        tool = {"discover": "W01", "papers": "W02", "verify": "W03"}[stage]
         result, started = prepare(db, job, s, now)
         if isinstance(result, tuple):
             commit(db, job, stage, "running", "request_reserved", now, tool=tool)
@@ -256,7 +286,8 @@ def advance_local(db, job, now, saver, commit):
     state = graph.get_state(config).values
     job["budget"] = Budget.model_validate(job["budget"]).model_dump()
     if state["action"] == "end":
-        job["results"] = project(job, state)
+        facts = store.revision(db, job["owner_id"], job["revision_id"])["facts"]
+        job["results"] = ranking.project(job, state, facts, now)
         outcome = ("partial" if job["results"] else "failed") if state["gap"] else "completed"
         return commit(db, job, stage, outcome, state["reason"], started, error=state["gap"])
     result = ctx.get("receipt", {})

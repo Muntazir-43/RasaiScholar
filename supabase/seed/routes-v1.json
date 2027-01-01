@@ -1,0 +1,116 @@
+[
+  {
+    "country": "CN",
+    "name": "CSC · Pakistan nomination",
+    "publisher": "HEC Pakistan",
+    "url": "https://www.hec.gov.pk/english/scholarshipsgrants/lao/CGSP/Pages/Required-Documents.aspx",
+    "funding": "Government scholarship",
+    "eligibility": "Check Pakistan nomination and graduate degree criteria.",
+    "method": "Submit both HEC and CSC applications.",
+    "letter": "Two references. Pre-admission letter preferred for graduate applicants.",
+    "intake": "2027 call",
+    "deadline": "5 Jan 2027 at 4 pm · Pakistan time, HEC portal",
+    "closes": "2027-01-05",
+    "institution_id": null,
+    "degrees": [
+      "MS",
+      "PhD"
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "country": "CN",
+    "name": "CSC · University programme",
+    "publisher": "Zhejiang University",
+    "url": "https://iczu.zju.edu.cn/admissionsen/2026/1110/c95575a3225412/page.psp",
+    "funding": "Tuition waiver and scholarship support",
+    "eligibility": "International graduate admission criteria. Under 35 for master’s and under 40 for doctoral study.",
+    "method": "Apply to Zhejiang University and CSC under Type B.",
+    "letter": "Check the programme’s supervisor acceptance form rules.",
+    "intake": "2027 call",
+    "deadline": "31 Dec 2026 · Beijing time",
+    "closes": "2026-12-31",
+    "institution_id": "I76130692",
+    "degrees": [
+      "MS",
+      "PhD"
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "country": "KR",
+    "name": "Global Korea Scholarship",
+    "publisher": "KAIST",
+    "url": "https://admission.kaist.ac.kr/intl-graduate/FinancialSupport/Scholarship/GKS",
+    "funding": "Tuition, allowance and travel",
+    "eligibility": "International graduate applicants. Check track and country rules.",
+    "method": "Apply through the Korean embassy or an eligible university track.",
+    "letter": "Supervisor letter requirement unknown. Check the annual call.",
+    "intake": "February application period · confirm current cycle",
+    "deadline": null,
+    "closes": null,
+    "institution_id": null,
+    "degrees": [
+      "MS",
+      "PhD"
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "country": "KR",
+    "name": "KAIST Scholarship",
+    "publisher": "KAIST",
+    "url": "https://admission.kaist.ac.kr/intl-graduate/FinancialSupport/Scholarship/KAISTScholarship/",
+    "funding": "Tuition and variable stipend",
+    "eligibility": "International KAIST graduate applicants.",
+    "method": "Choose KAIST scholarship as the financial resource during admission.",
+    "letter": "Supervisor letter requirement unknown. Check department instructions.",
+    "intake": "Admission cycle",
+    "deadline": null,
+    "closes": null,
+    "institution_id": "I157485424",
+    "degrees": [
+      "MS",
+      "PhD"
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "country": "JP",
+    "name": "MEXT · Embassy recommendation",
+    "publisher": "Embassy of Japan in Pakistan",
+    "url": "https://www.pk.emb-japan.go.jp/itpr_en/MEXT_Research_Scholarship.html",
+    "funding": "Government research scholarship",
+    "eligibility": "Applicants for graduate research in a related field. Check degree and age rules.",
+    "method": "Follow the Pakistan embassy research student screening process.",
+    "letter": "Academic recommendation required. A reference is distinct from supervisor acceptance.",
+    "intake": "2027 research call",
+    "deadline": "26 May 2026 · closed. Next deadline unknown",
+    "closes": "2026-05-26",
+    "institution_id": null,
+    "degrees": [
+      "MS",
+      "PhD"
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "country": "JP",
+    "name": "MEXT · University recommendation",
+    "publisher": "Study in Japan · JASSO",
+    "url": "https://www.studyinjapan.go.jp/en/planning/scholarships/mext-scholarships/",
+    "funding": "Government stipend and tuition exemption",
+    "eligibility": "Graduate research candidates at universities with a nomination quota. Check age and programme rules.",
+    "method": "Contact an eligible university for its internal screening procedure.",
+    "letter": "University nomination required. Confirm supervisor letter rules locally.",
+    "intake": "University cycle",
+    "deadline": null,
+    "closes": null,
+    "institution_id": null,
+    "degrees": [
+      "MS",
+      "PhD"
+    ],
+    "checked": "2026-12-31"
+  }
+]

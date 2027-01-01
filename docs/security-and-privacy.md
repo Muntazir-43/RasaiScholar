@@ -1,5 +1,11 @@
 # Security and privacy plan
 
+## Phase 5 · Approved local retrieval
+
+The [official source reader](../apps/api/rasaischolar/official.py) accepts a reviewed key only. It restricts HTTPS, port, host suffix and canonical path, rejects non-public DNS answers, pins the socket address, checks the peer before and after TLS and verifies the certificate against the hostname. No redirects, proxy settings, login, browser automation, cookies, external scripts, archives or compressed responses. Limits are 64 KiB for robots policy, 1 MiB for profile HTML and eight seconds per read. Deny access on ambiguous policy, crawl restrictions, rate restrictions or unavailable pages. Require a fresh source review within seven days and a single exact approved identity marker. A 404 policy permits the fixed page unless the manual policy review forbids it.
+
+By explicit owner approval only the separate W03 key, stored in the ignored root environment and n8n Header Auth, authenticates the bounded public fragments. The worker never sends the original document, applicant record or a generated address. Phones, biographies and unrelated addresses are excluded. Only a literal institutional address next to the reviewed individual may pass. Obfuscated or encrypted contacts are withheld. The workflow has no HTTP node, no saved payloads, no pins and no ability to authorize email. See [source review](phases/phase-5.md).
+
 ## Phase 4 live boundaries
 
 Only country, controlled topic, count or public OpenAlex pairs, protocol fields and opaque correlations leave the worker. No identity of the applicant, owner key, CV, revision, profile facts, OAuth material or prompt is serialized. n8n holds the OpenAlex Bearer credential. Separate Header Auth keys and deployment paths stay out of the repository, logs, public DTOs, exports and client. A fixed TLS origin, no redirects, no ambient proxy credentials and strict response validation bound the worker. No model is invoked. The n8n workflows discard execution payloads and pins. Browser links are explicit public-source links. No browser-side provider call is needed.

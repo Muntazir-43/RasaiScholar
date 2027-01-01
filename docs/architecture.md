@@ -1,5 +1,13 @@
 # RasaiScholar system architecture
 
+## Phase 5 · Official evidence and local fit
+
+The owner approved the bounded local fetch variation in the [runbook](n8n-runbook.md). The published W01 and W02 are unchanged. After the publication stage LangGraph checks for an exact reviewed author, institution, source work and normalized alias. Unsupported authors stay publication leads. For a qualifying batch the worker persists a W03 reservation and releases the database transaction. It checks the fixed source policy, fetches the individual profile and sends only the approved public fragments with opaque correlations to the authenticated W03 webhook. W03 independently checks the registry, role and institutional address. The worker validates the reply against what was actually submitted. No generic fetch endpoint exists.
+
+[Scoring](../apps/api/rasaischolar/ranking.py) is deterministic and runs inside the final local stage using the pinned revision. Each candidate takes its best evidenced title match. Grade topic alignment at 50 for a controlled title phrase and 75 only when the student's interests share that phrase and an additional distinctive term. Grade background at 25 for a documented academic field, 50 for a skill or experience and 75 for a project, thesis or publication with the same phrase. Absent evidence earns zero. Scores use the existing 65/35 half-up rule. This conservative title-only rubric does not award 100 on either axis. Sort by fit, topic, verified status and stable author ID. Show unrated leads separately by label when no title supports a score. Never use publication count or opportunities to determine fit.
+
+The [registry](../apps/api/rasaischolar/official.json) and [scholarship catalogue](../supabase/seed/routes-v1.json) are versioned public data. Opportunities require explicit, dated, scoped evidence. None of the four initial faculty records substantiated a current opening. Grants, calls for students, international eligibility and an individual scholarship route each have separate meaning. The signed-in selection endpoint saves only eligible match IDs. No live outreach job is admitted yet.
+
 ## Phase 4 public research path
 
 Discover → authenticated Next proxy → FastAPI → PostgreSQL job → leased LangGraph worker → authenticated production W01/W02 → OpenAlex works → validated receipt → checkpoint, activity and results → owner-scoped polls and detail. The worker alone talks to Cloud. The API and worker require explicit enablement. The fixture graph remains the default and never falls through to a provider.

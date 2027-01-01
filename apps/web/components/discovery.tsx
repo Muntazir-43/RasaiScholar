@@ -111,7 +111,7 @@ export function Discovery() {
       <BookOpen className="text-accent" aria-hidden/>
       <h2 className="text-lg font-semibold">{live?"OpenAlex · Live search":"Local fixture run"}</h2>
       {live?<><p className="text-muted">Search recent publications at five universities in the selected country. Each author must list a matching affiliation on the work.</p>
-        <p className="text-muted">A publication does not confirm a faculty position, contact or opening. Outreach is unavailable.</p></>:<>
+        <p className="text-muted">Only official evidence can verify a professor or email. Research activity and grants do not establish vacancies.</p></>:<>
       <p className="text-muted">The worker ranks fictional faculty and papers. No external search, AI service or email is used.</p>
       <p className="text-muted">Research fit weighs topic alignment at 65% and documented experience at 35%. Funding remains separate.</p></>}
       <div className="border-t border-line pt-4">

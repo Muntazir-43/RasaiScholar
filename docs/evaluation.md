@@ -1,5 +1,9 @@
 # Acceptance and evaluation protocol
 
+## Phase 5 two-topic audit
+
+[Final live evidence](phases/phase-5.md#live-quality-and-coverage) covers one synthetic confirmed profile. Three completed jobs, no partials or failures. Of 40 screened, 30 were displayed. All 30 scores matched the formula and linked to returned titles. Four faculty claims and two professional contacts were supported by the four reviewed pages. No positive funding or recruiting claim. No accuracy ratio for funding is computable with zero positives. ML results tied at 50 even across subfields. The two NLP titles with specific clinical overlap scored 75 and the other eight scored 59. These checks establish traceability. The larger blinded relevance and identity audit remains for Phase 7.
+
 ## Phase 4 retrieval sample
 
 [Three controlled live journeys](phases/phase-4.md) cover one ML query per country. All three completed. They screened 42 leads and displayed 30 author records with 88 paper entries. The denominator is displayed author-paper associations. No unique global paper count, faculty precision, recruitment status, country-wide recall or representative latency percentile follows from this small sample. Separate isolated contract failures and simulated lease loss from live provider responses.

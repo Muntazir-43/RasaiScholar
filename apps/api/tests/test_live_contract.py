@@ -101,7 +101,7 @@ def test_limits_and_strict_queries(tmp_path):
     path = tmp_path / "test.db"
     assert not oa.reserve(path, 1, oa.STOP)
     assert not oa.reserve(path, 6, NOW)
-    for _ in range(176):
+    for _ in range(160):
         assert oa.reserve(path, 0, NOW)
     assert not oa.reserve(path, 0, NOW)
     for changes in [dict(pairs=[PAIR] * 2), dict(country="CN"), dict(remaining=1)]:

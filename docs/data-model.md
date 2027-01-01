@@ -1,5 +1,11 @@
 # Data model and transaction boundaries
 
+## Phase 5 · Selection and official evidence
+
+[Migration 20261231165724](../supabase/migrations/20261231165724_verified_selection.sql) adds W03 to the worker-only receipt table and a maximum-five UUID array to each research job. Nonempty selections require a terminal live research row. Only the API receives the new column update grant. Existing owner policies, account deletion fence, forced RLS and cascading deletion continue to apply. The API locks the account and job, resolves IDs against its persisted results and recomputes eligibility. No separate recipient table or mail queue is created.
+
+Job projections carry separate identity, evidence, topic and background scores, supporting work ID, selection state, availability and contact labels. Official response reuse is owner-scoped, exact batch and registry version only, for at most 12 hours within the same UTC date. Local profile inputs are used to compute categories. They never enter W03. The fixed scholarly routes are read from a versioned seed on API startup. Reassess route dates and evidence age at read time.
+
 ## Phase 4 local persistence
 
 [Migration 20261231104027](../supabase/migrations/20261231104027_live_research.sql) adds a constrained job mode, default fixture, and forced-RLS `rs_private.public_read`. Only the worker can reserve and finish a receipt. Owner and job form a cascading foreign key. Per-job operation and attempt are unique. The worker locks the lease, charges the worst-case batch and commits the reservation. PostgreSQL is idle during HTTPS. The same generation must still own the running job to finish the row. A subsequent local node consumes that receipt and checkpoints in the same transaction as the step and budget. An unresolved reservation after a crash stops with INTERRUPTED. Owner cancellation or deletion prevents a late response from reviving the job.

@@ -39,7 +39,7 @@ export async function request<T>(path: string, context: string, body?: object, k
   if (!multi) headers["Content-Type"] = "application/json";
   if (key) headers["Idempotency-Key"] = key;
   const response = await fetch("/api/" + path, {
-    signal, method: path === "preferences" && body ? "PUT" : path === "account" && body ? "DELETE" : body ? "POST" : "GET",
+    signal, method: (path === "preferences" || path.endsWith("/selection")) && body ? "PUT" : path === "account" && body ? "DELETE" : body ? "POST" : "GET",
     headers, cache:"no-store", body: multi ? body : JSON.stringify(body),
   }).catch(() => null);
   const data = await response?.json().catch(() => null);
@@ -47,6 +47,7 @@ export async function request<T>(path: string, context: string, body?: object, k
     const code=data?.error?.code;
     const specific: Record<string,string> = {
       RATE_LIMIT:"Research is rate limited. Check recent runs before trying again.",
+      INELIGIBLE_MATCH:"This selection is no longer eligible. Reload the shortlist to review it.",
       INVALID_INPUT:"Review the destination, degree, topics and intake, then try again.",
     };
     throw new Error(specific[code] ?? messages[code] ?? "Couldn’t reach the research service. Try again.");

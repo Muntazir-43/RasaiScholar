@@ -1,5 +1,11 @@
 # Integration contracts v1
 
+## Phase 5 · W03 and explicit selection
+
+- W03 accepts only authenticated HTTPS POST, v1, registry `faculty-1`, opaque UUIDs for operation, run and request, attempt 1–3, issuance and expiry exactly 60 s apart, and one or two source records. One source reserves a policy request and a profile read. Payloads over 4096 characters, duplicates, unknown fields or invalid time windows are rejected. Each record contains source ID, public author, institution and work IDs, the approved identity and role markers and at most one explicit public email. No destination URL, student text, raw HTML or account identity.
+- The six-node [export](../workflows/n8n/RS-W03.json) checks the exact tuple and source-specific role marker. The result is professor, conflict or unavailable. The worker rejects mismatched replies, unsupported emails, cardinality errors, stale correlations and replies over 16 KiB. Successful evidence stores the publisher, fixed URL, review time, basis, snippet and official address if present. A role alone cannot authorize selection.
+- `GET /runs/{id}/matches` includes the reviewed country routes. `PUT /runs/{id}/selection` replaces the set with `revision_id` and up to five distinct `match_ids`, or clears it with an empty list. Require the authenticated owner, current revision, eligible completed or partial live run, verified professional contact, fresh supporting publication, no explicit exclusion and no duplicate address. Reject the entire request on any invalid member. The Next proxy requires session context and the usual origin checks. The response echoes only the stored IDs. Existing live outreach admission remains closed.
+
 ## Phase 4 executable public reads
 
 The authenticated configuration route `GET /runs/config` returns only a live enablement flag. `POST /runs` accepts an explicit fixture or live mode, immutable objective and current confirmed revision. Existing owner, idempotency, retry and deadline rules apply. Status, events and matches preserve source context. A live run is rejected by outreach admission.

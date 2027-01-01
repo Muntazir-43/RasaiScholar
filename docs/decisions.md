@@ -1,5 +1,12 @@
 # Decisions, compatibility and unresolved risks
 
+## Phase 5 implementation decisions
+
+- The owner approved local bounded HTTPS retrieval of fixed university profiles after the Cloud HTTP Request node definition showed redirect controls but no verifiable peer pinning or pre-download byte ceiling. W03 performs independent fixed-record verification and contact extraction. Unsafe pages are withheld. No additional public ingress or third-party fetch service.
+- Scope is deliberately narrow. The four reviewed combinations each bind an OpenAlex author, institution and work to a specific faculty page. A new work or author ID needs another audit. Formatting variants retain the same identity only with stable IDs. Name collisions and inconsistent evidence block selection.
+- Use explicit phrase evidence over publication volume. The limited word list trades recall for auditable reasoning. Score locally on the exact confirmed revision. No probabilistic inference, embeddings or cloud model calls. Selection replaces an owner-scoped set. The Gmail and outreach execution gate stays closed.
+- The owner moved the export deadline to 9 January 2027 at 16:00 PKT. This supersedes earlier planning dates. Credential-free exports remain inactive until restored and rebound by an authorized operator.
+
 ## Phase 4 decisions
 
 - Preserve fixture operation as the default. Require explicit operator enablement and a separate applicant choice for live traffic. Keep one private mapping to the exact two authorized production paths, with separate Header Auth credentials. No generic webhook proxy.

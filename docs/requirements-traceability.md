@@ -1,5 +1,18 @@
 # Requirements traceability
 
+## Phase 5 verification
+
+[Report and screenshots](phases/phase-5.md) · [ranking and selection tests](../apps/api/tests/test_verification.py) · [fetch and receipt tests](../apps/api/tests/test_official.py) · [W03 tests](../workflows/n8n/verification.test.cjs)
+
+| Requirement | Implemented check | Scope |
+|---|---|---|
+| F04 ID-04, F05 PAPER-05 | Same author, institution and work, reviewed source, exact role and optional literal email, conflict quarantine | Four reviewed mappings. Other publication authors stay leads |
+| F06 FIT-06 | Best recent title, objective and confirmed revision, deterministic 65/35 explanation, separate notice states | No admission prediction or automatic vacancy claims |
+| F07 ROUTE-07 | [Six official routes](../supabase/seed/routes-v1.json), checked dates, method, eligibility, letters, deadline and expiry | Two per country. Individual eligibility unconfirmed |
+| F08 SELECT-08 | [API](../apps/api/rasaischolar/job_routes.py) revalidates current revision, owner, stable match IDs, evidence and exclusions. Selection persists on the job | Up to five. No draft job created |
+| GRAPH-18, LIMIT-15, REL-12, LIVE-19 | Conditional W03, independent quota, fenced receipts, owner cache and clean export | W04 deferred |
+| UX-16, SAFE-17, AUDIT-20 | [Browser contracts](../apps/web/tests/e2e/evidence.spec.ts), [live journey](../apps/web/tests/e2e/openalex.spec.ts), source checks and secret scans | Small controlled sample. Release evaluation remains separate |
+
 ## Phase 4 public retrieval evidence
 
 [Observed results and quota](phases/phase-4.md) · [contract and worker tests](../apps/api/tests/test_live_contract.py) · [export tests](../workflows/n8n/exports.test.cjs) · [live browser journey](../apps/web/tests/e2e/openalex.spec.ts)

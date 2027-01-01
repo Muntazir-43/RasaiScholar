@@ -1,5 +1,9 @@
 # Gated development plan
 
+## Phase 5 capacity · 1 January 2027
+
+The owner confirmed 1,000 remaining before the final three runs. The owner confirmed 15 used afterwards. Retain 300 of the 985 remaining. The 110 + 240 planned for Phases 6–7 fits with 335 spare if there is no competing activity. Reconfirm before use. Across both counter periods 24 of the Phase 5 allocation of 170 were attempted. Do not transfer unused capacity automatically. The OpenAlex response showed 9,060 credits. See [usage evidence](phases/phase-5.md#5-exit-gate-and-cost). The export and local stop deadline is now **9 January 2027 at 16:00 PKT**. This replaces all earlier cutoffs.
+
 ## Phase 4 capacity review · 31 December 2026
 
 The owner dashboard moved from 1,000 to 982. The [ledger](n8n-runbook.md) counts 24 attempts under the 180 allocation. Keep the original reserve of 300. Even using 976 as a conservative attempt-based estimate leaves 676 usable. The existing later plan of 520 total fits, with at least 156 unallocated on that estimate. One observed single-topic job used four webhook calls. Larger cases can use up to sixteen with retries, so reforecast from actual batches before authorizing another phase.

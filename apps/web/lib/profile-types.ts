@@ -63,6 +63,8 @@ export type Budget = {
   provider: "fixture" | "live";
   dispatches: number;
   batches: number;
+  verifications: number;
+  official_requests: number;
   credits: number;
   cache_hits: number;
 };
@@ -115,7 +117,42 @@ export type Paper = {
   access: "metadata only" | "abstract only";
   doi: string | null;
 };
+export type Evidence = {
+  publisher: string;
+  url: string;
+  checked_at: string;
+  snippet: string;
+  basis: string;
+  role: string;
+  email: string | null;
+  expires: string | null;
+};
+export type Scholarship = {
+  country: "CN" | "KR" | "JP";
+  name: string;
+  publisher: string;
+  url: string;
+  funding: string;
+  eligibility: string;
+  method: string;
+  letter: string;
+  intake: string;
+  deadline: string | null;
+  closes: string | null;
+  institution_id: string | null;
+  degrees: Array<string>;
+  checked: string;
+  status: "review cycle" | "expired" | "stale";
+};
+export type Selection = {
+  revision_id: string;
+  match_ids: Array<string>;
+};
 export type Match = {
+  identity: "author" | "professor" | "conflict" | "stale" | "unavailable";
+  evidence: Evidence | null;
+  supporting_work: string | null;
+  selected: boolean;
   institution_id: string | null;
   source_work: string | null;
   id: string;
@@ -130,13 +167,14 @@ export type Match = {
   funding: "unknown" | "active grant" | "funded opening";
   recruitment: "unknown" | "recruiting" | "not accepting";
   eligibility: "unknown" | "incompatible";
-  contact: "unverified" | "fixture verified";
+  contact: "unverified" | "fixture verified" | "verified";
   checked_at: string;
   source: string;
   papers: Array<Paper>;
   block_reason: string | null;
 };
 export type Matches = {
+  routes: Array<Scholarship>;
   mode: "fixture" | "live";
   total: number;
   filtered: number;

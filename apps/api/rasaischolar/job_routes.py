@@ -5,7 +5,8 @@ from uuid import UUID
 from fastapi import APIRouter, Header, Query, Request, Response
 from psycopg.types.json import Jsonb
 
-from . import jobs, store
+from . import jobs, store, ranking
+from .contracts import Selection
 from .contracts import (Accepted, AcceptedOutreach, Connection, ConsentStart, ConsentURL,
                         Contact, Eligibility, Event, Events, Funding, History, Job, Match, Matches,
                         Objective, Outreach, OutreachStatus, Recruitment, Research)
@@ -129,9 +130,36 @@ def results(request,user,identifier):
         job = jobs.get(db,user.id,"research",identifier)
         now = jobs.clock(db)
         values = [Match.model_validate(x) for x in job["results"]]
+        current = store.account(db,user.id)["current_revision_id"]
         for m in values:
-            m.block_reason = jobs.eligible(m,now)
-        return values,job["mode"]
+            if job["mode"]=="live":
+                m.block_reason = ranking.review(m,now)
+                if current != job["revision_id"]:
+                    m.block_reason = "Profile changed. Run a new search."
+                m.selected = not m.block_reason and m.id in job["selection"]
+            else:
+                m.block_reason = jobs.eligible(m,now)
+        return values, job["mode"], ranking.routes(job["objective"]["country"],now) if job["mode"]=="live" else []
+
+
+@router.put("/runs/{identifier}/selection")
+def select_matches(identifier: UUID, body: Selection, request: Request, user: Owner) -> Selection:
+    # Replacing the set is idempotent. It does not create an outreach job.
+    with session(request,user) as db:
+        store.require_current_profile(db,user.id,body.revision_id)
+        job=jobs.get(db,user.id,"research",identifier,lock=True)
+        if (job["mode"]!="live" or job["revision_id"]!=body.revision_id
+                or job["state"] not in ("completed","partial")):
+            fail(409,"INVALID_RUN")
+        now=jobs.clock(db)
+        matches={m.id:m for m in map(Match.model_validate,job["results"])}
+        if any(mid not in matches or ranking.review(matches[mid],now) for mid in body.match_ids):
+            fail(409,"INELIGIBLE_MATCH")
+        if len({matches[mid].evidence.email.casefold() for mid in body.match_ids})!=len(body.match_ids):
+            fail(409,"INELIGIBLE_MATCH")
+        db.execute("update rs_private.job set selection=%s where id=%s and owner_id=%s",
+                   (body.match_ids,identifier,user.id))
+        return body
 
 
 @router.get("/runs/{identifier}/matches")
@@ -139,10 +167,10 @@ def matches(identifier: UUID,request: Request,user: Owner,
             funding: Funding|None=None,recruitment: Recruitment|None=None,
             contact: Contact|None=None,eligibility: Eligibility|None=None,
             order: Literal["desc","asc"]="desc") -> Matches:
-    rows,mode = results(request,user,identifier)
+    rows,mode,routes = results(request,user,identifier)
     selected = [m for m in rows if all(f is None or f==v for f,v in (
         (funding,m.funding),(contact,m.contact),(eligibility,m.eligibility),(recruitment,m.recruitment)))]
-    return Matches(mode=mode,items=selected if order=="desc" else selected[::-1], total=len(rows),filtered=len(selected))
+    return Matches(mode=mode,routes=routes,items=selected if order=="desc" else selected[::-1], total=len(rows),filtered=len(selected))
 
 
 @router.get("/runs/{identifier}/matches/{match_id}")

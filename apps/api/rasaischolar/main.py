@@ -64,7 +64,7 @@ def ready(request: Request, response: Response) -> Readiness:
             # Validate schema and grants without reading a private row.
             conn.execute(
                 """
-                SELECT account.owner_id, account.deleting_at, profile_revision.request_key, job.state, job.mode
+                SELECT account.owner_id, account.deleting_at, profile_revision.request_key, job.state, job.mode, job.selection
                 FROM rs_private.account CROSS JOIN rs_private.profile_revision CROSS JOIN rs_private.job
                 LIMIT 0
                 """

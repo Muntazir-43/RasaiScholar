@@ -62,8 +62,11 @@ def advance(db, lease, *, tools=None, planner=None):
     result = advance_local(db, lease, tools=tools, planner=planner)
     if not isinstance(result, tuple):
         return result
-    from .openalex import dispatch
     query, request = result
+    if request.tool == 'W03':
+        from .verification import dispatch
+    else:
+        from .openalex import dispatch
     # Reservation committed and the connection is idle while Cloud is running.
     receipt = dispatch(query, request)
     with db.transaction():

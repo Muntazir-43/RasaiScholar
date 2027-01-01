@@ -72,7 +72,7 @@ export function ResearchActivity({id,match,view}:{id?:string;match?:string;view:
       {compact?"Research history":"Run history"}{history?" · "+history.total:""}</h2>
     {error&&<p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
     {!history&&!error&&<p role="status" className="py-4 text-sm text-muted">Loading runs…</p>}
-    {history?.total===0&&<EmptyState title="No research runs yet" detail="Set study preferences to rank fictional faculty locally."
+    {history?.total===0&&<EmptyState title="No research runs yet" detail="Choose study preferences and a research source."
       action={<Button variant="outline" asChild><Link href="/discover">Set preferences</Link></Button>}/>}
     {history?.items.map(row=><Link prefetch={false} key={row.id} href={href+"?id="+row.id}
       aria-current={!compact&&selected===row.id?"page":undefined}
@@ -168,7 +168,7 @@ function Timeline({id,context}:{id:string;context:string}){
       <p className="flex items-center gap-2 text-xs text-muted"><Clock3 size={16} aria-hidden/>
         Last checked {new Date(observed).toLocaleTimeString()} · {job.budget.retries} of 2 retries · 15 min limit</p>
       {job.mode==="live"&&<p className="text-sm leading-6 text-muted">
-        {job.budget.dispatches} workflow reservations · {job.budget.external_requests} provider requests reserved · {job.budget.credits} reported credits · {job.budget.cache_hits} cache hits
+        {job.budget.dispatches} workflow reservations · {job.budget.external_requests} OpenAlex requests reserved · {job.budget.official_requests} official reads reserved · {job.budget.credits} reported credits · {job.budget.cache_hits} cache hits
       </p>}
       {job.error_code&&<p className="text-sm text-caution">{reasons[job.error_code]??readable(job.error_code)}</p>}
       {warning}

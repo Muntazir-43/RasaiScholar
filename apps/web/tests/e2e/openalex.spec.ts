@@ -13,7 +13,7 @@ async function audit(page:Page,label:string){
   if(process.env.RASAISCHOLAR_SCREENSHOTS){
     await page.evaluate(()=>scrollTo(0,0));
     await page.screenshot({path:resolve(process.env.RASAISCHOLAR_SCREENSHOTS,label+".png"),
-      fullPage:true,animations:"disabled"});
+      fullPage:true,animations:"disabled",mask:[page.locator('[data-professional-contact="yes"]')]});
   }
 }
 
@@ -30,7 +30,10 @@ if(process.env.RS_OPENALEX_TESTS==="approved"){
     await page.goto("/profile");
     await page.getByRole("button",{name:"Enter manually"}).click();
     await page.getByLabel(/^Degree/).fill("BS Computing");
-    await page.getByLabel(/^Technical skills/).fill("Python");
+    await page.getByLabel(/^Field of study/).fill("Computer science");
+    await page.getByLabel(/^Research interests/).fill("Machine learning for materials and chemistry. Natural language processing for clinical notes.");
+    await page.getByLabel(/^Projects/).fill("Synthetic clinical text classification project using natural language processing.");
+    await page.getByLabel(/^Technical skills/).fill("Machine learning, natural language processing");
     await page.getByRole("checkbox",{name:/I reviewed/}).check();
     await page.getByRole("button",{name:"Confirm profile"}).click();
     await expect(page.getByText("Current revision 1")).toBeVisible();
@@ -42,7 +45,10 @@ if(process.env.RS_OPENALEX_TESTS==="approved"){
       await page.getByRole("combobox",{name:"Intake",exact:true}).selectOption("Autumn");
       await page.getByLabel("Intake year").fill("2028");
       await page.getByRole("combobox",{name:"Funding",exact:true}).selectOption("preferred");
-      const topic=page.getByRole("button",{name:"ML",exact:true});
+      const wanted=country==="CN"?"NLP":"ML";
+      const previous=page.getByRole("button",{name:country==="CN"?"ML":"NLP",exact:true});
+      if(await previous.getAttribute("aria-pressed")==="true")await previous.press("Space");
+      const topic=page.getByRole("button",{name:wanted,exact:true});
       if(await topic.getAttribute("aria-pressed")==="false")await topic.press("Space");
       if(country==="JP")await audit(page,"live-preferences");
       const accepted=page.waitForResponse(r=>r.url().endsWith("/api/runs")&&r.request().method()==="POST");
@@ -65,7 +71,13 @@ if(process.env.RS_OPENALEX_TESTS==="approved"){
       const ids=new Set<string>();
       let papers=0;
       for(const m of matches.items){
-        expect(m.contact).toBe("unverified");
+        if(m.contact==="verified"){
+          expect(m.identity).toBe("professor");
+          expect(m.evidence.url).toMatch(/^https:\/\//);
+          expect(m.evidence.email).toBeTruthy();
+        }else expect(m.block_reason).toBeTruthy();
+        expect(m.fit).toBe(Math.floor((65*m.topic_grade+35*m.experience_grade+50)/100));
+        if(m.fit>0)expect(m.papers.some((p:{work_id:string})=>p.work_id===m.supporting_work)).toBe(true);
         expect(m.institution_id).toMatch(/^I[0-9]+$/);
         expect(m.professor_id).toMatch(/^A[0-9]+$/);
         ids.add(m.professor_id);
@@ -73,11 +85,21 @@ if(process.env.RS_OPENALEX_TESTS==="approved"){
         papers+=m.papers.length;
         for(const p of m.papers)expect(p.work_id).toMatch(/^W[0-9]+$/);
       }
+      const scored=matches.items.filter((m:{supporting_work:string|null})=>m.supporting_work);
+      const official=matches.items.filter((m:{identity:string})=>m.identity==="professor");
+      const eligible=matches.items.filter((m:{block_reason:string|null})=>!m.block_reason);
+      expect(matches.routes.length).toBe(2);
+      const scores=matches.items.map((m:{fit:number})=>m.fit);
+      expect(scores).toEqual([...scores].sort((a,b)=>b-a));
+      console.log("QUALITY",JSON.stringify({country,verified:official.length,eligible:eligible.length,
+        supported:scored.length,scores,officialIds:official.map((m:{professor_id:string})=>m.professor_id)}));
+      console.log("EVIDENCE",country,matches.items.map((m:{supporting_work:string|null})=>m.supporting_work??"none").join(","));
       console.log("RESEARCH",JSON.stringify({country,mode:job.mode,state:job.state,error:job.error_code,
         count:job.count,papers,budget:job.budget,events:events.items.length,
         seconds:(Date.parse(job.finished_at)-Date.parse(job.queued_at))/1000}));
       expect(job.mode).toBe("live");
       expect(job.objective.country).toBe(country);
+      expect(job.objective.topics).toEqual([wanted]);
       expect(ids.size).toBe(job.count);
       expect(job.count).toBeLessThanOrEqual(10);
       expect(job.budget.external_requests).toBeLessThanOrEqual(32);
@@ -87,6 +109,18 @@ if(process.env.RS_OPENALEX_TESTS==="approved"){
       if(country==="JP")await audit(page,"live-timeline");
       await button.click();
       await expect(page.getByText("OpenAlex · Live discovery")).toBeVisible();
+      expect(job.budget.verifications).toBeGreaterThan(0);
+      expect(job.budget.official_requests).toBeGreaterThan(0);
+      expect(events.items.some((e:{tool:string})=>e.tool==="W03")).toBe(true);
+      if(eligible.length){
+        await page.getByLabel("Filter leads").selectOption("eligible");
+        await page.getByRole("checkbox").first().press("Space");
+        await expect(page.getByRole("checkbox").first()).toBeChecked();
+        await page.reload();
+        await expect(page.getByText(/1 of 5 selected/)).toBeVisible();
+        const saved=await read("/matches");
+        expect(saved.items.filter((r:{selected:boolean})=>r.selected).length).toBe(1);
+      }
       const widths=country==="JP"?[375,768,1280,1440]:[1280];
       for(const width of widths){
         await page.setViewportSize({width,height:width===375?812:960});
@@ -94,9 +128,10 @@ if(process.env.RS_OPENALEX_TESTS==="approved"){
         await audit(page,"live-"+country+"-results-"+width);
       }
       if(job.count){
+        if(official.length)await page.getByLabel("Filter leads").selectOption("verified");
         await page.locator('article a[href*="match="]').first().press("Enter");
-        await expect(page.getByText("OpenAlex · Author lead")).toBeVisible();
-        await expect(page.getByRole("button",{name:"Select for outreach"})).toBeDisabled();
+        await expect(page.getByText("Identity and contact")).toBeVisible();
+        await expect(page.getByText("Scholarship routes")).toBeVisible();
         for(const width of widths){
           await page.setViewportSize({width,height:width===375?812:960});
           await page.emulateMedia({colorScheme:width===768||width===1440?"dark":"light"});

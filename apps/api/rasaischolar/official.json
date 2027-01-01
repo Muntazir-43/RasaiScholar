@@ -1,0 +1,58 @@
+{
+  "ee-thu": {
+    "name": "Ji Wu",
+    "author": "A5099243859",
+    "institution": "I99065089",
+    "domain": "tsinghua.edu.cn",
+    "url": "https://web.ee.tsinghua.edu.cn/wuji/en/",
+    "anchor": "Wu Ji",
+    "work": "W4399801878",
+    "identity": "Wu Ji Professor Supervisor of Doctorate Candidates",
+    "position": "Professor",
+    "field": "Medical NLP",
+    "contact": false,
+    "reviewed": "2026-12-31"
+  },
+  "chem-keio": {
+    "name": "Miho Hatanaka",
+    "author": "A5004626824",
+    "institution": "I203951103",
+    "url": "https://chem.keio.ac.jp/hatanaka-lab/hatanaka.html",
+    "domain": "keio.ac.jp",
+    "anchor": "Miho Hatanaka",
+    "work": "W4404823970",
+    "identity": "畑中 美穂 (Miho Hatanaka)",
+    "position": "現職： 慶應義塾大学理工学部化学科 教授",
+    "field": "Computational chemistry",
+    "contact": false,
+    "reviewed": "2026-12-31"
+  },
+  "cbe-kaist": {
+    "name": "Jihan Kim",
+    "author": "A5018605846",
+    "institution": "I157485424",
+    "url": "https://cbe.kaist.ac.kr/boards/view/faculty/5/1/",
+    "domain": "kaist.ac.kr",
+    "anchor": "Jihan Kim",
+    "work": "W4402518893",
+    "identity": "Jihan Kim (김지한) Professor Education",
+    "position": "Professor",
+    "field": "Molecular simulation",
+    "contact": true,
+    "reviewed": "2026-12-31"
+  },
+  "mse-snu": {
+    "name": "Tae‐Woo Lee",
+    "author": "A5018416042",
+    "institution": "I139264467",
+    "url": "https://mse.snu.ac.kr/lee-tae-woo/",
+    "domain": "snu.ac.kr",
+    "anchor": "Lee, Tae-Woo",
+    "work": "W4407394502",
+    "identity": "Lee, Tae-Woo Professor Email",
+    "position": "Professor",
+    "field": "Electronic materials",
+    "contact": true,
+    "reviewed": "2026-12-31"
+  }
+}

@@ -110,7 +110,7 @@ async function route(req: NextRequest, context: Route) {
   const writes = new RegExp(`^(?:runs|outreach)(?:/${id}/(?:cancel|retry))?$`);
   const allowed = method === "GET" ? reads.test(path) || /^(account|profile|profile\/revisions(\/[a-f0-9-]{36})?)$/.test(path)
     : method === "POST" ? writes.test(path) || ["profile/confirm","profile/extract","oauth/gmail/start"].includes(path)
-    : method === "PUT" ? path === "preferences"
+    : method === "PUT" ? path === "preferences" || new RegExp(`^runs/${id}/selection$`).test(path)
     : method === "DELETE" && ["account","oauth/gmail"].includes(path);
   if (!allowed) return error("NOT_FOUND",404);
   const query = new URLSearchParams();

@@ -1,5 +1,9 @@
 # RasaiScholar design system
 
+## Phase 5 · Evidence and selection
+
+The live shortlist keeps the existing responsive workspace, neutral cards, teal links and keyboard focus ring. Each lead shows a text identity badge, contact status, name and affiliation, fit or Unrated, topic and background explanation, a supporting publication link and separate opportunity labels. The header filters verified, eligible, selected, unverified and opportunity states. Sort by research fit, verified first or name. Checkboxes persist a set of at most five and remain disabled with an explanation on unsupported leads. Details expose source checks and publication dates. Scholarship disclosures distinguish the country checklist from the specific professor. The historical fixture presentation remains isolated.
+
 ## Phase 4 public source states
 
 Discover distinguishes Local fixtures and OpenAlex · Live before submission. A live choice explains that selected country and research topics are public query inputs. Activity uses persisted W01/W02 stages, timestamps, reservations, usage and cache hits. The shortlist and history label the source. Details link to the OpenAlex author, institution, originating work and recent publications. The same view distinguishes indexed abstract availability from metadata. Keep role and contact warnings visible with outreach disabled. [Responsive evidence](phases/phase-4.md).
