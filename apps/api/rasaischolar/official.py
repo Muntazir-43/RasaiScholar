@@ -181,7 +181,7 @@ def fragment(source):
             return empty
         # Individual faculty pages only. Never send a biography, phone or unrelated field.
         excerpt = text[start : start + 270]
-        if r["position"] not in excerpt[:100]:
+        if r["position"] not in r["identity"] and r["position"] not in excerpt[:100]:
             return empty
         emails = re.findall(
             r"(?<![\w.+-])[\w.+-]+@" + re.escape(r["domain"]) + r"(?![\w.-])", excerpt, re.I

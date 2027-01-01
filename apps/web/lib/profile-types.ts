@@ -111,10 +111,11 @@ export type Events = {
   next_seq: number;
 };
 export type Paper = {
+  access: "metadata only" | "abstract only";
+  context: Array<"antibody" | "biosignal" | "cancer" | "chemistry" | "classification" | "clinical" | "concrete" | "detection" | "diagnosis" | "diagnostic" | "electronic" | "energy" | "evaluation" | "finance" | "financial" | "forecasting" | "groundwater" | "health" | "hospital" | "imaging" | "language" | "materials" | "medical" | "molecular" | "multilingual" | "optimization" | "patient" | "polymer" | "prediction" | "retrieval" | "risk" | "segmentation" | "sensor" | "software" | "speech" | "testing" | "text" | "translation" | "turbulence" | "vision" | "wearable">;
   work_id: string;
   title: string;
   published: string;
-  access: "metadata only" | "abstract only";
   doi: string | null;
 };
 export type Evidence = {

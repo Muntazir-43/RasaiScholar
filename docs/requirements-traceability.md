@@ -108,3 +108,17 @@ Phase 1.1 adds the themed, accessible UI previews for F01–F11. They demonstrat
 | 12 | Six risks, release requirements, vendor references and open decisions in [decisions](decisions.md) | REL-12, AUDIT-20 |
 
 Master sections 1–5 govern objective, architecture, tools and product behavior. Sections 6–7 add visual inspection and safety gates. Sections 8–11 govern phase isolation, verification, reports and explicit continuation. Record actual results against these rows in each phase report and link back here. Do not promote fixture results to live status.
+
+## Phase 7 P0 verification
+
+[Detailed test run and cohort evidence](phases/phase-7.md) · [case judgments](phases/phase-7-audit.md) · [security review](security-and-privacy.md#phase-7-review)
+
+| Trace | Observation and evidence |
+|---|---|
+| F01 AUTH-01, F02 CV-02 | Local Supabase signup, sign-in, expiry and revocation, real bounded PyMuPDF, correction, missing fields, manual recovery, consent, immutable revisions and deletion. [Browser](../apps/web/tests/e2e/profile.spec.ts) and [ten PDFs](../apps/api/tests/test_quality.py) |
+| F03 RUN-03, F11 ACT-11 | Live admissions used the confirmed revision. [Browser journey](../apps/web/tests/e2e/openalex.spec.ts) verified queued activity, persisted jobs, partial results, shortlist and reload. Recovery and deliberate faults tested separately on the disposable stack |
+| F04 ID-04, F05 PAPER-05, F06 FIT-06 | Fixed source checks and independent DOI audit. Eleven registered sources. Evidence terms, duplicate prevention and conflict blocking. [Forty records](phases/phase-7-audit.md). Low unseen coverage remains a limitation |
+| F07 ROUTE-07, F08 SELECT-08 | Six curated route checks, no positive opportunity claim, selection restricted to current evidence. Live KR selection persisted. [Negative cases](../apps/api/tests/test_verification.py) |
+| F09 CLAIM-09, F10 MAIL-10 | Twelve checked local examples. [Draft controls and cleanup](../apps/api/tests/test_drafts.py). Two real disconnections confirmed. [Single authorized Gmail draft](phases/phase-6.md#controlled-test-on-1-january-2027) retained as live evidence. No second authorization |
+| F12 REL-12, LIMIT-15, GRAPH-18 | Disposable migrations twice, worker failure and checkpoint tests, admission, budget and cancellation checks, ledger and trial stop. [Export recovery](../workflows/n8n/README.md) |
+| UX-16, SAFE-17, LIVE-19, AUDIT-20 | Two-account denial, access and outbound policy tests, full responsive regression, live W01–W03 and retained W04 evidence. [Evaluation limits](evaluation.md#phase-7-measured-results--1-january-2027). Clean-checkout release rehearsal remains Phase 8 |

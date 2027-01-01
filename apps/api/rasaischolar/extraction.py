@@ -1,5 +1,6 @@
 """Conservative local proposals. Unlabelled text is never stored as a profile."""
 import os
+from decimal import Decimal
 from pathlib import Path
 import re
 from threading import BoundedSemaphore
@@ -62,7 +63,7 @@ def structure(text: str) -> Proposal:
         target[key] = value
 
     for index, raw in enumerate(text.splitlines()):
-        line = " ".join(raw.strip(" •—-\t").split())
+        line = " ".join(raw.lstrip(" •—-\t").rstrip().split())
         if not line:
             continue
         if len(line) > 2000:
@@ -150,6 +151,17 @@ def structure(text: str) -> Proposal:
                 values[key].append(item)
                 if not sep:
                     uncertain.add(key)
+    # Evaluate the complete pair, including scales supplied on a separate line.
+    for index, entry in enumerate(rows):
+        mark, scale = entry["grade"], entry["scale"]
+        invalid = scale and (not re.fullmatch(r"\d+(?:\.\d+)?", scale) or Decimal(scale) <= 0)
+        if mark and not mark[0].isalpha() and not invalid:
+            maximum = "100" if mark.endswith("%") else scale
+            invalid = maximum and Decimal(mark.rstrip("%")) > Decimal(maximum)
+        if invalid:
+            entry["grade"] = entry["scale"] = None
+            uncertain.update({f"education.{index}.grade", f"education.{index}.scale"})
+            warnings.add("Check the grade and grading scale before confirming.")
     if not any(values.values()):
         fail(422, "NO_FIELDS")
     try:

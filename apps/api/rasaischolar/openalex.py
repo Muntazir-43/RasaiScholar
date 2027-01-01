@@ -15,7 +15,7 @@ from dotenv import dotenv_values
 from pydantic import Field, ValidationError
 
 from .config import ROOT
-from .contracts import Country, Topic
+from .contracts import Country, Topic, PublicationContext
 from .models import Contract
 from .research import recent
 
@@ -48,7 +48,7 @@ class Query(Contract):
         return self.model_dump(exclude_none=True)
 
 
-class Work(Contract):
+class Work(PublicationContext):
     work_id: str = Field(pattern=r"^W[0-9]{1,15}$")
     title: str = Field(min_length=1, max_length=600, pattern=r"^[^\p{Cc}]+$")
     published: date
@@ -193,9 +193,9 @@ def reserve(db_path, count, now):
                 ).fetchone()[0]
                 if last[1] is None or last[1] < (pending + count) * 10 or last[2] > last[3] * 10:
                     return False
-            # Keep the daily ledger across phases. Leave ten of 170 for MCP checks.
-            db.execute("create table if not exists phase5 (reservation integer primary key)")
-            attempted=db.execute("select count(*) from phase5").fetchone()[0]
+            # Preserve the shared provider ledger. Hold 80/240 outside the worker for QA and the demo.
+            db.execute("create table if not exists phase7 (reservation integer primary key)")
+            attempted=db.execute("select count(*) from phase7").fetchone()[0]
             if attempted >= 160 or n + count > 900 or now.timestamp() < after:
                 return False
             if count and previous > now.timestamp() + 1:
@@ -205,7 +205,7 @@ def reserve(db_path, count, now):
             entry = db.execute(
                 "insert into usage values(?,?,?,null,null,0)", (day, time.time(), count)
             )
-            db.execute('insert into phase5 values(?)',(entry.lastrowid,))
+            db.execute('insert into phase7 values(?)',(entry.lastrowid,))
         return entry.lastrowid
     finally:
         db.close()

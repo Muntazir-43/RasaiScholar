@@ -1,6 +1,8 @@
 import { test, expect as base, type Page } from "@playwright/test";
+import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
+import type { Match, Event } from "../../lib/profile-types";
 import { register } from "./users";
 
 const expect=base.configure({timeout:18000});
@@ -15,6 +17,27 @@ async function audit(page:Page,label:string){
     await page.screenshot({path:resolve(process.env.RASAISCHOLAR_SCREENSHOTS,label+".png"),
       fullPage:true,animations:"disabled",mask:[page.locator('[data-professional-contact="yes"]')]});
   }
+}
+
+const cases = [
+  ["JP","Computer vision","Visual recognition and object detection in street scenes","Benchmarking computer vision for traffic image segmentation"],
+  ["CN","Software engineering","Software testing and defect prediction","Software engineering project on regression test selection"],
+  ["KR","NLP","Multilingual language models for text classification","Natural language processing for bilingual retrieval and translation"],
+] as const;
+
+function record(name:string, job:{state:string; budget:unknown; finished_at:string; queued_at:string},
+  matches:{items:Match[]}, events:{items:Event[]}) {
+  const root=process.env.RS_AUDIT_DIR;
+  if(!root)return;
+  const rows=matches.items.map(m=>({
+    author:m.professor_id,name:m.name,institution:m.institution_id,topic:m.topic,source:m.source_work,
+    work:m.supporting_work,papers:m.papers,fit:m.fit,topicGrade:m.topic_grade,experience:m.experience_grade,
+    identity:m.identity,contact:m.contact,eligible:!m.block_reason,funding:m.funding,
+  }));
+  const summary={state:job.state,budget:job.budget,
+    seconds:(Date.parse(job.finished_at)-Date.parse(job.queued_at))/1000,
+    events:events.items.map(({tool,stage,elapsed_ms,outcome})=>({tool,stage,elapsed_ms,outcome})),rows};
+  writeFileSync(resolve(root,name+".json"),JSON.stringify(summary),{flag:"wx"});
 }
 
 // Deliberately absent from the ordinary offline suite. One real job per country.
@@ -68,6 +91,7 @@ if(process.env.RS_OPENALEX_TESTS==="approved"){
       const job=await read("");
       const matches=await read("/matches");
       const events=await read("/events?limit=50");
+      record("development-"+country,job,matches,events);
       const ids=new Set<string>();
       let papers=0;
       for(const m of matches.items){
@@ -141,4 +165,47 @@ if(process.env.RS_OPENALEX_TESTS==="approved"){
     }
     expect(errors).toEqual([]);
   });
+}
+
+if(process.env.RS_OPENALEX_TESTS==="phase7"){
+  for(const [country,topic,interests,project] of cases){
+    test("independent topic cohort "+country,async({page})=>{
+      test.setTimeout(340000);
+      await register(page);
+      await page.goto("/profile");
+      await page.getByRole("button",{name:"Enter manually"}).click();
+      await page.getByLabel(/^Degree/).fill("BS Computing");
+      await page.getByLabel(/^Field of study/).fill("Computer science");
+      await page.getByLabel(/^Research interests/).fill(interests);
+      await page.getByLabel(/^Projects/).fill(project);
+      await page.getByLabel(/^Technical skills/).fill(topic+", Python");
+      await page.getByRole("checkbox",{name:/I reviewed/}).check();
+      await page.getByRole("button",{name:"Confirm profile"}).click();
+      await expect(page.getByText("Current revision 1")).toBeVisible();
+      await page.goto("/discover");
+      await page.getByRole("button",{name:/OpenAlex/}).click();
+      for(const [name,value] of [["Country",country],["Degree","MS"],["Intake","Autumn"],["Funding","preferred"]])
+        await page.getByRole("combobox",{name,exact:true}).selectOption(value);
+      await page.getByLabel("Intake year").fill("2028");
+      await page.getByRole("button",{name:topic,exact:true}).click();
+      await page.getByRole("button",{name:"Start live search"}).click();
+      await expect(page).toHaveURL(/\/runs\?id=/);
+      const id=new URL(page.url()).searchParams.get("id");
+      const read=async(suffix:string)=>page.evaluate(async({id,suffix})=>{
+        const response=await fetch("/api/runs/"+id+suffix,{headers:{"X-RS-Request":"1",
+          "X-RS-Context":document.cookie.split("; ").find(s=>s.startsWith("rs-context="))?.slice(11)??""}});
+        if(!response.ok)throw Error("Audit read failed "+response.status);
+        return response.json();
+      },{id,suffix});
+      await expect.poll(async()=>(await read("")).state,{timeout:270000,intervals:[2500,5000]}).toMatch(/^(completed|partial|failed|cancelled)$/);
+      const job=await read("");
+      record("unseen-"+country,job,await read("/matches"),await read("/events?limit=50"));
+      expect(job.mode).toBe("live");
+      expect(job.objective.topics).toEqual([topic]);
+      expect(["completed","partial"]).toContain(job.state);
+      await page.getByRole("link",{name:/View shortlist/}).click();
+      await expect(page.getByText("OpenAlex \u00b7 Live discovery")).toBeVisible();
+      await audit(page,"held-out-"+country);
+    });
+  }
 }

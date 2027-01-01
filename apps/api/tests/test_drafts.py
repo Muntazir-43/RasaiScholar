@@ -216,8 +216,15 @@ def test_oauth_state_and_binding(live, monkeypatch):
         gmail.identity("fake", "second", "test@example.invalid")
     with pytest.raises(ValueError):
         gmail.scope("openid email")
+    monkeypatch.setattr(gmail.httpx, "post", lambda *a, **kw: httpx.Response(503))
+    assert c.request("DELETE", "/oauth/gmail", headers=a, json={}).status_code == 503
+    fenced = c.get("/oauth/gmail", headers=a).json()
+    assert not fenced["connected"] and fenced["reason"] == "REVOCATION_PENDING"
+    assert db.execute("select revoking from rs_private.mailbox where owner_id=%s", (owner,)).fetchone()[0]
     monkeypatch.setattr(gmail.httpx, "post", lambda *a, **kw: httpx.Response(200))
     assert not c.request("DELETE", "/oauth/gmail", headers=a, json={}).json()["connected"]
+    for relation in ("mailbox", "oauth_attempt"):
+        assert db.execute("select count(*) from rs_private." + relation + " where owner_id=%s", (owner,)).fetchone()[0] == 0
 
 
 @pytest.mark.parametrize("scenario", ["created", "revoked", "uncertain", "cancel", "crash"])

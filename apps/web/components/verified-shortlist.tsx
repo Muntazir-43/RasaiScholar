@@ -66,6 +66,7 @@ function Sources({row}:{row:Match}){
       {p.work_id===row.supporting_work&&<p className="text-xs font-semibold text-accent">Supports research fit</p>}
       <Source url={"https://openalex.org/"+p.work_id}>{p.title}</Source>
       <p className="text-xs text-muted">{p.published} · {p.access} · {p.work_id}</p>
+      {!!p.context?.length&&<p className="mt-1 text-xs leading-5 text-muted">Abstract terms · {p.context.join(", ")}</p>}
       {p.doi&&<Source url={p.doi}>DOI {p.doi.slice(16)}</Source>}
     </li>)}</ol>
   </section>;
@@ -95,6 +96,8 @@ export function VerifiedShortlist({job,records,detail,context}:{job:Job;records:
     finally{setBusy(false);}
   }
   const list=detail?[detail]:rows;
+  const eligible=records.items.filter(m=>!m.block_reason).length;
+  const verified=records.items.filter(m=>m.identity==="professor").length;
   return <div className="min-w-0 space-y-4">
     <section className="panel space-y-3 p-4 sm:p-5">
       <Link className="text-link inline-block py-2 text-sm" prefetch={false}
@@ -103,6 +106,12 @@ export function VerifiedShortlist({job,records,detail,context}:{job:Job;records:
       <p className="text-sm leading-6 text-muted"><strong className="text-accent">OpenAlex · Live discovery</strong> · Profile revision {job.revision_number}
         {job.state==="partial"&&" · Partial results"}</p>
       <p className="text-sm text-muted">Research fit uses topic alignment (65%) and confirmed experience (35%). Funding and recruitment are assessed separately.</p>
+      {!detail&&<dl className="grid grid-cols-3 gap-2 border-y border-line py-3">
+        {([["Leads",records.items.length],["Faculty verified",verified],["Can select",eligible]] as const)
+          .map(([label,count])=><div key={label} className="flex flex-col-reverse gap-1">
+            <dt className="text-xs text-muted">{label}</dt>
+            <dd className="text-xl font-semibold tabular-nums">{count}</dd></div>)}
+      </dl>}
       {!detail&&<div className="grid gap-3 sm:grid-cols-2">
         <label className="label">Filter leads<select className="field mt-1" value={filter} onChange={e=>setFilter(e.target.value)}>
           <option value="all">All leads</option><option value="verified">Verified professors</option>
@@ -122,7 +131,12 @@ export function VerifiedShortlist({job,records,detail,context}:{job:Job;records:
       <p className="text-xs text-muted">Selections are saved to this run. Review each message before creating a draft.</p>
       {chosen.length>0&&!busy&&<Link href={"/drafts?id="+job.id} className="inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-on-primary">Review outreach <ArrowUpRight className="size-4" aria-hidden/></Link>}
     </section>
-    {!list.length&&<p className="panel p-5 text-sm">No leads match this view.</p>}
+    {!list.length&&<div className="panel space-y-3 p-5 text-sm" role="status">
+      <p>{records.items.length?"No leads match this view.":"No results were returned for this search."}</p>
+      {filter==="eligible"&&<p className="text-muted">Selection requires a verified role, an official email and recent research evidence.</p>}
+      {records.items.length?<Button variant="outline" onClick={()=>setFilter("all")}>Show all leads</Button>:
+        <Link className="text-link inline-block py-2" href="/discover">Adjust search preferences</Link>}
+    </div>}
     {list.map(row=>{
       const checked=chosen.includes(row.id);
       const work=row.papers.find(p=>p.work_id===row.supporting_work);
@@ -136,7 +150,13 @@ export function VerifiedShortlist({job,records,detail,context}:{job:Job;records:
         </div>
         <div className="rounded-control bg-wash px-3 py-2 text-sm leading-6">
           <p>{row.reason}</p>
-          {work&&<><p className="text-xs text-muted">Topic {row.topic_grade} · Experience {row.experience_grade}</p>
+          {work&&<><div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {([["Topic",row.topic_grade],["Experience",row.experience_grade]] as const).map(([name,value])=>
+                <div key={name} className="text-xs text-muted">
+                  <p className="mb-1 flex justify-between"><span>{name}</span><span className="tabular-nums">{value}/100</span></p>
+                  <div aria-hidden className="h-1 overflow-hidden rounded-full bg-line"><div className="h-full bg-primary" style={{width:value+"%"}}/></div>
+                </div>)}
+            </div>
             <Source url={"https://openalex.org/"+work.work_id}>{work.title}</Source></>}
         </div>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">

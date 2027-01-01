@@ -115,3 +115,10 @@ No standalone n8n skill was listed. Use the server's workflow instructions. RAG,
 ## Environment
 
 Initial root contained only the PRD, master prompt and six PNGs in logo/. No workspace AGENTS.md, drive-root AGENTS.md, app, package manifests, lockfiles, existing tests or migrations found. `git status --short --branch` reported no Git repository. Git 2.56.0.windows.3, Node executable 24.15.0, npm 11.12.1 and Python 3.12.7 found. The default Anaconda environment reports Pydantic 2.8.2, httpx 0.27.0 and pytest 7.4.4. FastAPI, LangChain, LangGraph, psycopg and PyMuPDF were absent from that package probe. Do not reuse the global environment as a lockfile. Docker, supabase, psql, gh and uv did not resolve on PATH. A bundled pnpm fallback path exists. Prefer npm for this new workspace. Recheck before installation.
+
+## Phase 7 · 1 January 2027
+
+- PDF, LangGraph, Python backend, FastAPI, Supabase, database, production security, frontend, UI/UX, LLM evaluation and software testing skills guided review. Read the PRD locally. Verified Phase 6 through Git and the remote main ref.
+- Supabase CLI and local disposable Auth/Postgres provided migrations, advisors and isolation. Playwright Chrome, axe and local screenshot inspection covered fixture states and live public results. No hosted database changes.
+- n8n MCP inspected capabilities, node schemas, workflow SDK, validation, pinned runs, publication and readback. W02 and W03 alone changed. Billing and exact remaining executions require the owner dashboard. See [the ledger](n8n-runbook.md#phase-7-cloud-checkpoint).
+- Context7 and official references informed the OpenAlex and n8n review. Verified public metadata against [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/), [DataCite](https://support.datacite.org/docs/api) and official university or publisher pages. [Google OAuth](https://developers.google.com/identity/protocols/oauth2/web-server) and [Gemini terms](https://ai.google.dev/gemini-api/terms) reviewed. No Gemini evaluation or Gmail API write in Phase 7.

@@ -119,11 +119,24 @@ class Budget(Contract):
         return self
 
 
-class Paper(Contract):
+ResearchTerm = Literal["antibody", "biosignal", "cancer", "chemistry", "classification", "clinical", "concrete", "detection", "diagnosis", "diagnostic", "electronic", "energy", "evaluation", "finance", "financial", "forecasting", "groundwater", "health", "hospital", "imaging", "language", "materials", "medical", "molecular", "multilingual", "optimization", "patient", "polymer", "prediction", "retrieval", "risk", "segmentation", "sensor", "software", "speech", "testing", "text", "translation", "turbulence", "vision", "wearable"]
+
+
+class PublicationContext(Contract):
+    access: Literal["metadata only", "abstract only"] = "metadata only"
+    context: list[ResearchTerm] = Field(default_factory=list, max_length=8)
+
+    @model_validator(mode="after")
+    def bounded_terms(self):
+        if len(set(self.context)) != len(self.context) or self.context and self.access != "abstract only":
+            raise ValueError("Invalid research terms")
+        return self
+
+
+class Paper(PublicationContext):
     work_id: str
     title: str
     published: date
-    access: Literal["metadata only", "abstract only"] = "metadata only"
     doi: str | None = None
 
 

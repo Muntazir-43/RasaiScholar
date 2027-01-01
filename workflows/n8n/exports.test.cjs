@@ -67,6 +67,11 @@ for (const tool of ["W01", "W02"]) {
     const wrong = {...authorship, institutions:[{id:pair.institution, country_code:"KR"}]};
     const result = run({statusCode:200, body:{results:[
       {...work, authorships:[wrong]}, {...work, publication_date:"2011-01-01"}, work, work]}});
+    const tagged=run({statusCode:200,body:{results:[{...work,abstract_inverted_index:{
+      clinical:[3,7],Patients:[2],unreviewed:[1],finance:[-2],security:"malformed"
+    }}]}});
+    assert.deepEqual(tagged.items[0].paper.context,tool==="W02"?["clinical","patient"]:undefined);
+    assert.ok(!JSON.stringify(tagged).includes("unreviewed"));
     assert.equal(result.raw_hits, 2);
     assert.equal(result.items.length, 1);
     assert.equal(result.items[0].author, pair.author);

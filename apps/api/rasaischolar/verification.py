@@ -16,7 +16,7 @@ from pydantic import Field
 from . import official, openalex
 from .config import ROOT
 from .models import Contract
-from .ranking import alias
+from .ranking import alias, disputed
 
 
 class Batch(Contract):
@@ -80,6 +80,7 @@ def sources(state):
                 and r["work"] == lead["paper"]["work_id"]
                 and alias(r["name"]) == alias(lead["name"])
                 and r["author"] not in state.get("conflicts", [])
+                and not disputed(r["author"], r["work"])
             ):
                 found.append(src)
     return found
@@ -159,7 +160,7 @@ def parse(raw, request, payload, now):
                 + record["work"]
                 + " · "
                 + record["field"],
-                role=item.role,
+                role="Associate professor" if record["position"] in ("\u526f\u6559\u6388", "Associate Professor") else item.role,
                 email=item.email,
             )
         elif item.email or item.role:

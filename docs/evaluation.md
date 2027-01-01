@@ -49,3 +49,23 @@ Check metric arithmetic on known counts before scoring. A zero denominator is un
 ## Release demonstration
 
 After P0 gates pass, demonstrate consent → supported CV auto-fill → correction → confirmation → research → sourced shortlist → eligible selection → authorized Gmail draft → user-controlled opening. Verify history, deletion, revocation, two accounts and no-send. Use only synthetic student data and controlled mailboxes, crop identifying details and exclude tokens. Document a demo video, screenshots, real vs fixture modes, README reproduction steps, workflow JSON and import instructions, evidence date, post-trial limitations and observed results.
+
+## Phase 7 measured results · 1 January 2027
+
+[Protocol and run breakdown](phases/phase-7.md) · [Forty decisions and faculty evidence](phases/phase-7-audit.md) · [Score-free reviewer worksheet](phases/phase-7-review.md) · [Public metadata audit](../scripts/audit_publications.py)
+
+| Check | Observation | Interpretation |
+|---|---|---|
+| CV exact match | 95/95 populated facts, 15/15 expected blanks across 10 reference PDFs | Synthetic labeled formats only. Three initial failures fixed. No invented fields or corrections needed on final inputs |
+| Topic relevance | Development KR ML 8/10. Held-out JP vision 8/10, CN software engineering 4/10 and KR NLP 10/10. Pooled 30/40 (75%). Held-out 22/30 (73.3%) | All displayed leads retained. An isolated topic word, correction or disputed authorship was insufficient. A transfer of the method counts even across application areas. No claim of multilingual or domain equivalence |
+| Authority and reach | Initial 60 results, 7 faculty claims and 2 contacts. All 7/7 roles and 2/2 contacts supported. Zero claims among the 30 initially unseen. Three new official sources subsequently yielded three faculty and two contacts | 10/10 distinct roles and 4/4 claimed contacts after supplementation. Small, targeted sample. Do not generalize 100% precision or retrospectively credit the original runs |
+| Publication existence | 142 author/work occurrences, 139 distinct DOIs. 129 literal normalized title matches in Crossref, 2 instances resolved with subtitle, 11 Crossref misses checked via DataCite. Zero invented titles found | Author attribution is separate. Five work associations disputed across two names. Reversed names and initials required separate review |
+| Funding and routes | Zero positive openings or grant assertions in 60. Six of six official route records supported | Positive funding precision is unmeasured. Unknown eligibility stays unknown |
+| Local composition | 12/12 passed checks with distinct questions, subjects and bodies. No provider writes | Project and one paper in each. Methods and tone checked separately from validation. No Gemini judge |
+| Operations | 5/6 completed, 1/6 explicitly partial, 0 failures. Median 31.773 s, maximum 38.725 s | 100% completed or partial. Small cohort. Separate hostile-input, cancellation, replay and recovery tests |
+
+### Limits of this review
+
+The annotations come from the assistant's source review, separate from deterministic scoring. No independent human ratings or inter-rater agreement were obtained. The scorer did not supply the labels. See the worksheet to reproduce or challenge each one. Using only the unseen set would miss 75%. These are lead-level judgments, not proof that an author is a supervisor. Coauthorship can put one work in several rows. Replaying the same work after tuning measures regressions only.
+
+In the original held-out set a title word scored a conference sponsorship study, a correction and an ambiguous author. Replay now rejects the latter two. The ethics paper still illustrates a false positive. Initial China cases without a cited anchor stayed in the denominator. Adding terms helped distinguish specific experience but did not solve cross-field attribution. The Phase 6 rule gave all 20 JP/KR ML rows 50, the revised replay yields 50, 66 and 83. A different distribution alone is no evidence of higher precision. Do not use these cases as an untouched future holdout.

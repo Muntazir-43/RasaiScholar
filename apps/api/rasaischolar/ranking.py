@@ -9,6 +9,7 @@ from uuid import uuid5
 from .config import ROOT
 from .contracts import Match, Paper, Scholarship
 from .openalex import SEEDS
+from .official import REGISTRY
 from .research import grade, recent
 
 ROUTES = [
@@ -66,53 +67,92 @@ def contains(text, term):
     return " " + term + " " in " " + text + " "
 
 
+# Publisher metadata disagrees with the OpenAlex display name on these exact
+# author/work pairs. Keep the lead visible but require fresh manual resolution.
+DISPUTED = {
+    "A5010693174": {"W4400486570", "W4400209938"},
+    "A5049100391": {"W4399431381", "W4406324010", "W7236847349"},
+}
+
+
+def disputed(author, work):
+    return work in DISPUTED.get(author, ())
+
+
+def publication(paper):
+    # Notices and dataset deposits are not primary papers. A correction must not
+    # corroborate its own article even if its title repeats every query term.
+    return not (
+        re.match(r"^(?:(?:author|publisher) )?(?:correction|corrigendum|erratum|retraction|withdrawn|retracted|expression of concern)\b", words(paper.title))
+        or (paper.doi or "").lower().startswith("https://doi.org/10.5061/dryad.")
+    )
+
+
+def _keywords(text):
+    # Only compare public vocabulary locally. A generic topic word alone is not a domain.
+    return {
+        w.removesuffix("s") if w.endswith("s") and not w.endswith(("is", "ss")) else w
+        for w in words(text).split()
+        if w.isalpha() and len(w) >= 5 and w not in STOP
+    }
+
+
 def assess(papers, objective, facts):
     best = (0, 0, 0, "No supported title overlap with the selected topics.", None)
     interests = words(" ".join(facts.get("interests", [])))
     background = [
-        (
-            75,
-            "project or research",
-            facts.get("projects", []) + facts.get("thesis", []) + facts.get("publications", []),
-        ),
+        (75, "project or research", facts.get("projects", []) + facts.get("thesis", []) + facts.get("publications", [])),
         (50, "skill or experience", facts.get("skills", []) + facts.get("experience", [])),
         (25, "academic field", [e.get("field") or "" for e in facts.get("education", [])]),
     ]
-    for paper in papers:
-        title = words(paper.title)
-        specific = {t for t in title.split() if len(t) >= 5 and t not in STOP and t.isalpha()}
-        for topic in objective["topics"]:
-            terms = [term for term in TERMS[topic] if contains(title, term)]
-            if not terms:
+    for topic in objective["topics"]:
+        evidence = {}
+        titles = set()
+        for paper in papers:
+            if not publication(paper):
                 continue
-            shared = sorted(specific.intersection(interests.split()))
-            shared = [w for w in shared if not any(w in t.split() for t in terms)]
+            terms = [t for t in TERMS[topic] if contains(words(paper.title), t)]
+            key = (paper.doi or paper.work_id).casefold()
+            title = words(paper.title)
+            if terms and key not in evidence and title not in titles:
+                evidence[key] = (paper, terms)
+                titles.add(title)
+        for paper, terms in evidence.values():
+            # Keep a title anchor for the method. Auxiliary tags cannot establish one.
+            excluded = _keywords(" ".join(TERMS[topic])) | {"language", "using", "method", "application", "approach", "performance"}
+            title_terms = _keywords(paper.title) - excluded
+            tags = _keywords(" ".join(paper.context)) - excluded - title_terms
+            # "Materials" often comes from "Materials and methods" in unrelated
+            # abstracts. Require an independent domain cue before crediting it.
+            if not (title_terms | tags) & {"polymer","chemistry","electronic","molecular","concrete","framework","alloy","copolymer","fabrication","semiconductor"}:
+                tags.discard("material")
+            interests_shared = _keywords(interests) & (title_terms | tags)
             direct = any(contains(interests, t) for t in terms)
-            alignment = 75 if direct and shared else 50
+            repeated = len(evidence) > 1
+            alignment = 50 + 25 * int(repeated) + 25 * int(direct and bool(interests_shared))
             experience = 0
-            why = "No confirmed background overlap with this title."
+            why = "No confirmed experience matches this method or its context."
+            context = set(interests_shared)
             for score, label, entries in background:
-                overlap = next(
-                    (t for t in terms if any(contains(words(x), t) for x in entries)), None
-                )
-                if overlap:
-                    experience = score
-                    why = f"Confirmed {label} overlaps on “{overlap}”."
-                    break
+                for entry in entries:
+                    match = next((t for t in terms if contains(words(entry), t)), None)
+                    extra = _keywords(entry) & (title_terms | tags)
+                    # A related domain without the method provides weaker evidence.
+                    points = score if match else min(50, score) if extra else 0
+                    if match and len(extra) >= 2:
+                        points = min(100, points + 25)
+                    if points > experience:
+                        experience = points
+                        context = interests_shared | extra
+                        why = f"Confirmed {label} overlaps on “{match or min(extra)}”."
             reason = f"{topic} · Title mentions “{terms[0]}”. "
-            if direct:
-                reason += (
-                    "Your interests share the phrase"
-                    + (f" and “{shared[0]}”" if shared else "")
-                    + ". "
-                )
-            result = (
-                grade(alignment, experience),
-                alignment,
-                experience,
-                reason + why,
-                paper.work_id,
-            )
+            if repeated:
+                reason += f"{len(evidence)} distinct titles support this topic. "
+            if context:
+                reason += "Shared context includes " + ", ".join(sorted(context)[:3]) + ". "
+                if context & tags:
+                    reason += "Uses abstract terms. "
+            result = (grade(alignment, experience), alignment, experience, reason + why, paper.work_id)
             if result[:3] > best[:3]:
                 best = result
     return best
@@ -145,6 +185,10 @@ def review(row, now):
         if item:
             item.email = None
         return "Stale evidence"
+    if (disputed(row.professor_id, row.source_work)
+        or any(disputed(row.professor_id, p.work_id) for p in row.papers)):
+        row.identity, row.evidence, row.contact = "conflict", None, "unverified"
+        return "Publication attribution is disputed"
     if row.identity != "professor" or not item or not item.role:
         return "Official faculty identity required"
     if not item.email or row.contact != "verified":
@@ -152,7 +196,7 @@ def review(row, now):
     if row.recruitment == "not accepting" or row.eligibility == "incompatible":
         return "Recruitment or eligibility restriction"
     if row.topic_grade < 50 or not any(
-        p.work_id == row.supporting_work and recent(p.published, now.date()) for p in row.papers
+        p.work_id == row.supporting_work and publication(p) and recent(p.published, now.date()) for p in row.papers
     ):
         return "Recent topic evidence required"
     return None
@@ -212,12 +256,23 @@ def project(job, state, facts, now):
     for lead in state["leads"]:
         author = lead["author"]
         parsed = map(Paper.model_validate, state["papers"].get(author, []))
-        papers = [p for p in parsed if recent(p.published, now.date())]
+        papers = [p for p in parsed if recent(p.published, now.date()) and publication(p)]
+        conflict = (author in state.get("conflicts", []) or disputed(author, lead["paper"]["work_id"])
+                    or any(disputed(author, p.work_id) for p in papers))
+        if conflict:
+            papers = []
         fit, topic, experience, reason, work = assess(papers, job["objective"], facts)
+        if conflict:
+            reason = "Publication attribution is disputed. Review the author and original source."
         verdict = state.get("verdicts", {}).get(author, {})
         evidence = dict(verdict["evidence"]) if verdict.get("evidence") else None
+        if evidence:
+            mapping = next((r for r in REGISTRY.values() if r["url"] == evidence["url"]), {})
+            if job["objective"]["degree"] not in mapping.get("degrees", ["MS", "PhD"]):
+                evidence["email"] = None
+                evidence["basis"] += " · Supervision at this degree level is unconfirmed."
         identity = verdict.get("identity", "author")
-        if author in state.get("conflicts", []):
+        if conflict:
             identity, evidence = "conflict", None
         row = Match(
             id=uuid5(job["id"], author),

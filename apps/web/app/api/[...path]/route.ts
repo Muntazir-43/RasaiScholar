@@ -1,3 +1,4 @@
+import { workspaceRead } from "@/lib/workspace-read";
 import { NextRequest, NextResponse } from "next/server";
 import { api, auth, localFetch } from "@/lib/server-session";
 
@@ -140,7 +141,10 @@ async function route(req: NextRequest, context: Route) {
   const forward = (value:string) => localFetch(url, { method, body,
     headers:{Authorization:"Bearer " + value, "Content-Type":req.headers.get("content-type") ?? "",
       "Idempotency-Key":req.headers.get("idempotency-key") ?? ""} });
-  let response = await forward(token);
+  const initialToken = token;
+  let response = await workspaceRead(method, () => forward(initialToken), reason => {
+    if (process.env.RS_LOCAL_AUTH_TESTS === "1") console.warn("Workspace read retry", reason);
+  });
   if (response.status === 401 && !updated) {
     token = await renew();
     if (token) response = await forward(token);

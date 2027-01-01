@@ -1,0 +1,134 @@
+[
+  {
+    "topic": "ML",
+    "paper": {
+      "work_id": "W4409147844",
+      "title": "Machine learning in point-of-care testing: innovations, challenges, and opportunities",
+      "published": "2025-04-02",
+      "doi": "https://doi.org/10.1038/s41467-025-58527-6",
+      "access": "metadata only"
+    },
+    "project": "Machine learning for portable diagnostic testing"
+  },
+  {
+    "topic": "ML",
+    "paper": {
+      "work_id": "W4412014213",
+      "title": "Advances in Machine-Learning-Driven CO 2 Geological Storage: A Comprehensive Review and Outlook",
+      "published": "2025-07-04",
+      "doi": "https://doi.org/10.1021/acs.energyfuels.5c02370",
+      "access": "metadata only"
+    },
+    "project": "Machine learning estimates of soil permeability"
+  },
+  {
+    "topic": "ML",
+    "paper": {
+      "work_id": "W4410242161",
+      "title": "Accelerating antibody discovery and optimization with high-throughput experimentation and machine learning",
+      "published": "2025-05-09",
+      "doi": "https://doi.org/10.1186/s12929-025-01141-x",
+      "access": "metadata only"
+    },
+    "project": "Machine learning for sequence classification"
+  },
+  {
+    "topic": "ML",
+    "paper": {
+      "work_id": "W4404823970",
+      "title": "CopDDB: a descriptor database for copolymers and its applications to machine learning",
+      "published": "2025-01-01",
+      "doi": "https://doi.org/10.1039/d4dd00266k",
+      "access": "metadata only"
+    },
+    "project": "Machine learning for polymer property prediction"
+  },
+  {
+    "topic": "ML",
+    "paper": {
+      "work_id": "W4408793232",
+      "title": "Uncertainty in Machine Learning and Future Computers",
+      "published": "2025-03-24",
+      "doi": "https://doi.org/10.1109/mc.2025.3536056",
+      "access": "metadata only"
+    },
+    "project": "Machine learning calibration across mobile devices"
+  },
+  {
+    "topic": "NLP",
+    "paper": {
+      "work_id": "W7167892328",
+      "title": "Natural Language Processing Applied to Psychiatric Clinical Notes: Scoping Review",
+      "published": "2026-07-10",
+      "doi": "https://doi.org/10.2196/91249",
+      "access": "metadata only"
+    },
+    "project": "Natural language processing for Urdu discharge summaries"
+  },
+  {
+    "topic": "NLP",
+    "paper": {
+      "work_id": "W7134117706",
+      "title": "Large language models meet NLP: a survey",
+      "published": "2026-03-07",
+      "doi": "https://doi.org/10.1007/s11704-025-50472-3",
+      "access": "metadata only"
+    },
+    "project": "Evaluating language models for news classification"
+  },
+  {
+    "topic": "NLP",
+    "paper": {
+      "work_id": "W4414780862",
+      "title": "Application and clinical utility assessment of natural language processing-based software for copy-number variants interpretation",
+      "published": "2025-10-03",
+      "doi": "https://doi.org/10.1186/s12967-025-07063-4",
+      "access": "metadata only"
+    },
+    "project": "Natural language processing for genetic terminology"
+  },
+  {
+    "topic": "NLP",
+    "paper": {
+      "work_id": "W4399801878",
+      "title": "Natural language processing assisted detection of inappropriate proton pump inhibitor use in adult hospitalised patients",
+      "published": "2024-06-19",
+      "doi": "https://doi.org/10.1136/ejhpharm-2024-004126",
+      "access": "metadata only"
+    },
+    "project": "Natural language processing for medication extraction"
+  },
+  {
+    "topic": "ML",
+    "paper": {
+      "work_id": "W4402518893",
+      "title": "From Data to Discovery: Recent Trends of Machine Learning in Metal–Organic Frameworks",
+      "published": "2024-09-12",
+      "doi": "https://doi.org/10.1021/jacsau.4c00618",
+      "access": "metadata only"
+    },
+    "project": "Machine learning for porous materials"
+  },
+  {
+    "topic": "ML",
+    "paper": {
+      "work_id": "W4403493448",
+      "title": "An Overview of Machine Learning for Portfolio Optimization",
+      "published": "2024-10-17",
+      "doi": "https://doi.org/10.3905/jpm.2024.1.639",
+      "access": "metadata only"
+    },
+    "project": "Financial forecasting with machine learning"
+  },
+  {
+    "topic": "ML",
+    "paper": {
+      "work_id": "W4410870176",
+      "title": "Machine learning in biosignal analysis from wearable devices",
+      "published": "2025-08-26",
+      "doi": "https://doi.org/10.1039/d5mh00451a",
+      "access": "metadata only"
+    },
+    "project": "Machine learning for wearable sensor signals"
+  }
+]

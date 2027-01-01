@@ -80,3 +80,7 @@ Use CSS for the staggered entrance (55–175 ms offsets), a single 1.8 s landsca
 | /settings | Working appearance preference and account availability | Profile, privacy, consent, Gmail disconnect and erasure |
 
 After phase approval, each production screen must retain this evidence hierarchy and describe missing, stale or unavailable data explicitly. Recheck keyboard navigation, labels, focus restoration, contrast, image loading and overflow at 375, 768, 1280 and 1440 px in light and dark. See the [Phase 1.1 report](phases/phase-1-1.md), [integration contracts](integration-contracts.md) and [requirements traceability](requirements-traceability.md).
+
+## Phase 7 shortlist
+
+Lead, faculty and selectable counts make the gap between discovery and contact verification visible before filtering. Show topic and experience values, the cited paper and context attribution together. Keep funding, recruitment and eligibility separate. A filtered empty state offers a reset. An unavailable contact stays blocked with a reason. The responsive results and detail views retain the theme, typographic hierarchy, focus controls and reduced-motion behavior. [Browser evidence](phases/phase-7.md).

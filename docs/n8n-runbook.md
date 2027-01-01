@@ -1,5 +1,28 @@
 # n8n and external tool runbook
 
+## Phase 7 Cloud checkpoint
+
+**1 January 2027** · Owner-approved changes limited to W02 terms and W03 sources. All four active graphs were read back and compared with the corresponding inactive [recovery files](../workflows/n8n/README.md). Node parameters and edges matched after removing instance assignments, webhook IDs and private paths. Confirmed distinct bindings privately, no pins, no execution payload retention. Cloud expiration remains 11 January at 16:00 PKT. **Stop all live workflow calls on 9 January 2027 at 16:00 PKT (11:00 UTC)** even if the dashboard indicates available time. Preserve the consumed Gmail guard.
+
+| Workflow | ID | Active version captured | Validation |
+|---|---|---|---|
+| [W01 discovery](../workflows/n8n/RS-W01.json) | HjQMQvk0XsvDeQZk | c8fbfb37-c5cc-4715-a615-2ce18f5b6140 | Unchanged, live research |
+| [W02 papers](../workflows/n8n/RS-W02.json) | nVPQV7i8FVLoXkM0 | c2004db0-0555-4dd9-9afc-9e2bf5cb7fc8 | Seven configurations and graph validated, pinned 61 succeeded |
+| [W03 verification](../workflows/n8n/RS-W03.json) | QuivQ15XT080PyuA | 530d418f-acb0-4c02-9d76-1589b01f20e5 | Six configurations and graph validated. Eight-source intermediate 97489c9d-b47b-49f5-985d-151a47f5a892 and eleven-source final. Pinned 62 and 92 succeeded |
+| [W04 coordination](../workflows/n8n/RS-W04.json) | WjXcluPmdN0Nf105 | a8af8a3e-5340-4759-a528-b4ca9b4598ae | Unchanged, readback and offline tests only |
+
+Inspected MCP capabilities, preferences, SDK patterns and node schemas before edits. The sanitized SDK check flagged the existing Bearer binding for reuse. Verified the actual assignment in Cloud. No credential recreation. Local tests exercise exported logic without publishing. Clean-instance restore still requires separate authorization.
+
+| Meter | Accounting |
+|---|---|
+| Operator | One worker. 160 production cap plus 80 outside the worker, 240 maximum for Phase 7. Keep 300 trial executions reserved. Stop early on account uncertainty. Retain the private ledger |
+| n8n | 3 scouting + 29 original job calls + 2 supplemental W03 + 15 regression = 49 production attempts from 12:18:55 to 16:56:29 UTC. Add 3 pinned attempts for **52/240**. W01 12, W02 27, W03 10 in production, W04 zero |
+| Owner readings | Initially 24/1,000 used, 11 days left, 99% OpenAlex. After six searches 56/1,000 used, 11 days left, 90%. The 32 increase is consistent with 32 production calls. Counting every attempt against the initial balance gives a conservative estimate of 924 remaining before unrelated use. **Final owner confirmation 73/1,000 used, 927 remaining, OpenAlex 85%, no paid services activated**. The observed 49-execution increase matches production attempts. The three pinned checks are included in the internal allocation regardless of billing |
+| OpenAlex | 3 scouting + 88 primary + 45 regression requests at 10 credits each = 1,360 observed credits. Last balance 8,500. Reset 07:36 UTC. No inference, abstract reconstruction or full-text requests. [Cost reference](https://help.openalex.org/access/example-costs/) |
+| Other | Independent public DOI and source checks outside the n8n meter. No Gemini tokens or Gmail writes. Last confirmed billing disabled. No plan change or additional spend. MCP does not provide billing or authoritative child-execution deltas |
+
+For the Cloud exit, follow the [zero-software-cost local recovery procedure](../workflows/n8n/README.md#optional-local-community-edition-recovery-at-zero-software-cost). No automatic failover. Keep fixture mode available.
+
 ## Phase 6 · W04 operating record · 1 January 2027
 
 [RS-W04 Draft Coordination](../workflows/n8n/RS-W04.json) · ID WjXcluPmdN0Nf105 · published version a8af8a3e-5340-4759-a528-b4ca9b4598ae. The other three workflows were left unchanged. Existing W01–W03 transfer contracts and the 9 January 2027 11:00 UTC stop still apply.

@@ -179,6 +179,8 @@ def graph_for(job, saver, context):
 
     def rank(s):
         gap = s["gap"]
+        if any(ranking.disputed(x["author"], x["paper"]["work_id"]) for x in s["leads"]):
+            gap = gap or "IDENTITY_CONFLICT"
         if not gap and any(not s["papers"].get(x["author"]) for x in s["leads"]):
             gap = "EVIDENCE_GAP"
         return {"action": "end", "reason": "evidence_weighted_fit", "gap": gap}
@@ -201,7 +203,7 @@ def graph_for(job, saver, context):
 def prepare(db, job, s, now):
     q = query_for(s, job["objective"])
     checking = q.tool == "W03"
-    key = Jsonb({"registry": "faculty-1" if checking else "oa-1", **q.payload()})
+    key = Jsonb({"registry": "faculty-2" if checking else "oa-terms-1", **q.payload()})
     op = uuid5(
         job["id"],
         q.tool + ":" + str(s["verified_offset"] if checking else s["offset"]) + ":" + s["topic"],
