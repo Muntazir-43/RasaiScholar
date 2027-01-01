@@ -196,7 +196,11 @@ export type AcceptedOutreach = {
 export type Item = {
   id: string;
   match_id: string;
-  state: "queued" | "blocked" | "cancelled" | "failed";
+  state: "queued" | "blocked" | "cancelled" | "failed" | "coordinating" | "writing" | "created" | "reconciliation_required" | "reconnect_required";
+  professor: string | null;
+  created_at: string | null;
+  mailbox: string | null;
+  version: string | null;
   reason: string | null;
 };
 export type OutreachStatus = {
@@ -221,9 +225,37 @@ export type OutreachStatus = {
   run_id: string;
 };
 export type Connection = {
-  connected: false;
-  available: false;
-  reason: "OAUTH_DISABLED";
+  connected: boolean;
+  available: boolean;
+  reason: string | null;
+  label: string | null;
+  version: string | null;
+  target: "off" | "self" | "verified";
+  remaining: number;
+};
+export type Review = {
+  id: string;
+  match_id: string;
+  professor: string;
+  recipient: string;
+  subject: string;
+  body: string;
+  source: string;
+  paper: string;
+  basis: string;
+  alternates: Array<string>;
+  signoffs: Array<string>;
+  regenerated: boolean;
+  method: string;
+};
+export type ReviewRequest = {
+  revision_id: string;
+  regenerate: string | null;
+};
+export type Approval = {
+  review_id: string;
+  subject: string;
+  body: string;
 };
 export type Research = {
   mode: "fixture" | "live";
@@ -235,5 +267,7 @@ export type Outreach = {
   revision_id: string;
   match_ids: Array<string>;
   approved: true;
-  connection_version: "fixture-only";
+  connection_version: "fixture-only" | string;
+  approvals: Array<Approval>;
+  destination: "self" | "verified" | "off";
 };

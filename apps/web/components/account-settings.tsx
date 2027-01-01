@@ -32,7 +32,7 @@ export function AccountSettings() {
       <ShieldCheck aria-hidden className="size-5 shrink-0 text-accent" />
       {info.deleting ? "Deletion pending. Retry below." :
         "Age and privacy consent recorded " + new Date(info.consented_at).toLocaleDateString() + "."}</p>}
-    <Button variant="outline" disabled={busy} className="mt-4" onClick={() => submit()}><LogOut aria-hidden />Sign out</Button>
+    <Button variant="outline" disabled={busy||(!info&&!error)} className="mt-4" onClick={() => submit()}><LogOut aria-hidden />Sign out</Button>
     <details className="mt-6 border-t border-line pt-4">
       <summary className="min-h-11 cursor-pointer font-semibold text-danger">Delete account</summary>
       <p className="text-sm leading-relaxed text-muted">This permanently deletes your sign-in, consent and every profile revision. It cannot be undone. Drafts stored outside RasaiScholar remain yours.</p>

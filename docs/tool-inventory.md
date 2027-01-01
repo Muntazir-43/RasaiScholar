@@ -1,5 +1,11 @@
 # Tool inventory
 
+## Phase 6 · 1 January 2027
+
+Checked main locally and on GitHub, read the full PRD with PyMuPDF, master prompt, project documents and prior report. No applicable AGENTS.md. Used PDF, LangGraph, FastAPI, Python backend, database, Supabase and PostgreSQL best practices, security, frontend, UI/UX, LLM evaluation and testing skills. Context7 covered PyJWT validation with required claims. Consulted official Google OAuth, OpenID Connect, draft creation, Gemini terms and model references. Used Gemini Docs search and a single isolated free-tier evaluation with fixed public themes. Supabase CLI managed only disposable databases. Playwright Chrome and axe exercised the UI.
+
+n8n MCP context, preferences, project, workflow and credential discovery, SDK reference, web app and transformation guidance, node discovery and definitions, node and graph validation, creation, credential correction, readback, pin preparation, tests, execution lookup and publication were used for W04. No billing or credential creation operation. Owner confirmed configuration. [Operating record](n8n-runbook.md).
+
 ## Phase 5 · 31 December 2026
 
 - Read the full twelve-page PRD via PyMuPDF, master prompt, README, approved report and architecture, contracts, design, security, planning and evaluation records. No applicable AGENTS.md found. Applied PDF, langgraph-engineer, python-backend-engineer, fastapi-engineer, supabase, supabase-postgres-best-practices, database-engineer, production-security, frontend-engineer, ui-ux-designer and software-testing skills. Git CLI confirmed the approved SHA locally and on GitHub.

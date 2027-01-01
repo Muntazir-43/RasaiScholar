@@ -1,5 +1,11 @@
 # Integration contracts v1
 
+## Phase 6 · Active contracts superseding fixture-only behavior
+
+- Gmail status returns availability, masked label, version, remaining capacity and a destination policy. Start requires a local return enum. GET callback consumes owner and session state, then redirects to a fixed local page. DELETE fences and revokes. POST /oauth/gmail/open validates the current version and returns only a Gmail Drafts URL for that account.
+- POST /reviews/{run_id} takes revision_id and optional regenerate match UUID. The owner receives checked proposals for the exact saved set. POST /outreach requires explicit approval, revision, run, exact distinct matches, destination policy, current connection UUID, each review ID and the final subject/body. Review digests bind idempotency. Missing, stale, overlapping or unsupported data blocks the batch.
+- W04 accepts exactly one opaque operation, request, item, approval and single-use challenge (distinct UUIDv4), attempt 1–3, version 1, tool W04, action create_draft, scope gmail.compose, three true flags and 60-second issue/expiry milliseconds. It returns a decision, correlations, attempt and timestamp on the authenticated connection. FastAPI's worker owns replay control and all mailbox actions. No provider retry. Pre-write failures may be resubmitted with fresh checks and a new reservation. A lost result after consumption is reconciliation_required. Status remains historical even if the user later edits or deletes a draft in Gmail.
+
 ## Phase 5 · W03 and explicit selection
 
 - W03 accepts only authenticated HTTPS POST, v1, registry `faculty-1`, opaque UUIDs for operation, run and request, attempt 1–3, issuance and expiry exactly 60 s apart, and one or two source records. One source reserves a policy request and a profile read. Payloads over 4096 characters, duplicates, unknown fields or invalid time windows are rejected. Each record contains source ID, public author, institution and work IDs, the approved identity and role markers and at most one explicit public email. No destination URL, student text, raw HTML or account identity.

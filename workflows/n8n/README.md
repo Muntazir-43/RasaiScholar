@@ -1,5 +1,14 @@
 # Restoring public discovery and verification
 
+## Phase 6 draft coordination
+
+[RS-W04](RS-W04.json) is an inactive copy of version a8af8a3e-5340-4759-a528-b4ca9b4598ae on workflow WjXcluPmdN0Nf105. The production graph contains Webhook 2.3, Code 2, If 2.4 and Respond to Webhook 1.5. No Gmail connection or data store belongs in n8n.
+
+1. Restore only with approval into an isolated inactive workflow. Install a separate Header Auth credential named RasaiScholar W04 with header X-Rasai-Key and a random 64-character hexadecimal secret. Supply the same value as RS_W04_KEY only in the ignored root environment. Never reuse another workflow's assignment.
+2. Replace the placeholder with a fresh private 32-character lowercase hexadecimal path. Save the W04 mapping in ignored private/rs-w04.json using the same structure as W03. Check the actual credential ID, all nodes and branches, timeout 12 seconds, no saved execution payloads and zero pins by readback. Never trust automatic credential assignment.
+3. Validate in the SDK. Exercise allowed, expired, denied, malformed and wrong-auth cases with synthetic data. Confirm the correlated result directly before enabling worker coordination. Preserve the original W01–W03 assignments. The returned decision carries no mailbox authority on its own.
+4. On mismatch disable Gmail admissions, pause the worker, resolve any writing items manually and have an authorized operator unpublish W04 or restore the exact reviewed version. Never reset a provider guard or replay a consumed permit. Export immediately and verify redaction after every approved update.
+
 [RS-W01](RS-W01.json) and [RS-W02](RS-W02.json) are inactive copies of the two published designs. They contain no assignments to a Cloud account, credentials, production paths or pinned payloads. See the [evidence](../../docs/phases/phase-4.md) for version IDs. A JSON import alone cannot recover secrets.
 
 ## Phase 5 official verification

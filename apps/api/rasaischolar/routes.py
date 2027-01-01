@@ -93,7 +93,11 @@ def erase(body: Erasure, request: Request, user: Owner) -> dict[str, str]:
                       payload={"email": user.email, "password": body.password.get_secret_value()})
     if not fresh.is_success or fresh.json()["user"]["id"] != str(user.id):
         fail(403, "REAUTH_REQUIRED")
+    from .gmail import disconnect
+    disconnect(settings,user.id)
     with store.transaction(settings, user.id) as db:
+        if db.execute("select 1 from rs_private.mailbox where owner_id=%s",(user.id,)).fetchone():
+            fail(409,"DISCONNECT_FIRST")
         store.fence_deletion(db, user.id)
     # A failed upstream deletion can be retried after a fresh login. The fence remains.
     logout = auth_call(request, "POST", "/logout?scope=global", fresh.json()["access_token"])

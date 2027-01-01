@@ -1,8 +1,17 @@
 # RasaiScholar
 
-RasaiScholar is a local portfolio project for Pakistani MS and PhD applicants exploring research supervisors in China, South Korea and Japan. Phase 2 adds real local Supabase accounts, consent, CV review, confirmed profile history and deletion. Phase 3 adds persisted research using fictional faculty, a real local worker and saved activity. Phase 4 adds optional public discovery and recent papers via W01 and W02. [Phase 5](docs/phases/phase-5.md) adds W03 official evidence, transparent research fit, six scholarship routes and saved selections. [Live evidence](docs/phases/phase-4.md). Gmail remains disconnected. [Phase 3 evidence](docs/phases/phase-3.md) · [Manual readiness steps](docs/phase-3-readiness.md). [Phase 2 evidence](docs/phases/phase-2.md) · [Landing design](docs/phases/phase-1-2.md).
+RasaiScholar is a local portfolio project for Pakistani MS and PhD applicants exploring research supervisors in China, South Korea and Japan. Phase 2 adds real local Supabase accounts, consent, CV review, confirmed profile history and deletion. Phase 3 adds persisted research using fictional faculty, a real local worker and saved activity. Phase 4 adds optional public discovery and recent papers via W01 and W02. [Phase 5](docs/phases/phase-5.md) adds W03 official evidence, transparent research fit, six scholarship routes and saved selections. [Live evidence](docs/phases/phase-4.md). [Phase 6](docs/phases/phase-6.md) adds checked local outreach review, opt-in Gmail OAuth and W04 coordination. Ordinary startup disables Gmail. [Phase 3 evidence](docs/phases/phase-3.md) · [Manual readiness steps](docs/phase-3-readiness.md). [Phase 2 evidence](docs/phases/phase-2.md) · [Landing design](docs/phases/phase-1-2.md).
 
 ![RasaiScholar landing page](docs/phases/screenshots/phase-1-2/hero.webp)
+
+## Controlled Gmail test
+
+First install dependencies and use the disposable stack instructions below. The default remains offline. Read the [phase evidence](docs/phases/phase-6.md), [operating limits](docs/n8n-runbook.md) and [credential recovery guide](workflows/n8n/README.md). Reconfirm authorization, trial capacity and the expiry before any new calls.
+
+1. Configure the Google Web client, tester accounts, environment and separate W04 credential from the readiness and recovery guides. Build Next and run its production server bound to 127.0.0.1 on port 3000. Never use development access logs for the callback.
+2. Use the existing disposable launcher in serve mode with --live --gmail for controlled consent only. Only after separate explicit authorization, the additional --self-test switch permits one approved draft to the verified connected mailbox. Never remove private/controlled-draft.claim to replay an uncertain write. No command here enables professor-addressed writes.
+3. Create two synthetic RasaiScholar accounts with separate browser profiles. On each, connect its own controlled tester at Settings. Use only fictional profile facts. Save the exact verified contact, prepare and inspect its supported inquiry. Confirm the self-only banner, destination and review checkbox before the authorized write. Observe provider status and account choice, never send. Disconnect both before closing the stack.
+4. The disposable database and encryption key do not persist after shutdown. Grant revocation may need the user's [Google connections page](https://myaccount.google.com/connections) if the session is interrupted. Saved Gmail drafts remain under user control.
 
 ## Local setup
 

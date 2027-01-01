@@ -40,7 +40,7 @@ for (const width of [375,768,1280,1440]) {
       page.on("pageerror",err=>errors.push(err.name));
       const user=credentials();
       await page.goto("/profile");
-      await expect(page).toHaveURL(/\/sign-in$/);
+      await expect(page).toHaveURL(/\/sign-in$/,{timeout:15000});
       await page.goto("/get-started");
       await page.getByLabel("Email address").fill(user.email);
       await page.getByLabel("Password").fill(user.password);

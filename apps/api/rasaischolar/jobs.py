@@ -80,6 +80,12 @@ def submit(db, owner, body, key, parent=None):
     store.require_current_profile(db, owner, body.revision_id)
     kind = "outreach" if isinstance(body, Outreach) else "research"
     payload = body.model_dump(mode="json")
+    live_outreach=kind=="outreach" and body.connection_version!="fixture-only"
+    if kind=="outreach":
+        import json, hashlib
+        edits=payload.pop("approvals")
+        if not live_outreach and edits:fail(409,"INVALID_RUN")
+        payload["review_digest"]=hashlib.sha256(json.dumps(edits,sort_keys=True).encode()).hexdigest()
     prior = db.execute("""select * from rs_private.job
         where owner_id=%s and kind=%s and request_key=%s""", (owner, kind, key)).fetchone()
     if prior:
@@ -88,14 +94,18 @@ def submit(db, owner, body, key, parent=None):
         return prior
     revision = store.revision(db, owner, body.revision_id)
     now = clock(db)
-    mode = getattr(body, "mode", "fixture")
+    mode = "live" if live_outreach else getattr(body, "mode", "fixture")
     if mode == "live" and os.environ.get("RS_LIVE_ENABLED") != "1":
         fail(503, "LIVE_DISABLED")
     budget = Budget(provider=mode).model_dump()
     if kind == "outreach":
         if not (revision["facts"]["skills"] or revision["facts"]["projects"]):
             fail(409, "GROUNDING_REQUIRED")
-        items, objective = selected_items(db, owner, body, now)
+        if live_outreach:
+            from . import outbox
+            items,objective,guards=outbox.admit(db,owner,body,now)
+        else:
+            items, objective = selected_items(db, owner, body, now)
     else:
         if not parent and db.execute("""select count(*) as n from rs_private.job where owner_id=%s
                 and kind='research' and retry_of is null and queued_at>now()-interval '1 hour'""",
@@ -111,6 +121,8 @@ def submit(db, owner, body, key, parent=None):
         values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) returning *""",
         (owner,kind,body.revision_id,revision["revision_number"],Jsonb(objective),key,Jsonb(payload),
          deadline,Jsonb(budget),getattr(body,"run_id",None),Jsonb(items),parent and parent["id"],mode)).fetchone()
+    if live_outreach:
+        outbox.reserve(db,job,guards,body.connection_version)
     event(db, job, "queued", "retry_requested" if parent else "request_accepted", "queued")
     return job
 
@@ -133,7 +145,10 @@ def command(db, owner, kind, identifier, action, key):
     else:
         if job["state"] in TERMINAL:
             fail(409,"TERMINAL_JOB")
-        items = [{**i,"state":"cancelled"} for i in job["items"]]
+        if job["kind"]=="outreach" and job["mode"]=="live":
+            from . import outbox
+            outbox.cancel(db,job)
+        items = [{**i,"state":"cancelled"} if i["state"] in ("queued","coordinating") else i for i in job["items"]]
         result = db.execute("""update rs_private.job set state='cancelled',stage='cancelled',
             finished_at=clock_timestamp(),lease_until=null,items=%s
             where id=%s and owner_id=%s returning *""",(Jsonb(items),identifier,owner)).fetchone()

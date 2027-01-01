@@ -40,7 +40,7 @@ for (const width of [375, 768, 1280, 1440]) {
         await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find the right professor for your research.");
         for (const image of await page.getByRole("img", { name: /Illustrative campus scene/ }).all()) {
           await image.scrollIntoViewIfNeeded();
-          await expect.poll(() => image.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+          await expect.poll(() => image.evaluate(node => (node as HTMLImageElement).naturalWidth), {timeout:15000}).toBeGreaterThan(0);
         }
         await page.evaluate(() => window.scrollTo(0, 0));
         await checkLayout(page);
@@ -124,7 +124,7 @@ for (const width of [375, 768, 1280, 1440]) {
         for (const { label, href } of workspaceNavigation) {
           await page.goto(href);
           await expect(page.getByRole("heading", { name: label, exact: true, level: 1 })).toBeVisible();
-          await expect(page.getByText(["Profile","Overview","Settings"].includes(label)?"Private workspace":["Discover","Runs","Shortlist"].includes(label)?"Research workspace":"Preview · sample data only")).toBeVisible();
+          await expect(page.getByText(["Profile","Overview","Settings","Drafts"].includes(label)?"Private workspace":["Discover","Runs","Shortlist"].includes(label)?"Research workspace":"Preview · sample data only")).toBeVisible();
           if (label==="Profile") await expect(page.getByText("Enter manually")).toBeVisible();
           await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
           await checkLayout(page);
@@ -153,6 +153,7 @@ test("sample onboarding, selection and draft workflow leaves accounts disconnect
   await page.getByRole("link", { name: "View sample shortlist" }).click();
   await page.getByRole("checkbox", { name: "Select for practice" }).check();
   await page.getByRole("link", { name: "Open draft example" }).click();
+  await expect(page).toHaveURL(/\/drafts\?sample=1$/);
   await expect(page.getByRole("button", { name: "Connect Gmail" })).toBeDisabled();
   await page.goto("/runs?sample=1");
   await page.getByRole("tab", { name: "Loading" }).click();

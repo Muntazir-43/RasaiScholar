@@ -30,7 +30,7 @@ def generate():
     for name in ("Education", "Facts", "Proposal", "Revision", "Summary", "Objective", "Budget",
                  "Job", "History", "Event", "Events", "Paper", "Evidence", "Scholarship", "Selection", "Match", "Matches",
                  "Accepted", "AcceptedOutreach", "Item", "OutreachStatus", "Connection",
-                 "Research", "Outreach"):
+                 "Review", "ReviewRequest", "Approval", "Research", "Outreach"):
         lines.append(f"export type {name} = {{")
         for key, field in schemas[name]["properties"].items():
             lines.append(f"  {key}: {ts(field)};")

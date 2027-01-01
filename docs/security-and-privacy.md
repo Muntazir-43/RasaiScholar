@@ -1,5 +1,13 @@
 # Security and privacy plan
 
+## Phase 6 · Google and draft controls
+
+The [server adapter](../apps/api/rasaischolar/gmail.py) uses the [web flow](https://developers.google.com/identity/protocols/oauth2/web-server), [OpenID identity checks](https://developers.google.com/identity/openid-connect/openid-connect), offline access, S256 PKCE, an encrypted verifier and nonce, hashed single-use state, a ten-minute window and validated issuer, audience, signature, email and subject. Require only openid, email and [gmail.compose](https://developers.google.com/workspace/gmail/api/auth/scopes). Compose can also permit sending. The sole message operation in code is [draft creation](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/create).
+
+Only use a production Next build for consent. No access logs, query logging, traces or screenshots of real OAuth or drafts. The browser callback is restricted to the registered loopback host and forwarded to authenticated FastAPI with the same session. AES-GCM ciphertext is bound to owner, purpose or record version, and key ID. A fresh backend-only key is injected for each disposable database lifetime. A durable deployment requires independently managed retained keys, rotation and re-encryption before upgrading. Do not reuse the disposable launcher against retained data.
+
+A disconnect immediately fences a grant before remote revocation. Failed revocation requires retry. If the stack is lost, remove access from [Google connections](https://myaccount.google.com/connections). Disconnect both testers before shutdown. Existing provider drafts remain under the user's control. No external writes are allowed for ordinary regression tests.
+
 ## Phase 5 · Approved local retrieval
 
 The [official source reader](../apps/api/rasaischolar/official.py) accepts a reviewed key only. It restricts HTTPS, port, host suffix and canonical path, rejects non-public DNS answers, pins the socket address, checks the peer before and after TLS and verifies the certificate against the hostname. No redirects, proxy settings, login, browser automation, cookies, external scripts, archives or compressed responses. Limits are 64 KiB for robots policy, 1 MiB for profile HTML and eight seconds per read. Deny access on ambiguous policy, crawl restrictions, rate restrictions or unavailable pages. Require a fresh source review within seven days and a single exact approved identity marker. A 404 policy permits the fixed page unless the manual policy review forbids it.

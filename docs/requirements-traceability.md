@@ -1,5 +1,14 @@
 # Requirements traceability
 
+## Phase 6 verification map
+
+| Scope | Implementation | Evidence |
+|---|---|---|
+| F08 selection, F09 personalization | [Review and immutable approval](../apps/api/rasaischolar/outbox.py), [local composition](../apps/api/rasaischolar/writing.py) | [Claim and selection tests](../apps/api/tests/test_drafts.py) |
+| F10 Gmail, F11 status and duplicate prevention | [Identity, encryption and draft-only operation](../apps/api/rasaischolar/gmail.py), [guards](../supabase/migrations/20270101060700_draft_review.sql) | Owner, refresh, authorization, cancellation and uncertainty tests. [Two live accounts and one approved self-draft](phases/phase-6.md#controlled-test-on-1-january-2027) with provider ID storage and correct mailbox confirmed |
+| W04 · coordination | [Client](../apps/api/rasaischolar/coordination.py) and [export](../workflows/n8n/RS-W04.json) | [Workflow tests](../workflows/n8n/coordination.test.cjs) and [runbook](n8n-runbook.md) |
+| Review UX and privacy | [Workspace](../apps/web/components/draft-workspace.tsx) | [Four-width browser tests](../apps/web/tests/e2e/drafts.spec.ts) with intercepted synthetic responses. See [Phase 6 evidence](phases/phase-6.md) |
+
 ## Phase 5 verification
 
 [Report and screenshots](phases/phase-5.md) · [ranking and selection tests](../apps/api/tests/test_verification.py) · [fetch and receipt tests](../apps/api/tests/test_official.py) · [W03 tests](../workflows/n8n/verification.test.cjs)

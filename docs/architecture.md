@@ -1,5 +1,11 @@
 # RasaiScholar system architecture
 
+## Phase 6 · Draft boundary
+
+The [Drafts workspace](../apps/web/components/draft-workspace.tsx) loads a separate Gmail connection and owner history. Review is an explicit local action. [LangGraph and LangChain](../apps/api/rasaischolar/writing.py) select a relevant confirmed field, skill or project and a research question based on the strongest matching public title. A closed set of approaches keeps factual assertions traceable. The government ID, unrelated profile fields, contact, raw CV and private message never enter a cloud prompt. The separate [Gemini evaluation](../scripts/phase6_public_eval.py) has a fixed four-theme input and no access to a live run. Model proposals require human review and cannot authorize a draft.
+
+The authenticated API stores the checked copy encrypted. Approval snapshots the exact approved edits and binds them to the versioned account, confirmed profile, source facts and selected match. The leased worker makes an outbound HTTPS request to W04 between database transactions. It verifies the short-lived reply, checks Google's account identity and refreshes the grant if needed. A fresh local transaction rechecks ownership, lease, selection, evidence, deadline and version before consuming one opaque authorization and marking the item writing. Only then is a single provider draft POST permitted. A crash at writing requires reconciliation. No n8n callback to localhost, Gmail node, send route or automatic resend.
+
 ## Phase 5 · Official evidence and local fit
 
 The owner approved the bounded local fetch variation in the [runbook](n8n-runbook.md). The published W01 and W02 are unchanged. After the publication stage LangGraph checks for an exact reviewed author, institution, source work and normalized alias. Unsupported authors stay publication leads. For a qualifying batch the worker persists a W03 reservation and releases the database transaction. It checks the fixed source policy, fetches the individual profile and sends only the approved public fragments with opaque correlations to the authenticated W03 webhook. W03 independently checks the registry, role and institutional address. The worker validates the reply against what was actually submitted. No generic fetch endpoint exists.

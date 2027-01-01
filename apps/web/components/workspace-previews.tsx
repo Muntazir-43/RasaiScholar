@@ -6,6 +6,7 @@ import { ArrowRight, Check, ClipboardCheck, FileText, FileUp, Mail, Search } fro
 import { Tabs } from "radix-ui";
 import { Button } from "./ui/button";
 import { DraftSample, EmptyState, EvidenceSummary, StatusTag } from "./preview-patterns";
+import { Mailbox } from "./draft-workspace";
 import { AccountSettings } from "./account-settings";
 import { ThemeSwitch } from "./theme-switch";
 
@@ -156,7 +157,7 @@ export function ShortlistPreview() {
         <p className="mt-2 text-xs leading-relaxed text-muted">Live drafts require verified contact information. This checkbox opens a separate fictional draft example.</p>
       </section>
       <div aria-live="polite" className="flex flex-wrap items-center gap-3">
-        {selected ? <Button asChild><Link href="/drafts">Open draft example <ArrowRight aria-hidden /></Link></Button> :
+        {selected ? <Button asChild><Link href="/drafts?sample=1">Open draft example <ArrowRight aria-hidden /></Link></Button> :
           <p className="text-sm text-muted">Select the sample to preview the outreach step.</p>}
       </div>
     </div>
@@ -189,6 +190,7 @@ export function SettingsPreview() {
         <div className="mt-4"><ThemeSwitch labeled /></div>
       </section>
       <AccountSettings />
+      <Mailbox />
     </div>
   );
 }

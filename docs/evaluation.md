@@ -1,5 +1,11 @@
 # Acceptance and evaluation protocol
 
+## Mandatory Phase 7 follow-up
+
+Evaluate the four-record verification limitation against independent audited author and institution pairs across all three countries. Report both coverage and precision, including blocked and obfuscated sources. Improve reviewed source coverage only after safe-access review. Measure and improve title-only ranking, especially the all-50 ML ties, using an independently annotated multi-topic sample. Preserve the distinction between relevance, identity, funding and actual openings. Compare revised rankings on held-out judgments without inflating unsupported scores.
+
+For outreach, audit 10–15 distinct synthetic messages for entailment, factual claims, useful project-to-paper connections, excessive similarity and appropriate questions. Include difficult negatives and unsupported edits. Record privacy mode and provider usage separately. [Phase 6 evidence](phases/phase-6.md).
+
 ## Phase 5 two-topic audit
 
 [Final live evidence](phases/phase-5.md#live-quality-and-coverage) covers one synthetic confirmed profile. Three completed jobs, no partials or failures. Of 40 screened, 30 were displayed. All 30 scores matched the formula and linked to returned titles. Four faculty claims and two professional contacts were supported by the four reviewed pages. No positive funding or recruiting claim. No accuracy ratio for funding is computable with zero positives. ML results tied at 50 even across subfields. The two NLP titles with specific clinical overlap scored 75 and the other eight scored 59. These checks establish traceability. The larger blinded relevance and identity audit remains for Phase 7.

@@ -1,5 +1,12 @@
 # Decisions, compatibility and unresolved risks
 
+## Phase 6 decisions
+
+- Preserve the approved outbound W04 decision. The Google browser redirect is independent of workflow coordination.
+- Use an opt-in disposable test stack. Normal startup has no mailbox capability. Consent-only mode cannot write. Explicit self-test mode routes to the verified connected address and uses a single persistent local claim file. No automatic reset after a timeout or restart.
+- Compose privately with an extractive, constrained local LangChain pipeline. Cloud model evaluation uses only a fixed nonpersonal exercise. This limits writing variety. Only verified alternatives and whitespace changes pass the approval check. Unsupported changes require another review or manual editing in Gmail.
+- Show the provider's Drafts view with the bound account hint. No guessed deep link, send path or inference from mailbox state.
+
 ## Phase 5 implementation decisions
 
 - The owner approved local bounded HTTPS retrieval of fixed university profiles after the Cloud HTTP Request node definition showed redirect controls but no verifiable peer pinning or pre-download byte ceiling. W03 performs independent fixed-record verification and contact extraction. Unsafe pages are withheld. No additional public ingress or third-party fetch service.

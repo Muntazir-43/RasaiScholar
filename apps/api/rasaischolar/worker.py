@@ -39,7 +39,15 @@ def locked(db, lease):
 
 def commit_stage(db, job, stage, state, purpose, started, *, error=None, delay=0, tool=None):
     ended = state in TERMINAL
-    if ended and job["kind"]=="outreach":
+    if ended and job["kind"]=="outreach" and job["mode"]=="live":
+        for item in job["items"]:
+            if item["state"]=="writing":
+                item.update(state="reconciliation_required",reason="CHECK_GMAIL")
+            elif item["state"] in ("queued","coordinating"):
+                from .outbox import release
+                release(db,job,item)
+                item.update(state="failed",reason=error)
+    if ended and job["kind"]=="outreach" and job["mode"]=="fixture":
         job["items"] = [{**item,"state":"blocked" if error=="OAUTH_DISABLED" else "failed",
                          "reason":error} for item in job["items"]]
     result = db.execute("""update rs_private.job set stage=%s,state=%s,budget=%s,results=%s,
@@ -60,6 +68,9 @@ def commit_stage(db, job, stage, state, purpose, started, *, error=None, delay=0
 
 def advance(db, lease, *, tools=None, planner=None):
     result = advance_local(db, lease, tools=tools, planner=planner)
+    if isinstance(result,dict) and "box" in result:
+        from .outbox import perform
+        return perform(db,lease,result,locked,commit_stage)
     if not isinstance(result, tuple):
         return result
     query, request = result
@@ -92,7 +103,10 @@ def advance_local(db, lease, *, tools=None, planner=None):
         if (job["deadline"]-now).total_seconds() <= 15:
             return commit_stage(db,job,"deadline","failed","stop",now,error="TIME_LIMIT")
         if job["kind"]=="outreach":
-            # No production connection version is accepted. Never generate text or write.
+            if job["mode"]=="live":
+                from .outbox import local
+                return local(db,job,now,commit_stage)
+            # Fixture contracts never use production grants.
             return commit_stage(db,job,"authorization","failed","grant_required",now,error="OAUTH_DISABLED")
         if job["mode"]=="live":
             from .live import advance_local as public_node

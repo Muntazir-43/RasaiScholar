@@ -1,3 +1,4 @@
+import os
 from contextlib import contextmanager
 from typing import Annotated, Literal
 from uuid import UUID
@@ -6,7 +7,8 @@ from fastapi import APIRouter, Header, Query, Request, Response
 from psycopg.types.json import Jsonb
 
 from . import jobs, store, ranking
-from .contracts import Selection
+from .contracts import Selection,ReviewRequest,Review
+from . import gmail,outbox
 from .contracts import (Accepted, AcceptedOutreach, Connection, ConsentStart, ConsentURL,
                         Contact, Eligibility, Event, Events, Funding, History, Job, Match, Matches,
                         Objective, Outreach, OutreachStatus, Recruitment, Research)
@@ -194,22 +196,50 @@ def change_outreach(identifier: UUID,action: Action,request: Request,response: R
         return accepted(response,jobs.command(db,user.id,"outreach",identifier,action,key))
 
 
+@router.post("/reviews/{identifier}")
+def reviews(identifier:UUID,request:Request,user:Owner,body:ReviewRequest)->list[Review]:
+    if not os.getenv("RS_MAIL_KEY_V1"):fail(503,"OAUTH_DISABLED")
+    request.app.state.limits.check(("reviews",user.id),30)
+    with session(request,user) as db:
+        return outbox.prepare(db,user.id,identifier,body)
+
+
 @router.get("/oauth/gmail")
-@router.delete("/oauth/gmail")
 def connection(request: Request,user: Owner) -> Connection:
-    with session(request,user):
-        return Connection()
+    with session(request,user) as db:
+        if os.getenv("RS_GMAIL_ENABLED")!="1":return Connection()
+        box=gmail.binding(db,user.id)
+        return Connection(available=True,connected=bool(box and not box["revoking"]),
+          reason="REVOCATION_PENDING" if box and box["revoking"] else None,
+          label=box and box["label"],version=box and box["version"],target=outbox.target(),
+          remaining=outbox.remaining(db,user.id))
 
 
-@router.post("/oauth/gmail/start",responses={503:{"description":"No live grants in fixture mode"}})
+@router.post("/oauth/gmail/open")
+def open_mail(request:Request,user:Owner,body:dict[str,UUID])->ConsentURL:
+    from urllib.parse import urlencode
+    with session(request,user) as db:
+        box=gmail.binding(db,user.id)
+        if not box or box["revoking"] or body!={"version":box["version"]}:
+            fail(409,"RECONNECT_REQUIRED")
+        email=gmail.unseal(user.id,box["version"],box["secret"])["email"]
+    return ConsentURL(url="https://mail.google.com/mail/?"+urlencode({"authuser":email})+"#drafts")
+
+
+@router.delete("/oauth/gmail")
+def disconnect(request:Request,user:Owner)->Connection:
+    gmail.disconnect(request.app.state.settings,user.id)
+    return connection(request,user)
+
+
+@router.post("/oauth/gmail/start")
 def consent(body: ConsentStart,request: Request,user: Owner) -> ConsentURL:
-    with session(request,user):
-        fail(503,"OAUTH_DISABLED")
+    request.app.state.limits.check(("gmail",user.id),8)
+    return ConsentURL(url=gmail.begin(request.app.state.settings,user,body.return_to))
 
 
-@router.get("/oauth/gmail/callback",status_code=303,response_class=Response,
-            responses={403:{"description":"No authorized OAuth attempt"}})
+@router.get("/oauth/gmail/callback",status_code=303,response_class=Response)
 def callback(request: Request,user: Owner,state: str=Query(min_length=32,max_length=256),
              code: str|None=Query(None,max_length=2048)) -> Response:
-    with session(request,user):
-        fail(403,"INVALID_OAUTH_STATE")
+    to,ok=gmail.complete(request.app.state.settings,user,state,code)
+    return Response(status_code=303,headers={"Location":"/"+to+"?gmail="+("connected" if ok else "failed")})

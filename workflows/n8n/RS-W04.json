@@ -1,0 +1,199 @@
+{
+  "name": "RasaiScholar RS-W04 — Draft Coordination",
+  "nodes": [
+    {
+      "id": "da14269d-a0f4-4e3e-aea6-292dd000e694",
+      "name": "Authorized request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        96
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "replace-private-path-w04",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "625e0b3c-d9bb-4a99-a3ca-fbc9c15d1f02",
+      "name": "Validate request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        224
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const all=$input.all();\nconst b=all[0]?.json?.body;\nconst ids=['item','operation_id','request_id','challenge','approval'];\nconst fields=[...ids,'version','tool','attempt','issued_at','expires_at','action','scope','approved','grounded','eligible'];\nconst now=Date.now();\nconst valid=all.length===1 && !!b && typeof b==='object' && !Array.isArray(b)\n && Object.keys(b).length===fields.length && fields.every(k=>Object.hasOwn(b,k))\n && JSON.stringify(b).length<1024 && b.version===1 && b.tool==='W04'\n && b.action==='create_draft' && b.scope==='gmail.compose'\n && b.approved===true && b.grounded===true && b.eligible===true\n && [1,2,3].includes(b.attempt) && ids.every(k=>typeof b[k]==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(b[k]))\n && new Set(ids.map(k=>b[k])).size===ids.length\n && Number.isSafeInteger(b.issued_at) && Number.isSafeInteger(b.expires_at)\n && b.expires_at-b.issued_at===60000 && b.issued_at<=now && now<b.expires_at;\nreturn [{json:valid?{allowed:true,data:b}:{allowed:false}}];"
+      }
+    },
+    {
+      "id": "a58ba0b0-54dc-4af2-979f-68945d9f00c3",
+      "name": "Request allowed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        496,
+        224
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.allowed }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "863d0fe9-a231-47f0-bbd9-4de3f57c5045",
+      "name": "Issue coordination receipt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        128
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const b=$input.first().json.data;\nconst at=Date.now();\nreturn [{json:{decision:at<b.expires_at?'allow':'deny',item:b.item,challenge:b.challenge,request_id:b.request_id,operation_id:b.operation_id,attempt:b.attempt,approval:b.approval,at}}];"
+      }
+    },
+    {
+      "id": "ce559b95-b1cf-408a-b3c0-f2d385d56533",
+      "name": "Return decision",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1024,
+        128
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "39575563-ed39-465b-bee7-ffdfdb3c9e03",
+      "name": "Reject invalid request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        912,
+        192
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"decision\":\"deny\"}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Authorized request": {
+      "main": [
+        [
+          {
+            "node": "Validate request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate request": {
+      "main": [
+        [
+          {
+            "node": "Request allowed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request allowed": {
+      "main": [
+        [
+          {
+            "node": "Issue coordination receipt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject invalid request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Issue coordination receipt": {
+      "main": [
+        [
+          {
+            "node": "Return decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [
+    {
+      "id": "15a28c9d-7bc8-4688-97a2-eb1acc89e55e",
+      "name": "Authorize request",
+      "nodeNames": [
+        "Validate request",
+        "Request allowed"
+      ],
+      "description": "Check one opaque item, approval gates, scope and validity window."
+    },
+    {
+      "id": "63665297-c9c2-4ce6-ba95-3bd10f73fb32",
+      "name": "Return permit",
+      "nodeNames": [
+        "Issue coordination receipt",
+        "Return decision"
+      ],
+      "description": "Echo a short-lived correlation receipt. Only the backend can consume it."
+    }
+  ],
+  "settings": {
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "executionOrder": "v1",
+    "executionTimeout": 12,
+    "callerPolicy": "none"
+  },
+  "active": false,
+  "pinData": {}
+}

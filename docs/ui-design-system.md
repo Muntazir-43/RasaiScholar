@@ -1,5 +1,9 @@
 # RasaiScholar design system
 
+## Phase 6 · Drafts
+
+The protected Drafts workspace pairs the editor and its research source with mailbox and daily allowance panels. On narrow screens the panels stack. Changes reset approval. The controlled test identifies the connected mailbox as the sole destination. Show an explicit unchecked approval, separate create action, historical activity, pending cancellation, reconnect and uncertain-result guidance. The Gmail control is restricted to the matching connected version. The sample preview remains isolated from live activity.
+
 ## Phase 5 · Evidence and selection
 
 The live shortlist keeps the existing responsive workspace, neutral cards, teal links and keyboard focus ring. Each lead shows a text identity badge, contact status, name and affiliation, fit or Unrated, topic and background explanation, a supporting publication link and separate opportunity labels. The header filters verified, eligible, selected, unverified and opportunity states. Sort by research fit, verified first or name. Checkboxes persist a set of at most five and remain disabled with an explanation on unsupported leads. Details expose source checks and publication dates. Scholarship disclosures distinguish the country checklist from the specific professor. The historical fixture presentation remains isolated.

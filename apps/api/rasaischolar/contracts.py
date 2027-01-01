@@ -42,12 +42,41 @@ class Research(Contract):
     objective: Objective
 
 
+class Approval(Contract):
+    review_id: UUID
+    subject: str = Field(min_length=1,max_length=240)
+    body: str = Field(min_length=1,max_length=2500)
+
+
+class ReviewRequest(Contract):
+    revision_id: UUID
+    regenerate: UUID | None = None
+
+
+class Review(Contract):
+    id: UUID
+    match_id: UUID
+    professor: str
+    recipient: str
+    subject: str
+    body: str
+    source: str
+    paper: str
+    basis: str
+    alternates: list[str]
+    signoffs: list[str]
+    regenerated: bool
+    method: str
+
+
 class Outreach(Contract):
     run_id: UUID
     revision_id: UUID
     match_ids: list[UUID] = Field(min_length=1, max_length=5)
     approved: Literal[True]
-    connection_version: Literal["fixture-only"]
+    connection_version: Literal["fixture-only"] | UUID
+    approvals:list[Approval]=Field(default_factory=list,max_length=5)
+    destination:Literal["self","verified","off"]="off"
 
     @field_validator("approved", mode="before")
     @classmethod
@@ -202,7 +231,11 @@ class History(Contract):
 class Item(Contract):
     id: UUID
     match_id: UUID
-    state: Literal["queued", "blocked", "cancelled", "failed"]
+    state: Literal["queued", "blocked", "cancelled", "failed","coordinating","writing","created","reconciliation_required","reconnect_required"]
+    professor: str | None = None
+    created_at: datetime | None = None
+    mailbox: str | None = None
+    version: UUID | None = None
     reason: str | None
 
 
@@ -247,9 +280,13 @@ class Events(Contract):
 
 
 class Connection(Contract):
-    connected: Literal[False] = False
-    available: Literal[False] = False
-    reason: Literal["OAUTH_DISABLED"] = "OAUTH_DISABLED"
+    connected: bool = False
+    available: bool = False
+    reason: str | None = "OAUTH_DISABLED"
+    label: str | None = None
+    version: UUID | None = None
+    target: Literal["off","self","verified"]="off"
+    remaining: int=0
 
 
 class ConsentStart(Contract):

@@ -23,6 +23,7 @@ AUTH = "http://127.0.0.1:9999"
 API = "http://127.0.0.1:8000"
 DB = "127.0.0.1:54326/postgres?sslmode=disable"
 # Only pass platform settings to children, never inherit user credentials.
+MAIL = {}
 ENV = {k: v for k, v in os.environ.items() if k.upper() in {
     "PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "USERPROFILE", "LOCALAPPDATA",
     "APPDATA", "PATHEXT", "COMSPEC", "PROGRAMFILES", "HOMEDRIVE", "HOMEPATH",
@@ -74,6 +75,14 @@ def run(args):
         raise ValueError("Use serve or dev for explicitly approved public reads")
     if args.live:
         ENV["RS_LIVE_ENABLED"]="1"
+    if args.gmail:
+        if args.mode!="serve" or not args.live:
+            raise ValueError("Use serve --live for controlled Gmail testing")
+        # Inject into backend processes only, never npm, Postgres or Auth.
+        MAIL.update(RS_GMAIL_ENABLED="1",RS_MAIL_KEY_V1=secrets.token_hex(32),
+                    RS_DRAFT_TARGET="self" if args.self_test else "off")
+        if args.self_test:
+            MAIL["RS_TEST_SLOT"]=str(ROOT/"private"/"controlled-draft.claim")
     import socket
     for port in (9999, 54326, 8000):
         with socket.socket() as test:
@@ -140,7 +149,7 @@ def run(args):
                     conn.execute(sql.SQL("alter role rs_worker login password {}")
                                  .format(sql.Literal(worker_password)))
                 worker_url = f"postgresql://rs_worker:{worker_password}@{DB}"
-                api_env = dict(ENV, RASAISCHOLAR_AUTH_URL=AUTH,
+                api_env = dict(ENV, **MAIL, RASAISCHOLAR_AUTH_URL=AUTH,
                                RASAISCHOLAR_JWT_SECRET=signing,
                                RASAISCHOLAR_ADMIN_TOKEN=jwt.encode({
                                    "role": "service_role", "iss": AUTH,
@@ -160,7 +169,26 @@ def run(args):
                     with contextlib.ExitStack() as services:
                         if args.mode != "pytest":
                             services.enter_context(worker_process(api, worker_url))
-                        frontend(args, cache, web, base)
+                        if args.gmail and args.self_test:
+                            # Nonidentifying observation for the disposable two-tester exercise.
+                            last = None
+                            while not (base / "stop").exists():
+                                with psycopg.connect(admin_url, password=password) as audit:
+                                    counts = audit.execute("""
+                                      select (select count(*) from rs_private.mailbox where not revoking),
+                                      (select count(*) from rs_private.oauth_attempt where expires>now()),
+                                      (select count(*) from rs_private.review),
+                                      count(*),count(consumed_at),count(provider_id),
+                                      count(*) filter(where provider_id is not null and exists(
+                                         select 1 from rs_private.mailbox b where b.owner_id=g.owner_id
+                                         and b.version=g.mailbox))
+                                      from rs_private.draft_guard g""").fetchone()
+                                if counts!=last:
+                                    print("QA mailboxes, pending, reviewed, reserved, consumed, saved, owner matched",counts,flush=True)
+                                    last=counts
+                                time.sleep(5)
+                        else:
+                            frontend(args, cache, web, base)
         finally:
             subprocess.run([*ctl, "-m", "fast", "stop"], env=ENV, check=True)
 
@@ -168,7 +196,7 @@ def run(args):
 @contextlib.contextmanager
 def worker_process(api, url):
     proc = subprocess.Popen([sys.executable, "-m", "rasaischolar.worker"], cwd=api,
-                            env=dict(ENV, RS_WORKER_URL=url))
+                            env=dict(ENV, **MAIL, RS_WORKER_URL=url))
     try:
         yield
         if proc.poll() is not None:
@@ -199,5 +227,7 @@ if __name__ == "__main__":
     parser.add_argument("--advisors", action="store_true")
     parser.add_argument("--last-failed", action="store_true",
                         help="In browser mode rerun failed Playwright cases serially")
+    parser.add_argument("--gmail",action="store_true",help="Enable controlled Google consent only")
+    parser.add_argument("--self-test",action="store_true",help="Only after separate approval. One self-addressed test draft.")
     parser.add_argument("--live", action="store_true",help="Enable the bounded Phase 4 public lookup option")
     run(parser.parse_args())

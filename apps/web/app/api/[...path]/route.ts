@@ -62,7 +62,8 @@ async function route(req: NextRequest, context: Route) {
     if (req.headers.get("origin") !== origin || req.headers.get("x-rs-request") !== "1"
         || !/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin)) return error("BAD_ORIGIN",403);
   }
-  if (!login && (!contextId || req.headers.get("x-rs-context") !== contextId)) return error("INVALID_SESSION",401);
+  const callback=path==="oauth/gmail/callback" && method==="GET" && req.headers.get("host")==="127.0.0.1:3000";
+  if (!login && !callback && (!contextId || req.headers.get("x-rs-context") !== contextId)) return error("INVALID_SESSION",401);
   const body = method === "GET" ? undefined : await limitedBody(req, upload ? 5008192 : 65536);
   if (body === null) return error("TOO_LARGE",413);
 
@@ -105,11 +106,28 @@ async function route(req: NextRequest, context: Route) {
     const result = await localFetch(auth + "/logout?scope=local", {method,headers:{Authorization:"Bearer " + token}});
     return withSession(result.ok ? NextResponse.json({ok:true},{headers}) : error("SIGNOUT_FAILED",503),null);
   }
+  if(callback){
+    // Top-level OAuth navigation has no custom CSRF header. The API consumes
+    // one-time state bound to this same verified GoTrue session and owner.
+    const dest="http://127.0.0.1:3000";
+    const query=new URLSearchParams();
+    for(const field of ["state","code"]){
+      const values=req.nextUrl.searchParams.getAll(field);
+      if(values.length===1 && values[0].length<=2048)query.set(field,values[0]);
+    }
+    const res=contextId? await fetch(api+"/oauth/gmail/callback?"+query,{
+      headers:{Authorization:"Bearer "+token},redirect:"manual",cache:"no-store",
+      signal:AbortSignal.timeout(30000)
+    }).catch(()=>null):null;
+    const back=res?.headers.get("location")??"";
+    const result=NextResponse.redirect(dest+(res?.status===303 && /^\/(drafts|settings)\?gmail=(connected|failed)$/.test(back)?back:"/drafts?gmail=failed"),{status:303,headers});
+    return updated?withSession(result,updated):result;
+  }
   const id = "[a-f0-9-]{36}";
   const reads = new RegExp(`^(?:preferences|oauth/gmail|runs/config|runs(?:/${id}(?:/events|/matches(?:/${id})?)?)?|outreach(?:/${id})?)$`);
   const writes = new RegExp(`^(?:runs|outreach)(?:/${id}/(?:cancel|retry))?$`);
   const allowed = method === "GET" ? reads.test(path) || /^(account|profile|profile\/revisions(\/[a-f0-9-]{36})?)$/.test(path)
-    : method === "POST" ? writes.test(path) || ["profile/confirm","profile/extract","oauth/gmail/start"].includes(path)
+    : method === "POST" ? writes.test(path) || new RegExp(`^reviews/${id}$`).test(path) || ["profile/confirm","profile/extract","oauth/gmail/start","oauth/gmail/open"].includes(path)
     : method === "PUT" ? path === "preferences" || new RegExp(`^runs/${id}/selection$`).test(path)
     : method === "DELETE" && ["account","oauth/gmail"].includes(path);
   if (!allowed) return error("NOT_FOUND",404);

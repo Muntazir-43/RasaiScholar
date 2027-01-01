@@ -1,5 +1,9 @@
 # Data model and transaction boundaries
 
+## Phase 6 · [Durable review and write guard](../supabase/migrations/20270101060700_draft_review.sql)
+
+The four new tables use forced owner RLS with deletion cascades. The API stores the single-use, session-bound oauth_attempt and an encrypted mailbox keyed by owner and unique provider subject digest. A version change invalidates old requests. Each review is bound to the exact run, match and revision. It expires after 30 minutes and can be regenerated once. The job payload contains a digest of approved edits. The encrypted snapshot lives in draft_guard with distinct approval, item, challenge, mailbox and optional provider ID. A partial unique index prevents another active write for that owner, professor and revision. Cancelled or refused pre-write reservations can release this duplicate guard. They still count toward the Pakistan calendar day. Uncertain results retain the guard. The status API never returns provider IDs or message bodies.
+
 ## Phase 5 · Selection and official evidence
 
 [Migration 20261231165724](../supabase/migrations/20261231165724_verified_selection.sql) adds W03 to the worker-only receipt table and a maximum-five UUID array to each research job. Nonempty selections require a terminal live research row. Only the API receives the new column update grant. Existing owner policies, account deletion fence, forced RLS and cascading deletion continue to apply. The API locks the account and job, resolves IDs against its persisted results and recomputes eligibility. No separate recipient table or mail queue is created.

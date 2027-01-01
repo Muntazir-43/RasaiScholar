@@ -4,9 +4,7 @@ const messages: Record<string, string> = {
   JOB_NOT_FOUND: "This run is unavailable. Choose a run from your history.",
   TERMINAL_JOB: "The job has already finished. Refresh to see its final status.",
   RETRY_BLOCKED: "This job cannot be retried. Review the original run.",
-  GROUNDING_REQUIRED: "Confirm a skill or project in your profile first.",
   INELIGIBLE_MATCH: "This selection is unavailable. Review contact and eligibility.",
-  DAILY_LIMIT: "The five-item daily limit has been reached.",
   BAD_ORIGIN: "Open the app at its local address and try again.",
   INVALID_CREDENTIALS: "Check your email and password and try again.",
   SIGNUP_FAILED: "We couldn’t create this account. Check your details or try signing in.",
@@ -26,6 +24,16 @@ const messages: Record<string, string> = {
   NO_FIELDS: "No academic details recognized. Enter them manually.",
   REVIEW_MANUALLY: "This document couldn’t be processed. You can enter details manually.",
   DELETION_PENDING: "Deletion is incomplete. Sign in again to retry from Settings.",
+  GROUNDING_REQUIRED:"Confirm a name, degree and a relevant skill or project. Remove private identifiers from the fields you use.",
+  REVIEW_REQUIRED:"Prepare the current selection again. Check that your confirmed details support a concise message.",
+  SIMILAR_MESSAGE:"These inquiries would be too similar. Select one lead or refine your confirmed research details.",
+  DAILY_LIMIT:"Five items have been reserved for this Pakistan calendar day.",
+  ALREADY_RESERVED:"An inquiry is already reserved for this professor and revision. Check Drafts.",
+  UNSUPPORTED_EDIT:"The edit contains unchecked text. Use the suggested alternatives or restore the checked copy.",
+  RECONNECT_REQUIRED:"Disconnect and reconnect your controlled Gmail account.",
+  TEST_LIMIT:"This test allows a single recipient and one draft only.",
+  INVALID_RUN:"Return to your shortlist and check your saved selection.",
+  REVOCATION_PENDING:"Access has been disabled locally. Retry disconnect to finish revoking Google access.",
   SIGNOUT_FAILED: "Local cookies cleared. The server couldn’t confirm sign-out.",
 };
 
@@ -39,7 +47,7 @@ export async function request<T>(path: string, context: string, body?: object, k
   if (!multi) headers["Content-Type"] = "application/json";
   if (key) headers["Idempotency-Key"] = key;
   const response = await fetch("/api/" + path, {
-    signal, method: (path === "preferences" || path.endsWith("/selection")) && body ? "PUT" : path === "account" && body ? "DELETE" : body ? "POST" : "GET",
+    signal, method: (path === "preferences" || path.endsWith("/selection")) && body ? "PUT" : (path === "account" || path === "oauth/gmail") && body ? "DELETE" : body ? "POST" : "GET",
     headers, cache:"no-store", body: multi ? body : JSON.stringify(body),
   }).catch(() => null);
   const data = await response?.json().catch(() => null);

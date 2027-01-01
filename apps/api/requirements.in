@@ -11,3 +11,4 @@ pymupdf
 python-multipart
 pyjwt
 pywin32; sys_platform == "win32"
+cryptography

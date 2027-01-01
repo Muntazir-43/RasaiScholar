@@ -119,7 +119,8 @@ export function VerifiedShortlist({job,records,detail,context}:{job:Job;records:
         {chosen.length>0&&<Button variant="outline" disabled={busy} onClick={()=>void save([])}>Clear selection</Button>}
       </div>
       {error&&<p role="alert" className="text-sm text-danger">{error}</p>}
-      <p className="text-xs text-muted">Selections are saved to this run. Email drafting remains disabled.</p>
+      <p className="text-xs text-muted">Selections are saved to this run. Review each message before creating a draft.</p>
+      {chosen.length>0&&!busy&&<Link href={"/drafts?id="+job.id} className="inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-on-primary">Review outreach <ArrowUpRight className="size-4" aria-hidden/></Link>}
     </section>
     {!list.length&&<p className="panel p-5 text-sm">No leads match this view.</p>}
     {list.map(row=>{

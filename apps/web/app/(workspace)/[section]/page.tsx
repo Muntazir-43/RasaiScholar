@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DraftWorkspace } from "@/components/draft-workspace";
 import { Discovery } from "@/components/discovery";
 import { ResearchActivity } from "@/components/research-activity";
 import { requireAccount } from "@/lib/server-session";
@@ -42,6 +43,9 @@ export default async function Page({ params, searchParams }: Props) {
   const query = await searchParams;
   const valid = (value?:string) => typeof value==="string" && /^[a-f0-9-]{36}$/.test(value) ? value : undefined;
   if (query.sample!=="1") {
+    if (title==="Drafts") return <WorkspacePage current={title} description="Review an inquiry, check its sources and save it to your Gmail drafts.">
+      <DraftWorkspace runId={valid(query.id)} />
+    </WorkspacePage>;
     if (title==="Discover") return <WorkspacePage current={title} description="Choose where and what you want to study." fixture>
       <Discovery />
     </WorkspacePage>;
@@ -55,5 +59,5 @@ export default async function Page({ params, searchParams }: Props) {
       </WorkspacePage>;
     }
   }
-  return <WorkspacePage current={title} description={description}><Component /></WorkspacePage>;
+  return <WorkspacePage sample={title==="Drafts"&&query.sample==="1"} current={title} description={description}><Component /></WorkspacePage>;
 }

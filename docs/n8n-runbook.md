@@ -1,5 +1,17 @@
 # n8n and external tool runbook
 
+## Phase 6 · W04 operating record · 1 January 2027
+
+[RS-W04 Draft Coordination](../workflows/n8n/RS-W04.json) · ID WjXcluPmdN0Nf105 · published version a8af8a3e-5340-4759-a528-b4ca9b4598ae. The other three workflows were left unchanged. Existing W01–W03 transfer contracts and the 9 January 2027 11:00 UTC stop still apply.
+
+The Cloud creation step initially auto-assigned the W01 Header Auth credential on the inactive W04 trigger. Applied setNodeCredential with the actual W04 ID, checked the binding and private path before testing, and checked again after publication. Six node configurations and the SDK graph validated. Pinned samples 46–48 reported success. The execution body was unavailable under no-retention settings. Independent production probes returned 403 on invalid header, 400 on expired item and missing approval, and 200 with a correlated allow receipt on the valid sample. No provider write or applicant was involved.
+
+The W04 worker reserves before each webhook in the persistent ignored usage database, capped at 100 production attempts. Hold 10 of the phase allocation of 110 for manual checks. Count supporting W01–W03 calls against the same overall phase allowance and reconcile them with the Cloud dashboard. Preserve 300 executions. Clock alignment uses a TLS health response date with bounded skew. Never log execution data or mistake a coordination permit for provider creation. [Recovery](../workflows/n8n/README.md) · [Phase 6 report](phases/phase-6.md).
+
+Local accounting for Phase 6 totals 13 attempts of 110. This includes three pinned tests, four W04 probes, five W01–W03 dispatches and one W04 request for the authorized self-draft. The observed OpenAlex usage was 140 credits on 14 requests, with 9,860 left after the daily reset. From the last confirmed n8n balance of 985, subtracting all 13 attempts leaves an estimated 972 before any unrelated use. This is a conservative planning balance, not an observed Cloud deduction. The 300-execution reserve was preserved. Additional spend was $0.
+
+The approved live test consumed the one permitted write. Keep the local claim file and never retry that action. The owner verified the single unsent self-draft in the intended mailbox and no corresponding activity in the other account. W04 saw opaque identifiers only.
+
 ## Phase 5 reconciliation · 1 January 2027
 
 The final regression used W01 three times, W02 nine times and W03 three times. The full phase consumed 21 local production reservations and three pinned attempts out of 170. No retained execution records available through MCP. The owner confirmed 0 used of 1,000 before the final runs, 11 days left. After the final regression the owner confirmed 15 of 1,000 executions used, 985 remaining, 11 days left and 91% OpenAlex remaining. The n8n delta agrees with 15 dispatches. OpenAlex used 460 credits in this phase and the last response showed 9,060 remaining. Additional spend $0. [Validation, sample and limitations](phases/phase-5.md).
