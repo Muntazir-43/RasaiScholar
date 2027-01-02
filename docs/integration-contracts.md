@@ -1,5 +1,7 @@
 # Integration contracts v1
 
+Use the Phase 6, 5, 4 and 7 implementation sections for the effective contracts. The [release sequences](runtime.md) and [actual job routes](../apps/api/rasaischolar/job_routes.py) supersede the early design proposals below. The default fixture demo has no operational Gmail or n8n capability.
+
 ## Phase 6 · Active contracts superseding fixture-only behavior
 
 - Gmail status returns availability, masked label, version, remaining capacity and a destination policy. Start requires a local return enum. GET callback consumes owner and session state, then redirects to a fixed local page. DELETE fences and revokes. POST /oauth/gmail/open validates the current version and returns only a Gmail Drafts URL for that account.

@@ -1,110 +1,128 @@
 # RasaiScholar
 
-RasaiScholar is a local portfolio project for Pakistani MS and PhD applicants exploring research supervisors in China, South Korea and Japan. Phase 2 adds real local Supabase accounts, consent, CV review, confirmed profile history and deletion. Phase 3 adds persisted research using fictional faculty, a real local worker and saved activity. Phase 4 adds optional public discovery and recent papers via W01 and W02. [Phase 5](docs/phases/phase-5.md) adds W03 official evidence, transparent research fit, six scholarship routes and saved selections. [Live evidence](docs/phases/phase-4.md). [Phase 6](docs/phases/phase-6.md) adds checked local outreach review, opt-in Gmail OAuth and W04 coordination. Ordinary startup disables Gmail. [Phase 3 evidence](docs/phases/phase-3.md) · [Manual readiness steps](docs/phase-3-readiness.md). [Phase 2 evidence](docs/phases/phase-2.md) · [Landing design](docs/phases/phase-1-2.md).
+**A controlled agentic AI MVP for graduate supervisor research.** RasaiScholar helps Pakistani MS and PhD applicants explore research groups in China, South Korea and Japan. It connects a confirmed academic profile to papers and faculty evidence, then helps the applicant review an individual inquiry.
 
-![RasaiScholar landing page](docs/phases/screenshots/phase-1-2/hero.webp)
+[56-second walkthrough](docs/demo/rasaischolar.mp4) · [Run locally](docs/setup.md) · [Architecture](docs/runtime.md) · [Evaluation](docs/results.md) · [Demo script and CV bullets](docs/demo/README.md)
 
-## Controlled Gmail test
+![RasaiScholar landing page with a search for research supervisors](docs/phases/screenshots/phase-1-2/hero.webp)
 
-First install dependencies and use the disposable stack instructions below. The default remains offline. Read the [phase evidence](docs/phases/phase-6.md), [operating limits](docs/n8n-runbook.md) and [credential recovery guide](workflows/n8n/README.md). Reconfirm authorization, trial capacity and the expiry before any new calls.
+## Why verification matters
 
-1. Configure the Google Web client, tester accounts, environment and separate W04 credential from the readiness and recovery guides. Build Next and run its production server bound to 127.0.0.1 on port 3000. Never use development access logs for the callback.
-2. Use the existing disposable launcher in serve mode with --live --gmail for controlled consent only. Only after separate explicit authorization, the additional --self-test switch permits one approved draft to the verified connected mailbox. Never remove private/controlled-draft.claim to replay an uncertain write. No command here enables professor-addressed writes.
-3. Create two synthetic RasaiScholar accounts with separate browser profiles. On each, connect its own controlled tester at Settings. Use only fictional profile facts. Save the exact verified contact, prepare and inspect its supported inquiry. Confirm the self-only banner, destination and review checkbox before the authorized write. Observe provider status and account choice, never send. Disconnect both before closing the stack.
-4. The disposable database and encryption key do not persist after shutdown. Grant revocation may need the user's [Google connections page](https://myaccount.google.com/connections) if the session is interrupted. Saved Gmail drafts remain under user control.
+In one public software engineering search, **ten authors produced one selectable contact**. A publisher attribution dispute blocked another lead. The shortlist exposes these differences so students can inspect the evidence before deciding whom to approach. A high fit score cannot establish a funded opening, supervision eligibility or admission prospects.
 
-## Local setup
+| Run the local demo | Inspect earlier integration evidence |
+|---|---|
+| Real local sign-in, PDF extraction, profile confirmation, worker, checkpoints and database. Fictional research tools. No provider keys required. | Controlled OpenAlex and university-source checks through n8n, plus one separately authorized self-addressed Gmail draft. No email sent. |
+| [Try the sample CV](docs/demo/sample-cv.pdf) | [Public search](docs/phases/phase-7.md#live-synthetic-research) · [Mailbox test](docs/phases/phase-6.md#controlled-test-on-1-january-2027) |
 
-Use Node.js 24 with npm and Python 3.12. Run these commands in PowerShell from the workspace root.
+This repository supports a local demonstration on Windows. It has no public deployment, production service guarantee or public OAuth rollout. The historical Gmail authorization is consumed.
 
-~~~powershell
-python -m venv .venv
-& ./.venv/Scripts/python.exe -m pip install --require-hashes -r apps/api/requirements-dev.lock
-& ./.venv/Scripts/python.exe -m pip check
-npm.cmd --prefix apps/web ci
-~~~
+## What works
 
-## Accounts, CV review and fixture research on Windows
+- **Review a CV.** PyMuPDF reads a text PDF locally, up to 5 MB and 20 pages. Correct proposed fields or enter them manually. Each run pins a confirmed revision.
+- **Watch a bounded search.** FastAPI returns a job ID. A LangGraph worker can refine weak results, retrieve recent work, investigate a reviewed identity or stop with partial evidence. Reload the timeline without resubmitting.
+- **Compare leads.** Screen up to 20 candidates per run across a seed list of five institutions per country. Return up to ten matches and three recent papers each. Fit combines topic alignment (65%) and confirmed experience (35%). Contact, funding, recruitment and eligibility remain separate.
+- **Review an inquiry.** On eligible live records, select up to five contacts. LangChain composes and checks a deterministic local message grounded in confirmed facts and a cited paper. The prior controlled test used a one-use Gmail draft guard. There is no send operation.
 
-Use Git, Go 1.27.5 on PATH, PostgreSQL 18 Windows binaries, Supabase CLI 3.8.0 and installed Chrome. Run the following in the same shell. Substitute the paths to the CLI and PostgreSQL bin folder. The build script checks out [Supabase Auth v2.201.0](https://github.com/supabase/auth/tree/v2.201.0), verifies its commit and uses Go's build overlay for Windows TCP compatibility. Run this on a trusted workstation with test data only.
+## Inside the workspace
 
-~~~powershell
-./scripts/build-auth.ps1
-$cli = 'C:/path/to/supabase.exe'
-$pg = 'C:/path/to/postgres/bin'
-& ./.venv/Scripts/python.exe scripts/phase2_stack.py dev --cli $cli --postgres $pg
-~~~
+| Local fixture run | Recorded public result |
+|---|---|
+| ![Persisted research progress with fictional data](docs/demo/timeline.webp) | ![China research results with one verified selectable lead](docs/demo/public-search.webp) |
+| The worker records decisions and timing in PostgreSQL. | A partial result can still contain verifiable evidence. |
 
-Keep ports 54326, 9999, 8000 and 3000 free. Open [Get started](http://127.0.0.1:3000/get-started) and use a synthetic email and unique test password. Email auto-confirm is local only. Confirm age and consent, then upload a text PDF or enter details manually. Try lines such as `Degree: BS`, `University: Example Institute`, `CGPA: 3.40/4.00` and `Projects: Example project`. Review before saving. Replace or edit to create a second revision. Sign out or erase the account in Settings.
+[CV review](docs/demo/review.webp) · [Mobile detail](docs/demo/mobile.webp) · [Simulated outreach editor](docs/phases/screenshots/phase-7/synthetic-review-1280.webp) · [More screenshots](docs/phases/phase-7.md#visual-inspection)
 
-For a research check, confirm a synthetic degree and Python skill, then open Discover. Choose Japan, PhD, Autumn 2028, preferred funding and NLP. Save and start a fixture run. The worker searches two topics, checks fictional affiliations and papers and ranks seven records. Reload Runs to view persisted steps. Filter the shortlist to active grants and open a record. Real outreach is disabled.
+## Architecture
 
-The harness starts a separate local worker with a temporary rs_worker login. Keep RS_WORKER_URL private to that process and isolated tests. No model key, Gmail connection or n8n workflow is needed. The worker and FastAPI must share the same disposable database. Stopping only the worker leaves jobs queued until a worker restarts or their deadline is reached.
+```mermaid
+flowchart TB
+    UI["Next.js + TypeScript"] <-->|session| Auth["Supabase Auth"]
+    UI <-->|admission and polling| API["FastAPI"]
+    API --- PDF["Local PyMuPDF"]
+    API <--> DB[("PostgreSQL + RLS<br/>jobs, results, checkpoints")]
+    DB <--> Agent["One Python worker<br/>LangGraph + LangChain"]
+    Agent --> Local["Fictional research tools"]
+    Agent -.-> Sources["Reviewed faculty pages"]
+    Agent -.-> N["n8n webhooks<br/>W01 through W04"]
+    N -->|W01 and W02| OA["OpenAlex"]
+    Agent -. authorized self-test .-> G["Gmail drafts"]
+    classDef local fill:#e6f7f5,color:#123f3d,stroke:#448982
+    classDef external fill:#fff4df,color:#593d13,stroke:#b38534
+    class UI,Auth,API,DB,PDF,Agent,Local local
+    class Sources,N,OA,G external
+```
 
-Each run creates an isolated loopback cluster and temporary credentials. Ctrl+C in dev stops the stack and discards that run's database on normal teardown. A forced process kill can leave a scratch cluster under ignored `.cache/phase2-*`. Do not publish this directory. Keep the development ports private. Do not supply hosted credentials or real student CVs.
+Teal components support the credential-free journey. Amber indicates optional external systems. The Python worker owns the decisions. n8n runs bounded tools over authenticated outbound HTTPS. W01 and W02 query OpenAlex. For W03 the backend reads approved pages locally and submits limited public fragments for verification. W04 returns an opaque decision. The backend alone holds a user's Google grant and can make a separately authorized draft request.
 
-For public UI or probe-only work, run `./scripts/dev-web.ps1` and `./scripts/dev-api.ps1` separately. See [sample](http://127.0.0.1:3000/preview), [health](http://127.0.0.1:8000/health) and [readiness](http://127.0.0.1:8000/ready). Readiness returns 503 until the database and schema are configured.
+The ordinary application uses deterministic local planning, ranking and composition. Gemini was tested once on synthetic topic suggestions in a separate experiment. It did not parse private CVs, compose the twelve evaluation emails or judge their quality.
+
+[Sequence and ER diagrams](docs/runtime.md) · [Security and privacy](docs/security-and-privacy.md) · [API contracts](docs/integration-contracts.md) · [PRD traceability](docs/requirements-traceability.md)
+
+## Run locally
+
+Use Windows x64, PowerShell 7, Git, Python 3.12, Node.js 24, npm, Go 1.27.5, PostgreSQL 18 binaries, Supabase CLI 3.8.0 and Chrome. See [prerequisites and troubleshooting](docs/setup.md) first. Replace the two executable paths with your installation. The launcher initializes its own disposable services. Do not supply a hosted database or copy private configuration.
+
+```powershell
+git clone https://github.com/Muntazir-43/RasaiScholar.git
+Set-Location RasaiScholar
+py -3.12 -m venv .venv
+$python = (Resolve-Path .venv/Scripts/python.exe).Path
+& $python -m pip install --require-hashes -r apps/api/requirements-dev.lock
+& $python -m pip check
+$env:NEXT_TELEMETRY_DISABLED = '1'
+npm.cmd --prefix apps/web ci --prefer-offline --no-audit --no-fund
+& ./scripts/build-auth.ps1
+$cli = 'C:\Tools\supabase.exe'
+$pg = 'C:\Program Files\PostgreSQL\18\bin'
+& $python scripts/phase2_stack.py dev --cli $cli --postgres $pg
+```
+
+Open [Get started](http://127.0.0.1:3000/get-started). Create a disposable account, upload the [fictional CV](docs/demo/sample-cv.pdf), correct the certification and confirm. Choose **China · PhD · Autumn 2028 · Preferred funding · NLP**, then start a fixture run. Follow Runs to the seven fictional matches. Fixture contacts cannot enter outreach. Ctrl+C stops the stack and discards its database on normal teardown.
+
+### Verify the build
+
+Stop the interactive stack first. From the same shell run the [complete validation sequence](docs/setup.md#5-reproduce-verification), including these checks.
+
+```powershell
+& $python scripts/profile_types.py --check
+node --test workflows/n8n/exports.test.cjs workflows/n8n/verification.test.cjs workflows/n8n/coordination.test.cjs
+npm.cmd --prefix apps/web run lint
+npm.cmd --prefix apps/web run typecheck
+npm.cmd --prefix apps/web test
+npm.cmd --prefix apps/web run build
+& $python scripts/phase2_stack.py test --cli $cli --postgres $pg --advisors
+```
+
+The harness applies all six migrations twice, runs advisors, invokes pytest with an isolated database and starts the production Next build for Playwright. [Release verification](docs/phases/phase-8.md) records the observed results.
+
+## Evaluation and limits
+
+| Measure | Observation |
+|---|---|
+| Synthetic CVs | 10 PDFs, 95/95 populated facts correct and 15/15 expected blanks after fixes. Arbitrary layouts remain untested |
+| Shortlist relevance | **30/40 (75%)** pooled, **22/30 (73.3%)** previously unseen. One assistant reviewer using independent sources. No second human rating |
+| Faculty verification | Initial 7 faculty identities and 2 contacts among 60 leads. Targeted checks brought distinct supported claims to 10/10 identities and 4/4 contacts. Only 1/30 selectable in the repeat cohort |
+| Sources and funding | No fabricated titles found in 142 author/work occurrences. Six routes checked. Zero positive live funding claims, so positive precision is unmeasured |
+| Local outreach | 12 distinct checked synthetic messages. The separate live Gmail test produced one unsent self-addressed draft across two controlled testers |
+| Research reliability | 6 complete and 3 explicitly partial out of 9 live runs including repeats. Median 35.685 seconds, maximum 39.219 seconds |
+| Cost | $0 additional mandatory software spend on existing hardware and free allowances. No assumption of ongoing free hosting |
+
+[Full denominators and limitations](docs/results.md) · [40 audited cases](docs/phases/phase-7-audit.md) · [Score-free worksheet](docs/phases/phase-7-review.md)
 
 ## Opt-in public discovery
 
-The default development stack and ordinary tests use labeled fixtures. For a currently authorized free Cloud testing window only, review the [quota record](docs/n8n-runbook.md), [credential and path setup](workflows/n8n/README.md) and [local settings](.env.example). Avoid live mode after the recorded cutoff or without a reconciled ledger. Never put a student CV, contact details or a free-text query into this test.
+Default startup requires no `.env`. The [environment template](.env.example) and [OAuth guide](docs/integrations.md) describe the optional backend bindings. Never commit real CVs, tokens, workflow paths or private state. Do not reconnect a tester or repeat the historical draft.
 
-~~~powershell
-node --test workflows/n8n/exports.test.cjs workflows/n8n/verification.test.cjs
-& ./.venv/Scripts/python.exe scripts/phase2_stack.py dev --live --cli $cli --postgres $pg
-~~~
+The n8n Cloud stop is **9 January 2027 at 16:00 PKT**. The four [sanitized workflow exports](workflows/n8n/README.md) were tested offline and compared to the published versions. A self-hosted restoration has **not** been tested. The current client pins Cloud. Changing an environment variable alone cannot complete a migration. See [local restoration steps](docs/recovery.md) and [quota history](docs/n8n-runbook.md).
 
-Use a synthetic confirmed profile. Choose OpenAlex · Live in Discover, one country and ML. Start one search and follow Runs to Shortlist. A run may spend up to 16 webhook attempts and 32 provider requests. Changing tabs or refreshing does not start another search. Only exact [reviewed mappings](apps/api/rasaischolar/official.json) can advance from publication lead to verified professor. Missing or obfuscated email blocks selection. Use the filters and evidence links to review each match. Choose up to five eligible records. Selections persist on the same revision and run. Outreach stays disabled. See [W03 setup](workflows/n8n/README.md#phase-5-official-verification) before opting in. Stop with Ctrl+C. Keep the ignored quota ledger even after the disposable cluster is removed.
+## Repository guide
 
-The opt-in sample uses ML for Japan and South Korea and NLP for China. For an explicitly approved three-country test use `serve --live` instead of `dev --live`, build the web app, then run the following in a separate PowerShell session from the repository root with port 3180 free. Close the test shell afterwards to discard its flags.
-
-~~~powershell
-$env:RS_LOCAL_AUTH_TESTS="1"
-$env:RS_OPENALEX_TESTS="approved"
-npm.cmd --prefix apps/web run test:e2e -- openalex.spec.ts --workers=1
-~~~
-
-## Optional offline provider check
-
-Run the following from the repository root only if you have prepared the ignored root `.env` for the [Phase 3 readiness checklist](docs/phase-3-readiness.md). The fixture application and test suite work without provider secrets. The command checks the file locally and prints fixed labels. It never verifies provider authentication, registers a grant, starts a workflow or enables a runtime adapter.
-
-~~~powershell
-Push-Location apps/api
-& ../../.venv/Scripts/python.exe -B -m rasaischolar.provider_check
-Pop-Location
-~~~
-
-The commented names in [.env.example](.env.example) are used only by this check. The application still runs with OAuth disabled, no external requests and a deterministic local planner. OpenAlex credentials belong in n8n credential storage. Keep the root file out of Git, the client and any diagnostic output.
-
-## Database
-
-Use an authorized isolated Supabase development project or the Supabase CLI's local stack. For local Supabase, start the approved Docker-compatible runtime and run `supabase start` from this workspace, followed by `supabase migration up`. Run it a second time to check that the migration ledger leaves the schema unchanged. Review `supabase migration list`. Read [database model](docs/data-model.md) for the planned schema beyond this foundation.
-
-The migrations create `rs_private` with account, revision, preferences, job, event and command data plus the separate `rs_graph` checkpoint schema. It does not expose these through the Data API. Keep `rs_api` as a non-owner without BYPASSRLS. To enable readiness on a dev stack, provision login and a unique password for `rs_api` through the approved database administration path. Put its URL in an ignored root `.env` based on [the template](.env.example). Use TLS and the provider’s recommended connection mode for remote development. Keep elevated credentials out of app configuration.
-
-For Windows verification without Docker, use local PostgreSQL 18 binaries and the Supabase CLI 3.8.0 or a compatible version whose `migration up --help` accepts `--remote=<url>`. The script initializes a new loopback-only cluster under the ignored `.cache` directory, supplies the minimal Auth database fixture, applies and rechecks the migration, runs tests against the database, then stops the cluster. It uses temporary random passwords. Never run the Auth fixture on a Supabase project.
-
-~~~powershell
-./scripts/test-postgres.ps1 -PostgresBin 'C:/path/to/postgres/bin' -SupabaseCli 'C:/path/to/supabase.exe'
-~~~
-
-## Checks
-
-~~~powershell
-Push-Location apps/api
-& ../../.venv/Scripts/python.exe -m pytest -q
-Pop-Location
-
-Push-Location apps/web
-npm.cmd run lint
-npm.cmd run typecheck
-npm.cmd test
-npm.cmd run build
-Pop-Location
-& ./.venv/Scripts/python.exe scripts/profile_types.py --check
-& ./.venv/Scripts/python.exe scripts/phase2_stack.py test --cli $cli --postgres $pg --advisors
-~~~
-
-Standalone pytest skips integration cases without an isolated stack. The full test command runs migration up twice across all three versions, lists the ledger, runs the advisor, then runs pytest and Playwright against real local services. Use mode `pytest` or `browser` to isolate either suite. Browser checks use the production build on port 3180 and save synthetic screenshots under `.cache/phase3-qa`. Running the browser suite alone outside this harness deliberately blocks account creation. After API schema edits, regenerate types with `scripts/profile_types.py` using the project Python.
-
-The [phase status](docs/phase-status.md) records the approval gate. See [architecture](docs/architecture.md), [traceability](docs/requirements-traceability.md) and the [n8n runbook](docs/n8n-runbook.md) for planned integrations.
+| Path | Contents |
+|---|---|
+| [apps/web](apps/web) | Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui and browser tests |
+| [apps/api](apps/api) | FastAPI, Pydantic, LangGraph, LangChain, integration adapters and pytest |
+| [supabase](supabase) | Versioned SQL, RLS, checkpoints and scholarship routes |
+| [workflows/n8n](workflows/n8n) | Four inactive recovery exports and offline contract tests |
+| [scripts](scripts) | Disposable launcher, build helpers and evaluation utilities |
+| [docs](docs/phase-status.md) | Implementation history, demo, release evidence and limitations |

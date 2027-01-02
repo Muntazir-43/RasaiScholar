@@ -1,5 +1,7 @@
 # Phase 3 external readiness checklist
 
+Historical readiness evidence only. For the current demonstration use [local setup](setup.md). See [integration constraints](integrations.md) and [the final Cloud record](n8n-runbook.md#phase-7-cloud-checkpoint) before making any operational decision. Do not repeat the Gmail test.
+
 **Registration and local configuration reviewed on 31 December 2026.** The fixture runtime has no external credential dependency. These steps describe how the owner can prepare controlled accounts when authorized. Keep external writes, test executions and sign-in grants off during this phase. Do not enroll in billing, connect a payment method, upgrade, or use a paid fallback. Stop if any control is unavailable or ambiguous.
 
 Record only verified usage counts, UTC times, nonidentifying settings and a reviewer decision. Do not share keys, tokens, account names, tester addresses, project IDs, webhook URLs, environment files, screenshots of consoles or full responses. A public allowance cannot establish a specific account's eligibility.

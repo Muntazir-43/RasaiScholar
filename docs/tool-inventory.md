@@ -1,5 +1,12 @@
 # Tool inventory
 
+## Phase 8 · 2 January 2027
+
+- Reviewed the PRD with the PDF skill and local PyMuPDF. ReportLab generated the synthetic CV. Used the LangGraph, Python backend, FastAPI, Supabase, Supabase Postgres best practices, database, production security, deployment, frontend, UI/UX, LLM evaluation and software testing skills for the runtime audit, metric boundaries and release checks.
+- Local Git and GitHub remote refs for clean clone and publication. PowerShell, Python 3.12, Node 24, Go, pinned Auth source, local PostgreSQL and Supabase CLI. The hosted Supabase connector was available and left unused. All database writes targeted disposable loopback clusters.
+- n8n MCP `get_instance_context` and `get_workflow_details` only. No runtime webhook calls. Context7 resolved `/n8n-io/n8n-docs` and checked inactive recovery semantics. Official references linked in [recovery](recovery.md), [setup](setup.md) and [integration configuration](integrations.md).
+- Playwright with installed Chrome and axe for browser tests. Local Mermaid for diagram rendering, Sharp for safe screenshot previews and a temporary FFmpeg encoder for the captioned MP4. These documentation utilities did not change application dependencies. No model or Gmail call and no deployment.
+
 ## Phase 6 · 1 January 2027
 
 Checked main locally and on GitHub, read the full PRD with PyMuPDF, master prompt, project documents and prior report. No applicable AGENTS.md. Used PDF, LangGraph, FastAPI, Python backend, database, Supabase and PostgreSQL best practices, security, frontend, UI/UX, LLM evaluation and testing skills. Context7 covered PyJWT validation with required claims. Consulted official Google OAuth, OpenID Connect, draft creation, Gemini terms and model references. Used Gemini Docs search and a single isolated free-tier evaluation with fixed public themes. Supabase CLI managed only disposable databases. Playwright Chrome and axe exercised the UI.

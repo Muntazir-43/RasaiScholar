@@ -1,5 +1,7 @@
 # Gated development plan
 
+Phase 8 closes the planned portfolio scope. [Release evidence](phases/phase-8.md) and [final status](phase-status.md) supersede the planning schedule below. There is no automatic next phase, public deployment or migration.
+
 ## Phase 5 capacity · 1 January 2027
 
 The owner confirmed 1,000 remaining before the final three runs. The owner confirmed 15 used afterwards. Retain 300 of the 985 remaining. The 110 + 240 planned for Phases 6–7 fits with 335 spare if there is no competing activity. Reconfirm before use. Across both counter periods 24 of the Phase 5 allocation of 170 were attempted. Do not transfer unused capacity automatically. The OpenAlex response showed 9,060 credits. See [usage evidence](phases/phase-5.md#5-exit-gate-and-cost). The export and local stop deadline is now **9 January 2027 at 16:00 PKT**. This replaces all earlier cutoffs.

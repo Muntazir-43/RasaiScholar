@@ -1,5 +1,7 @@
 # Phase 1 — Foundation and Design System
 
+> Archive note. The original screenshots are kept locally under `docs/phases/screenshots/phase-1/`. The table records the historical coverage. See the [release walkthrough](../demo/README.md) and [published screenshots](phase-7.md#visual-inspection) for shareable evidence.
+
 > Historical report. Screenshot links in this report refer to the owner’s local capture archive. See [Phase 1.2](phase-1-2.md) for the published comparisons.
 
 **Status — PASS** · Awaiting approval for Phase 2
@@ -35,10 +37,10 @@ Visual review found extra space below the footer on short account-preview pages.
 
 | Width | Landing | Workspace | Additional states |
 |---|---|---|---|
-| 375 px | [Landing](screenshots/phase-1/landing-375.png) | [Workspace](screenshots/phase-1/workspace-375.png) | [Menu](screenshots/phase-1/navigation-375.png) · [Get started](screenshots/phase-1/get-started-375.png) · [Sign in](screenshots/phase-1/sign-in-375.png) |
-| 768 px | [Landing](screenshots/phase-1/landing-768.png) | [Workspace](screenshots/phase-1/workspace-768.png) | [Menu](screenshots/phase-1/navigation-768.png) |
-| 1280 px | [Landing](screenshots/phase-1/landing-1280.png) | [Workspace](screenshots/phase-1/workspace-1280.png) | Desktop sidebar tested |
-| 1440 px | [Landing](screenshots/phase-1/landing-1440.png) | [Workspace](screenshots/phase-1/workspace-1440.png) | [Get started](screenshots/phase-1/get-started-1440.png) · [Sign in](screenshots/phase-1/sign-in-1440.png) |
+| 375 px | Landing | Workspace | Menu · Get started · Sign in |
+| 768 px | Landing | Workspace | Menu |
+| 1280 px | Landing | Workspace | Desktop sidebar tested |
+| 1440 px | Landing | Workspace | Get started · Sign in |
 
 ## 4. Skills and MCP servers
 
@@ -54,4 +56,4 @@ Foundation coverage for F01, F07 and F12 has passed. Full Auth, live workflow an
 
 ## 7. Phase 2 prompt
 
-[Copy-ready approval and Phase 2 prompt](../phase-status.md#copy-ready-phase-2-prompt).
+The original continuation was approved. See the [Phase 2 outcome](phase-2.md).

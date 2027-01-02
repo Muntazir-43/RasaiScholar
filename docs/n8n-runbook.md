@@ -1,5 +1,9 @@
 # n8n and external tool runbook
 
+## Phase 8 release checks
+
+On 2 January 2027 read-only MCP inspection found all four versions in the following table published with no pinned items. All 26 nodes and all connections matched after removing credential bindings, IDs specific to webhooks and private paths. The only additional Cloud setting was `availableInMCP`. All fields present in the recovery exports matched. No workflows were edited, published or executed in Phase 8. The last owner readings below are historical. Preserve the 300 reserve. See [recovery and migration](recovery.md) for credential bindings and local endpoint prerequisites.
+
 ## Phase 7 Cloud checkpoint
 
 **1 January 2027** · Owner-approved changes limited to W02 terms and W03 sources. All four active graphs were read back and compared with the corresponding inactive [recovery files](../workflows/n8n/README.md). Node parameters and edges matched after removing instance assignments, webhook IDs and private paths. Confirmed distinct bindings privately, no pins, no execution payload retention. Cloud expiration remains 11 January at 16:00 PKT. **Stop all live workflow calls on 9 January 2027 at 16:00 PKT (11:00 UTC)** even if the dashboard indicates available time. Preserve the consumed Gmail guard.

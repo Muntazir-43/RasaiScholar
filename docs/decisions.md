@@ -1,5 +1,9 @@
 # Decisions, compatibility and unresolved risks
 
+## Phase 8 release decisions
+
+Use a disposable Windows demo with the production web build for browser regression and real local Auth, PostgreSQL, FastAPI and worker processes. Keep the approved UI. No production hosting or Cloud migration. Preserve the [measured limits](results.md). Use [the controlled walkthrough](demo/README.md) for interviews. The published n8n definitions were compared read-only, and all four sanitized copies passed local tests. A new installation still requires the [recovery procedure](recovery.md), endpoint changes and approval.
+
 ## Phase 6 decisions
 
 - Preserve the approved outbound W04 decision. The Google browser redirect is independent of workflow coordination.

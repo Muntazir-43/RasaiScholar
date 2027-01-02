@@ -1,4 +1,6 @@
-# Restoring public discovery and verification
+# RasaiScholar workflow exports
+
+Start with the [release restoration procedure](../../docs/recovery.md) and [final Cloud versions](../../docs/n8n-runbook.md#phase-7-cloud-checkpoint). The following sections retain the original per-phase credential mappings and historical recovery notes. The current backend accepts Cloud endpoints only. This repository contains no running self-hosted instance.
 
 ## Phase 6 draft coordination
 
@@ -49,7 +51,7 @@ Use [the current version table](../../docs/n8n-runbook.md#phase-7-cloud-checkpoi
 
 ### Optional local Community Edition recovery at zero software cost
 
-1. Obtain separate approval and confirm the [Sustainable Use License](https://docs.n8n.io/sustainable-use-license/) permits the proposed internal use. Use existing hardware and an eligible free local container runtime. Leave live mode off if no such option exists. Avoid a public tunnel, hosted rental or trial conversion.
+1. Obtain separate approval and confirm the [Sustainable Use License](https://github.com/n8n-io/n8n-docs/blob/main/docs/n8n-community-license/license-faq.md) permits the proposed internal use. Use existing hardware and an eligible free local container runtime. Leave live mode off if no such option exists. Avoid a public tunnel, hosted rental or trial conversion.
 2. Follow [Docker installation](https://docs.n8n.io/hosting/installation/docker/). Pin a compatible tested image, bind only to loopback, persist the n8n data volume, maintain an offline backup of the encryption key separately and secure the owner account. Disable telemetry and execution payload retention. Never mount the app's private directory.
 3. In a fresh isolated instance [import](https://docs.n8n.io/workflows/export-import/) the four inactive JSON files individually, using the editor or `n8n import:workflow --input=/imports/RS-W01.json` and the corresponding other filenames. Inspect connections, credentials and HTTP destinations before enabling anything. Create distinct Header Auth credentials and fresh per-workflow paths as described above. Bind an OpenAlex free Bearer credential only to the W01/W02 HTTP nodes. Keep Google exclusively in FastAPI.
 4. The current client pins Cloud and enforces its deadline. A separate approved implementation must pin an exact local TLS origin with a trusted certificate, preserve the Cloud stop, no redirects, request limits and independent budget accounting. Never loosen the host check globally or turn off certificate validation. Do not reset the draft guard.

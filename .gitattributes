@@ -1,0 +1,4 @@
+# Preserve byte offsets in generated PDFs and keep demo media out of text filters.
+*.pdf binary
+*.mp4 binary
+*.webp binary

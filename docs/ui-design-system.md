@@ -1,5 +1,7 @@
 # RasaiScholar design system
 
+Phase 8 retained the approved interface. Release graphics and the [captioned walkthrough](demo/README.md) use the existing brand assets and typography. Evidence distinguishes synthetic fixtures, the earlier live results and the simulated review editor. See the [release checks](phases/phase-8.md).
+
 ## Phase 6 · Drafts
 
 The protected Drafts workspace pairs the editor and its research source with mailbox and daily allowance panels. On narrow screens the panels stack. Changes reset approval. The controlled test identifies the connected mailbox as the sole destination. Show an explicit unchecked approval, separate create action, historical activity, pending cancellation, reconnect and uncertain-result guidance. The Gmail control is restricted to the matching connected version. The sample preview remains isolated from live activity.

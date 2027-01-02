@@ -1,5 +1,7 @@
 # Acceptance and evaluation protocol
 
+[Final evaluation](results.md) reconciles original observations, repeat runs, the sampled audit and the one controlled Gmail write. The original protocol and historical results remain below for reproducibility. [Release regression](phases/phase-8.md).
+
 ## Mandatory Phase 7 follow-up
 
 Evaluate the four-record verification limitation against independent audited author and institution pairs across all three countries. Report both coverage and precision, including blocked and obfuscated sources. Improve reviewed source coverage only after safe-access review. Measure and improve title-only ranking, especially the all-50 ML ties, using an independently annotated multi-topic sample. Preserve the distinction between relevance, identity, funding and actual openings. Compare revised rankings on held-out judgments without inflating unsupported scores.

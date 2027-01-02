@@ -1,5 +1,7 @@
 # RasaiScholar system architecture
 
+The [release architecture, three sequence diagrams and physical ER diagram](runtime.md) describe the actual implementation. The sections here record design history. Earlier proposals for hosted infrastructure, separate match tables, scoring, callbacks and model use are superseded by the runtime guide.
+
 ## Phase 6 · Draft boundary
 
 The [Drafts workspace](../apps/web/components/draft-workspace.tsx) loads a separate Gmail connection and owner history. Review is an explicit local action. [LangGraph and LangChain](../apps/api/rasaischolar/writing.py) select a relevant confirmed field, skill or project and a research question based on the strongest matching public title. A closed set of approaches keeps factual assertions traceable. The government ID, unrelated profile fields, contact, raw CV and private message never enter a cloud prompt. The separate [Gemini evaluation](../scripts/phase6_public_eval.py) has a fixed four-theme input and no access to a live run. Model proposals require human review and cannot authorize a draft.

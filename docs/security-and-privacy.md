@@ -1,5 +1,7 @@
 # Security and privacy plan
 
+The [release guide](integrations.md) separates the keyless local demo from prior controlled integrations. Do not load real applicant data or reuse consumed authorizations. The release checks cover [Git and bundle exclusions](phases/phase-8.md). No penetration test, durable key management or public deployment assessment is claimed.
+
 ## Phase 6 · Google and draft controls
 
 The [server adapter](../apps/api/rasaischolar/gmail.py) uses the [web flow](https://developers.google.com/identity/protocols/oauth2/web-server), [OpenID identity checks](https://developers.google.com/identity/openid-connect/openid-connect), offline access, S256 PKCE, an encrypted verifier and nonce, hashed single-use state, a ten-minute window and validated issuer, audience, signature, email and subject. Require only openid, email and [gmail.compose](https://developers.google.com/workspace/gmail/api/auth/scopes). Compose can also permit sending. The sole message operation in code is [draft creation](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/create).

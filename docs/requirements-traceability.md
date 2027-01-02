@@ -1,5 +1,27 @@
 # Requirements traceability
 
+## Final release map
+
+This is the Phase 8 interpretation of PRD v3.0. The phase-specific tables below preserve historical decisions. [Release verification](phases/phase-8.md) covers the local stack. Real provider observations are dated and separate from controlled regression.
+
+| ID | Delivered and checked | Evidence and limits |
+|---|---|---|
+| F01 | Landing, age, consent, Supabase sign-in/out, ownership and erasure | [Account browser tests](../apps/web/tests/e2e/profile.spec.ts), [security](security-and-privacy.md) |
+| F02 | Bounded PDF proposal, correction, confirmation and immutable history | [Sample](demo/sample-cv.pdf), [gold PDFs](../apps/api/tests/test_quality.py), [manual recovery](demo/README.md) |
+| F03 | One country, degree, topics, intake and funding, HTTP 202 and persistent status | [Job routes](../apps/api/rasaischolar/job_routes.py), [local workflow](../apps/web/tests/e2e/research.spec.ts) |
+| F04 | W01 discovery and W03 verification. Fixed sites and conflict quarantine | [Live proof](phases/phase-7.md#live-synthetic-research). Limited official reach |
+| F05 | W02 author and work checks, DOI, recency and abstract indicators | [Title audit](results.md#verification-reach-versus-precision). Disputed attribution blocks action |
+| F06 | Deterministic scoring and distinct source, contact and opportunity labels | [40 cases](phases/phase-7-audit.md), [scoring](../apps/api/rasaischolar/ranking.py) |
+| F07 | Six curated routes with checked dates, evidence and uncertainty | [Routes](../supabase/seed/routes-v1.json). No live positive funding denominator |
+| F08 | One to five verified selections. Block stale, conflicting or unavailable contacts | [Selection tests](../apps/api/tests/test_verification.py), [browser cases](../apps/web/tests/e2e/evidence.spec.ts) |
+| F09 | Grounded deterministic local composition and approval, checked edits | [Twelve synthetic messages](../tests/fixtures/outreach-quality.json). No remote generation claim |
+| F10 | Separate OAuth and encrypted grants, W04 coordination, draft ID and duplicate guard | [Two testers and one self-draft](phases/phase-6.md#controlled-test-on-1-january-2027). Authorization consumed |
+| F11 | Timeline, budgets, terminal states, activity, polling and history | [Research](../apps/web/tests/e2e/research.spec.ts) and [simulated drafts](../apps/web/tests/e2e/drafts.spec.ts) |
+| F12 | Bounded retries, persisted checkpoints, clean setup, local tests and four recovery exports | [Runtime](runtime.md), [setup](setup.md), [recovery](recovery.md), [results](results.md) and [video](demo/rasaischolar.mp4) |
+| F13, F14 | Deferred P1 | No tracking, reminders, additional providers, scheduled monitoring, Urdu help or admin console |
+
+The local release explicitly excludes automatic sending, public deployment, live migration and any new authorization. See the [portfolio limitations](results.md) for coverage, small samples and unmeasured outcomes.
+
 ## Phase 6 verification map
 
 | Scope | Implementation | Evidence |
